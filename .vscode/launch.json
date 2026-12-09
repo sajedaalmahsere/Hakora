@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-HakoraApplication<hakora>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/hakora",
+            "mainClass": "com.axsos.hakora.HakoraApplication",
+            "projectName": "hakora",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
