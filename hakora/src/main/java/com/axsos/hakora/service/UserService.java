@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 
+import com.axsos.hakora.dto.ProfileForm;
 import com.axsos.hakora.dto.RegisterForm;
 import com.axsos.hakora.model.SellerProfile;
 import com.axsos.hakora.model.User;
@@ -119,6 +120,42 @@ public class UserService {
     @Transactional(readOnly = true)
     public Optional<User> findById(Long id) {
         return id == null ? Optional.empty() : userRepository.findById(id);
+    }
+
+    /* ======================= Buyer account ======================= */
+
+    /**
+     * The signed-in user if their role (read from the database) is BUYER, otherwise null.
+     */
+    @Transactional(readOnly = true)
+    public User getBuyer(Long userId) {
+        Optional<User> user = findById(userId);
+        if (user.isPresent() && ROLE_BUYER.equals(user.get().getRole())) {
+            return user.get();
+        }
+        return null;
+    }
+
+    /** Same rule as registration: 9 to 15 digits, spaces / dashes / + allowed. */
+    public boolean isValidPhone(String phone) {
+        if (phone == null || !phone.matches("^\\+?[0-9 ()-]+$")) {
+            return false;
+        }
+        int digits = phone.replaceAll("\\D", "").length();
+        return digits >= 9 && digits <= 15;
+    }
+
+    /** Saves the new name and phone. The email is never changed here. */
+    @Transactional
+    public User updateProfile(Long userId, ProfileForm form) {
+        Optional<User> found = findById(userId);
+        if (!found.isPresent()) {
+            return null;
+        }
+        User user = found.get();
+        user.setFullName(form.getFullName());
+        user.setPhone(form.getPhone());
+        return userRepository.save(user);
     }
 
     private static String normalizeEmail(String email) {

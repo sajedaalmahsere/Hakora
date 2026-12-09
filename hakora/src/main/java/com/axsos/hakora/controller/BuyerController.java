@@ -1,0 +1,285 @@
+package com.axsos.hakora.controller;
+
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.axsos.hakora.dto.AddressForm;
+import com.axsos.hakora.dto.ProfileForm;
+import com.axsos.hakora.model.Address;
+import com.axsos.hakora.model.Category;
+import com.axsos.hakora.model.Order;
+import com.axsos.hakora.model.User;
+import com.axsos.hakora.service.AddressService;
+import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.OrderService;
+import com.axsos.hakora.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
+/**
+ * Buyer dashboard: overview, orders (+ details, cancel), addresses (CRUD) and profile.
+ * Every method first loads the signed-in user from the database and checks the BUYER role.
+ * Every order / address is loaded together with the buyer's id, so nobody can open someone else's.
+ */
+@Controller
+public class BuyerController {
+
+    private final UserService userService;
+    private final OrderService orderService;
+    private final AddressService addressService;
+    private final CatalogService catalogService;
+
+    public BuyerController(UserService userService, OrderService orderService,
+                           AddressService addressService, CatalogService catalogService) {
+        this.userService = userService;
+        this.orderService = orderService;
+        this.addressService = addressService;
+        this.catalogService = catalogService;
+    }
+
+    /** Categories for the shared footer's «الفئات» column, added to every page of this controller. */
+    @ModelAttribute("categories")
+    public List<Category> categories() {
+        return catalogService.getCategories();
+    }
+
+    /** The signed-in buyer, or null (not signed in, or not a buyer). */
+    private User currentBuyer(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return null;
+        }
+        return userService.getBuyer(userId);
+    }
+
+    /** Where to send someone who may not see buyer pages. */
+    private String notBuyer(HttpSession session) {
+        if (session.getAttribute("userId") == null) {
+            return "redirect:/login";
+        }
+        return "redirect:/"; // signed in, but a seller
+    }
+
+    /* ======================= Overview ======================= */
+
+    @GetMapping("/buyer/dashboard")
+    public String dashboard(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<Order> orders = orderService.getBuyerOrders(buyer.getId());
+
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("activeCount", orderService.countByGroup(orders, "active"));
+        model.addAttribute("doneCount", orderService.countByGroup(orders, "done"));
+        model.addAttribute("latestOrders", orders.size() > 3 ? orders.subList(0, 3) : orders);
+        model.addAttribute("buyerTab", "overview");
+        return "buyer-dashboard.jsp";
+    }
+
+    /* ======================= Orders ======================= */
+
+    @GetMapping("/buyer/orders")
+    public String orders(@RequestParam(value = "status", defaultValue = "all") String status,
+                         HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        if (!status.equals("active") && !status.equals("done") && !status.equals("cancelled")) {
+            status = "all";
+        }
+        List<Order> orders = orderService.getBuyerOrders(buyer.getId());
+
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("orders", orderService.filterByGroup(orders, status));
+        model.addAttribute("status", status);
+        model.addAttribute("totalCount", orders.size());
+        model.addAttribute("activeCount", orderService.countByGroup(orders, "active"));
+        model.addAttribute("doneCount", orderService.countByGroup(orders, "done"));
+        model.addAttribute("cancelledCount", orderService.countByGroup(orders, "cancelled"));
+        model.addAttribute("buyerTab", "orders");
+        return "buyer-orders.jsp";
+    }
+
+    @GetMapping("/buyer/orders/{id}")
+    public String orderDetails(@PathVariable("id") Long id, HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        Order order = orderService.getBuyerOrder(id, buyer.getId());
+        if (order == null) {
+            return "redirect:/buyer/orders"; // not found, or not this buyer's order
+        }
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("order", order);
+        model.addAttribute("steps", orderService.getTimeline(order));
+        model.addAttribute("buyerTab", "orders");
+        return "buyer-order.jsp";
+    }
+
+    @PostMapping("/buyer/orders/{id}/cancel")
+    public String cancelOrder(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        String error = orderService.cancelByBuyer(id, buyer.getId());
+        if (error == null) {
+            flash.addFlashAttribute("success", "تم إلغاء الطلب #" + id + ".");
+        } else {
+            flash.addFlashAttribute("error", error);
+        }
+        return "redirect:/buyer/orders/" + id;
+    }
+
+    /* ======================= Addresses ======================= */
+
+    @GetMapping("/buyer/addresses")
+    public String addresses(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("addresses", addressService.getAddresses(buyer.getId()));
+        model.addAttribute("buyerTab", "addresses");
+        return "buyer-addresses.jsp";
+    }
+
+    @GetMapping("/buyer/addresses/new")
+    public String newAddress(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        AddressForm form = new AddressForm();
+        form.setCity(AddressService.CITIES.get(0));
+        return showAddressForm(buyer, form, null, model);
+    }
+
+    @PostMapping("/buyer/addresses")
+    public String createAddress(@Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
+                                HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
+            result.rejectValue("city", "unknown", "اختر مدينة من القائمة.");
+        }
+        if (result.hasErrors()) {
+            return showAddressForm(buyer, form, null, model);
+        }
+        addressService.create(form, buyer);
+        flash.addFlashAttribute("success", "تمت إضافة العنوان.");
+        return "redirect:/buyer/addresses";
+    }
+
+    @GetMapping("/buyer/addresses/{id}/edit")
+    public String editAddress(@PathVariable("id") Long id, HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        Address address = addressService.getAddress(id, buyer.getId());
+        if (address == null) {
+            return "redirect:/buyer/addresses";
+        }
+        return showAddressForm(buyer, addressService.toForm(address), id, model);
+    }
+
+    @PostMapping("/buyer/addresses/{id}")
+    public String updateAddress(@PathVariable("id") Long id,
+                                @Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
+                                HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        if (addressService.getAddress(id, buyer.getId()) == null) {
+            return "redirect:/buyer/addresses";
+        }
+        if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
+            result.rejectValue("city", "unknown", "اختر مدينة من القائمة.");
+        }
+        if (result.hasErrors()) {
+            return showAddressForm(buyer, form, id, model);
+        }
+        addressService.update(id, form, buyer.getId());
+        flash.addFlashAttribute("success", "تم حفظ تعديلات العنوان.");
+        return "redirect:/buyer/addresses";
+    }
+
+    @PostMapping("/buyer/addresses/{id}/delete")
+    public String deleteAddress(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        if (addressService.delete(id, buyer.getId())) {
+            flash.addFlashAttribute("success", "تم حذف العنوان.");
+        }
+        return "redirect:/buyer/addresses";
+    }
+
+    /** addressId = null for a new address. */
+    private String showAddressForm(User buyer, AddressForm form, Long addressId, Model model) {
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("addressForm", form);
+        model.addAttribute("addressId", addressId);
+        model.addAttribute("cities", AddressService.CITIES);
+        model.addAttribute("buyerTab", "addresses");
+        return "buyer-address-form.jsp";
+    }
+
+    /* ======================= Profile ======================= */
+
+    @GetMapping("/buyer/profile")
+    public String profile(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        ProfileForm form = new ProfileForm();
+        form.setFullName(buyer.getFullName());
+        form.setPhone(buyer.getPhone());
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("profileForm", form);
+        model.addAttribute("buyerTab", "profile");
+        return "buyer-profile.jsp";
+    }
+
+    @PostMapping("/buyer/profile")
+    public String updateProfile(@Valid @ModelAttribute("profileForm") ProfileForm form, BindingResult result,
+                                HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        if (!result.hasFieldErrors("phone") && !userService.isValidPhone(form.getPhone())) {
+            result.rejectValue("phone", "invalid", "أدخل رقم هاتف صحيحاً، مثل 0599123456.");
+        }
+        if (result.hasErrors()) {
+            model.addAttribute("buyer", buyer);
+            model.addAttribute("buyerTab", "profile");
+            return "buyer-profile.jsp";
+        }
+        User saved = userService.updateProfile(buyer.getId(), form);
+        session.setAttribute("userName", saved.getFullName()); // navbar shows the new name
+        flash.addFlashAttribute("success", "تم حفظ بيانات حسابك.");
+        return "redirect:/buyer/profile";
+    }
+}
