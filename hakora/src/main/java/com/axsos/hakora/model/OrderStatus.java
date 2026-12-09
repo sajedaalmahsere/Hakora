@@ -1,0 +1,42 @@
+package com.axsos.hakora.model;
+
+/**
+ * All statuses an order can have. The database stores the name as text (e.g. "PENDING").
+ *
+ * Flow (the seller moves it forward, page 6):
+ *   PENDING -> ACCEPTED | REJECTED
+ *   ACCEPTED -> PREPARING | CANCELLED
+ *   PREPARING -> READY | CANCELLED
+ *   READY -> OUT_FOR_DELIVERY (delivery) or PICKED_UP (pickup)
+ *   OUT_FOR_DELIVERY -> DELIVERED
+ * The buyer may cancel only while PENDING.
+ */
+public enum OrderStatus {
+    PENDING, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY, DELIVERED, PICKED_UP, REJECTED, CANCELLED;
+
+    /** Arabic label. READY depends on delivery or pickup. */
+    public String label(boolean pickup) {
+        switch (this) {
+            case PENDING: return "بانتظار التأكيد";
+            case ACCEPTED: return "مقبول";
+            case PREPARING: return "قيد التحضير";
+            case READY: return pickup ? "جاهز للاستلام" : "جاهز للتوصيل";
+            case OUT_FOR_DELIVERY: return "في الطريق";
+            case DELIVERED: return "تم التسليم";
+            case PICKED_UP: return "تم الاستلام";
+            case REJECTED: return "مرفوض";
+            default: return "ملغي";
+        }
+    }
+
+    /** "active", "done" or "cancelled" – used by the status filter and the badges. */
+    public String group() {
+        if (this == DELIVERED || this == PICKED_UP) {
+            return "done";
+        }
+        if (this == REJECTED || this == CANCELLED) {
+            return "cancelled";
+        }
+        return "active";
+    }
+}
