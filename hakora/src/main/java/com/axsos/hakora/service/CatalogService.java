@@ -33,4 +33,9 @@ public class CatalogService {
     public List<Product> getFeaturedProducts(int limit) {
         return productRepository.findDisplayable(PageRequest.of(0, limit));
     }
+
+    /** Products page: all products marked as available (newest first). */
+    public List<Product> getListedProducts() {
+        return productRepository.findListed();
+    }
 }
