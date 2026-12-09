@@ -59,11 +59,18 @@
 
       <c:choose>
         <c:when test="${signedIn}">
-          <!-- Account (desktop) -->
-          <a href="${ctx}/dashboard" class="hidden h-11 items-center gap-2 rounded-full border border-brand-200 bg-white pe-3.5 ps-1.5 text-sm font-semibold transition hover:bg-brand-50 lg:flex">
-            <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-700 text-[13px] font-bold text-white"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
-            <c:out value="${sessionScope.userName}" />
-          </a>
+          <!-- Account menu (desktop): opens «لوحة التحكم» + «تسجيل الخروج». <details> works without JavaScript. -->
+          <details class="relative hidden lg:block">
+            <summary class="flex h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-brand-200 bg-white pe-3 ps-1.5 text-sm font-semibold transition hover:bg-brand-50 [&::-webkit-details-marker]:hidden">
+              <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-700 text-[13px] font-bold text-white" aria-hidden="true"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
+              <c:out value="${sessionScope.userName}" />
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="absolute end-0 top-[52px] z-40 flex min-w-[200px] flex-col rounded-2xl border border-brand-100 bg-white p-2 shadow-card">
+              <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-xl px-3.5 text-[15px] font-semibold text-brand-900 hover:bg-brand-50" data-i18n="nav.dashboard"></a>
+              <a href="${ctx}/logout" class="flex h-11 items-center rounded-xl px-3.5 text-[15px] font-semibold text-red-700 hover:bg-red-50" data-i18n="nav.logout"></a>
+            </div>
+          </details>
         </c:when>
         <c:otherwise>
           <!-- Login / Register (desktop) -->
