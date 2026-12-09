@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMax slice">
+  <!-- Sky -->
+  <rect width="600" height="800" fill="#f4ead8"/>
+  <!-- Sun -->
+  <circle cx="470" cy="300" r="62" fill="#f2b766"/>
+
+  <!-- Back hills -->
+  <path d="M0 430 C120 380 220 400 330 430 C430 455 520 420 600 400 L600 800 L0 800 Z" fill="#b9cfa8"/>
+  <!-- Field stripes on back hill -->
+  <path d="M0 470 C150 440 300 470 600 440" stroke="#a7c194" stroke-width="10" fill="none" opacity=".7"/>
+  <path d="M0 500 C160 475 320 500 600 470" stroke="#a7c194" stroke-width="8" fill="none" opacity=".6"/>
+
+  <!-- Middle hill -->
+  <path d="M0 520 C140 480 280 500 400 530 C480 550 540 540 600 520 L600 800 L0 800 Z" fill="#8fb07a"/>
+  <path d="M0 560 C150 530 320 560 600 545" stroke="#7fa06b" stroke-width="8" fill="none" opacity=".6"/>
+
+  <!-- Front hill -->
+  <path d="M0 600 C150 570 300 590 450 610 C520 620 570 615 600 605 L600 800 L0 800 Z" fill="#5f8a55"/>
+
+  <!-- Tree trunk -->
+  <path d="M182 600 C185 560 180 520 176 480 L196 480 C194 520 198 560 204 600 Z" fill="#6b4a32"/>
+  <path d="M186 520 C170 505 155 500 140 498" stroke="#6b4a32" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M192 505 C210 492 228 488 245 490" stroke="#6b4a32" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- Tree canopy -->
+  <ellipse cx="190" cy="455" rx="92" ry="48" fill="#2f5a3e"/>
+  <ellipse cx="150" cy="430" rx="55" ry="35" fill="#3a6b48"/>
+  <ellipse cx="225" cy="425" rx="60" ry="38" fill="#3a6b48"/>
+  <ellipse cx="190" cy="405" rx="50" ry="32" fill="#447a52"/>
+
+  <!-- Ground -->
+  <rect x="0" y="690" width="600" height="110" fill="#7a5638"/>
+  <rect x="0" y="690" width="600" height="8" fill="#8a6443"/>
+
+  <!-- Olives bowl -->
+  <ellipse cx="150" cy="690" rx="42" ry="10" fill="#5b3d27" opacity=".35"/>
+  <circle cx="128" cy="676" r="13" fill="#8a9a3c"/>
+  <circle cx="150" cy="670" r="14" fill="#9aab45"/>
+  <circle cx="172" cy="677" r="13" fill="#7f8f35"/>
+  <circle cx="140" cy="684" r="11" fill="#6f7f2e"/>
+  <circle cx="162" cy="685" r="11" fill="#8a9a3c"/>
+
+  <!-- Jar -->
+  <rect x="300" y="545" width="90" height="22" rx="4" fill="#d9c9a6"/>
+  <rect x="294" y="565" width="102" height="130" rx="14" fill="#f3f1e7" stroke="#d8d2bf" stroke-width="3"/>
+  <rect x="314" y="600" width="12" height="80" rx="6" fill="#4d7a3e"/>
+  <rect x="334" y="592" width="12" height="88" rx="6" fill="#5e8b46"/>
+  <rect x="354" y="600" width="12" height="80" rx="6" fill="#4d7a3e"/>
+  <rect x="372" y="596" width="10" height="84" rx="5" fill="#6a9650"/>
+
+  <!-- Crate -->
+  <rect x="425" y="640" width="150" height="55" rx="4" fill="#a86a3a"/>
+  <rect x="425" y="655" width="150" height="5" fill="#8c552c"/>
+  <rect x="425" y="675" width="150" height="5" fill="#8c552c"/>
+  <!-- Tomatoes -->
+  <g fill="#d9542f">
+    <circle cx="442" cy="632" r="14"/><circle cx="468" cy="628" r="15"/>
+    <circle cx="495" cy="630" r="14"/><circle cx="521" cy="627" r="15"/>
+    <circle cx="548" cy="631" r="14"/><circle cx="455" cy="640" r="12"/>
+    <circle cx="508" cy="641" r="12"/><circle cx="560" cy="641" r="11"/>
+  </g>
+  <g fill="#3f6b3a">
+    <circle cx="468" cy="614" r="3"/><circle cx="521" cy="613" r="3"/><circle cx="442" cy="619" r="3"/>
+  </g>
+</svg>
