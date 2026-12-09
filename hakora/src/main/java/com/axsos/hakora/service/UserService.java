@@ -136,6 +136,19 @@ public class UserService {
         return null;
     }
 
+            /**
+     * The signed-in user if their role (read from the database) is SELLER and they have a store profile,
+     * otherwise null.
+     */
+    @Transactional(readOnly = true)
+    public User getSeller(Long userId) {
+        Optional<User> user = findById(userId);
+        if (user.isPresent() && ROLE_SELLER.equals(user.get().getRole()) && user.get().getSellerProfile() != null) {
+            return user.get();
+        }
+        return null;
+    }
+
     /** Same rule as registration: 9 to 15 digits, spaces / dashes / + allowed. */
     public boolean isValidPhone(String phone) {
         if (phone == null || !phone.matches("^\\+?[0-9 ()-]+$")) {

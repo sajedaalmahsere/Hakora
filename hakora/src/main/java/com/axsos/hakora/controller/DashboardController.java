@@ -34,7 +34,9 @@ public class DashboardController {
         if (UserService.ROLE_BUYER.equals(user.get().getRole())) {
             return "redirect:/buyer/dashboard";
         }
-        // TODO page 6: sellers go to /seller/dashboard once it exists.
+                if (UserService.ROLE_SELLER.equals(user.get().getRole())) {
+            return "redirect:/seller/dashboard";
+        }
         return "redirect:/";
     }
 }
