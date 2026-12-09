@@ -1,0 +1,30 @@
+/* Shared styles for the store pages (things awkward to do with Tailwind utilities). */
+
+/* English headings use a serif font, Arabic keeps the Arabic font. */
+html[lang="en"] .heading {
+  font-family: "Noto Serif", serif;
+}
+
+/* Prevent a flash of untranslated text before i18n.js runs */
+html:not(.i18n-ready) [data-i18n] {
+  visibility: hidden;
+}
+
+/* Hide the number spinners on price inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Native search "x" – we have our own clear button */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -4,10 +4,14 @@
  *   data-i18n="key"              -> sets textContent
  *   data-i18n-placeholder="key"  -> sets placeholder
  *   data-i18n-aria="key"         -> sets aria-label
- *   a button with id="langToggle" switches language.
+ *   a button with id="langToggle" or data-lang-toggle switches language.
  *
  * Other scripts can call Hakora.t('key') to get a translated string,
  * and listen for the "hakora:langchange" event on document.
+ *
+ * Page-specific text: a page script can register its own keys with
+ *   Hakora.add({ ar: {...}, en: {...} });
+ * (call it at the top level of a deferred script, so it runs before the page is translated).
  */
 (function () {
   const STORAGE_KEY = 'hakora-lang';
@@ -91,6 +95,27 @@
       'promoReg.item3': 'توصيل من البائع أو استلام مباشر منه',
 
       'footer.text': '© 2026 حاكورة · من الحاكورة إلى بيتك',
+
+      /* ---- site navbar & footer (shared by all store pages) ---- */
+      'nav.mainMenu': 'القائمة الرئيسية',
+      'nav.home': 'الرئيسية',
+      'nav.products': 'المنتجات',
+      'nav.categories': 'الفئات',
+      'nav.about': 'من نحن',
+      'nav.vision': 'رؤيتنا',
+      'nav.login': 'تسجيل الدخول',
+      'nav.register': 'إنشاء حساب',
+      'nav.menu': 'القائمة',
+      'nav.myAccount': 'حسابي',
+      'nav.logout': 'تسجيل الخروج',
+      'nav.cart': 'السلة',
+      'site.footer.desc': 'سوق إلكتروني يربط المزارعين والمنتجين المنزليين الفلسطينيين بالزبائن مباشرة.',
+      'site.footer.quick': 'روابط سريعة',
+      'site.footer.contact': 'تواصل معنا',
+      'site.footer.email': 'البريد',
+      'site.footer.phone': 'الهاتف',
+      'site.footer.location': 'فلسطين',
+      'site.footer.copy': '© 2026 حاكورة. جميع الحقوق محفوظة.',
     },
     en: {
       'brand.name': 'حاكورة',
@@ -169,6 +194,27 @@
       'promoReg.item3': 'Delivery by the seller, or pick up in person',
 
       'footer.text': '© 2026 Hakoura · From the garden to your home',
+
+      /* ---- site navbar & footer (shared by all store pages) ---- */
+      'nav.mainMenu': 'Main menu',
+      'nav.home': 'Home',
+      'nav.products': 'Products',
+      'nav.categories': 'Categories',
+      'nav.about': 'About Us',
+      'nav.vision': 'Our Vision',
+      'nav.login': 'Login',
+      'nav.register': 'Register',
+      'nav.menu': 'Menu',
+      'nav.myAccount': 'My account',
+      'nav.logout': 'Logout',
+      'nav.cart': 'Cart',
+      'site.footer.desc': 'An online marketplace connecting Palestinian farmers and home producers directly with customers.',
+      'site.footer.quick': 'Quick Links',
+      'site.footer.contact': 'Contact',
+      'site.footer.email': 'Email',
+      'site.footer.phone': 'Phone',
+      'site.footer.location': 'Palestine',
+      'site.footer.copy': '© 2026 Hakoura. All rights reserved.',
     },
   };
 
@@ -214,11 +260,17 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     apply();
-    const toggle = document.getElementById('langToggle');
-    if (toggle) {
-      toggle.addEventListener('click', () => setLang(current === 'ar' ? 'en' : 'ar'));
-    }
+    document.querySelectorAll('#langToggle, [data-lang-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => setLang(current === 'ar' ? 'en' : 'ar'));
+    });
   });
 
-  window.Hakora = { t, setLang, get lang() { return current; } };
+  /** Merge extra translations: add({ ar: {...}, en: {...} }) */
+  function add(extra) {
+    Object.keys(extra).forEach((lang) => {
+      dict[lang] = Object.assign(dict[lang] || {}, extra[lang]);
+    });
+  }
+
+  window.Hakora = { t, add, setLang, get lang() { return current; } };
 })();
