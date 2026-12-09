@@ -83,6 +83,10 @@
       'err.termsRequired': 'يجب الموافقة على الشروط للمتابعة.',
       'err.sellerTypeRequired': 'اختر نوع البائع.',
       'err.badCredentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+      'err.passwordLong': 'كلمة المرور طويلة جداً (72 حرفاً كحد أقصى).',
+      'err.roleRequired': 'اختر نوع الحساب: مشترٍ أو بائع.',
+      'err.loginRequired': 'سجّل دخولك أولاً للمتابعة.',
+      'err.server': 'حدث خطأ غير متوقع. حاول مرة أخرى بعد قليل.',
 
       /* ---- illustration cards ---- */
       'promo.title': 'من الحاكورة إلى بيتك',
@@ -182,6 +186,10 @@
       'err.termsRequired': 'Please accept the terms to continue.',
       'err.sellerTypeRequired': 'Choose a seller type.',
       'err.badCredentials': 'Incorrect email or password',
+      'err.passwordLong': 'Password is too long (72 characters max).',
+      'err.roleRequired': 'Choose an account type: buyer or seller.',
+      'err.loginRequired': 'Please log in first to continue.',
+      'err.server': 'Something went wrong. Please try again in a moment.',
 
       /* ---- illustration cards ---- */
       'promo.title': 'From the garden to your home',
