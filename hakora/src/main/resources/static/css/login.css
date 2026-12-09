@@ -1,0 +1,31 @@
+/* Small custom styles that are awkward to express with Tailwind utilities. */
+
+/* English headings use a serif font, Arabic keeps the Arabic font. */
+html[lang="en"] .heading {
+  font-family: "Noto Serif", serif;
+}
+
+/* Hide the browser's built-in password reveal button (Edge) – we have our own. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Loading spinner inside the submit button */
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Prevent a flash of untranslated text before i18n.js runs */
+html:not(.i18n-ready) [data-i18n] {
+  visibility: hidden;
+}
