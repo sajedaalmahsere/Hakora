@@ -22,6 +22,11 @@ public class SellerProfile {
 
     private boolean offersPickup;
 
+    // Where the seller is (shown on product cards, used by the city filter, and as the pickup place).
+    private String city;
+
+    private String address;
+
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
@@ -88,6 +93,22 @@ public class SellerProfile {
 
     public void setOffersPickup(boolean offersPickup) {
         this.offersPickup = offersPickup;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public User getUser() {

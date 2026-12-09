@@ -7,7 +7,7 @@
   Reads these fields of com.axsos.hakora.model.Product:
     id, name, description, price, unit, quantity, imageUrl, availability,
     category.id, seller.businessName, seller.sellerType (FARMER | HOME_PRODUCER),
-    seller.user.addresses[0].city   (first address of the seller = their city)
+    seller.city                       (the seller's city, from SellerProfile)
 
   Stock badge:  out  = availability false OR quantity <= 0
                 low  = quantity <= 5
@@ -19,7 +19,7 @@
 
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="p" value="${product}" />
-<c:set var="city" value="${p.seller.user.addresses[0].city}" />
+<c:set var="city" value="${p.seller.city}" />
 <c:set var="stock" value="${(not p.availability or (p.quantity != null and p.quantity le 0)) ? 'out' : (p.quantity != null and p.quantity le 5) ? 'low' : 'ok'}" />
 <c:set var="detailsUrl" value="${ctx}/products/${p.id}" />
 
