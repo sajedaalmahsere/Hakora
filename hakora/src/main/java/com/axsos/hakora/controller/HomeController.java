@@ -37,4 +37,16 @@ public class HomeController {
         }
         return "home.jsp";
     }
+
+        @GetMapping("/vision")
+    public String vision(Model model) {
+        try {
+            model.addAttribute("categories", catalogService.getCategories());
+        } catch (DataAccessException e) {
+            // Footer links are optional – the page should still open.
+            log.error("Could not load categories for the vision page", e);
+            model.addAttribute("categories", List.of());
+        }
+        return "vision.jsp";
+    }
 }
