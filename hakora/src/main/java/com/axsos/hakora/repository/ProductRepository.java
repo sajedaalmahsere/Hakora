@@ -23,4 +23,18 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             ORDER BY p.id DESC
             """)
     List<Product> findDisplayable(Pageable pageable);
+
+    /**
+     * Products page: every product the seller has marked as available, newest first.
+     * Products with quantity 0 are included – the card shows them as «غير متوفر»
+     * and the page's «المتوفر فقط» filter can hide them.
+     */
+    @Query("""
+            SELECT p FROM Product p
+            WHERE p.availability = true
+              AND p.name IS NOT NULL AND TRIM(p.name) <> ''
+              AND p.price > 0
+            ORDER BY p.id DESC
+            """)
+    List<Product> findListed();
 }
