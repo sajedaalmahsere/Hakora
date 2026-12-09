@@ -1,4 +1,4 @@
-/* Small custom styles that are awkward to express with Tailwind utilities. */
+/* Shared styles for the login / register pages (things awkward to do with Tailwind utilities). */
 
 /* English headings use a serif font, Arabic keeps the Arabic font. */
 html[lang="en"] .heading {
