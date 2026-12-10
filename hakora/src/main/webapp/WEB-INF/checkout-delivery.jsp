@@ -31,7 +31,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="التوصيل أو الاستلام | حاكورة" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <%-- Radio card: the whole card is the <label>. Selected = 2px green border + light green background. --%>
 <c:set var="radioCardCls" value="flex gap-3 rounded-xl border border-[#D5E6DC] bg-white p-4 transition has-[:checked]:border-2 has-[:checked]:border-[#285943] has-[:checked]:bg-[#EEF6F1] has-[:checked]:p-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#72A98F]" />
 <c:set var="radioOn" value="cursor-pointer hover:border-[#72A98F]" />
@@ -40,10 +40,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <main class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:px-20 lg:pt-8">
 <%@ include file="/WEB-INF/partials/checkout-stepper.jsp" %>
@@ -303,6 +302,6 @@
   })();
 </script>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>
