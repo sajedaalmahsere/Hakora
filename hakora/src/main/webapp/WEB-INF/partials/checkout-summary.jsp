@@ -17,25 +17,27 @@
   «التوصيل إلى [city، street]» when delivery is used, «الدفع» from step ٣ on, then «المجموع الكلي»,
   the delivery-fee note and, for more than one seller, the "separate orders" note.
   Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
---%>
-<aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
-  <h2 id="summaryTitle" class="font-display text-xl font-bold text-[#285943]">ملخص الطلب</h2>
 
-  <ul class="flex flex-col gap-2.5 text-[15px]">
+  Warm heritage design: cream panel (hk-panel), hairlines, display-font title, pill buttons.
+--%>
+<aside class="hk-panel flex flex-col gap-4 p-6 lg:sticky lg:top-[108px]" aria-labelledby="summaryTitle">
+  <h2 id="summaryTitle" class="font-display text-[28px] font-bold leading-snug text-ink">ملخص الطلب</h2>
+
+  <ul class="flex flex-col gap-2.5 border-t border-line pt-4 text-[15px]">
     <c:forEach var="summaryGroup" items="${groups}">
       <li class="flex items-start justify-between gap-3">
         <c:set var="summaryMethod" value="${methods[summaryGroup.seller.id]}" />
-        <span class="min-w-0 text-[#5C6157]"><c:out value="${summaryGroup.seller.businessName}" /><c:if test="${checkoutStep ge 2}"><c:if test="${summaryMethod == 'DELIVERY'}"> · توصيل</c:if><c:if test="${summaryMethod == 'PICKUP'}"> · استلام</c:if></c:if></span>
-        <span class="shrink-0 font-semibold text-[#292D27]"><fmt:formatNumber value="${summaryGroup.subtotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+        <span class="min-w-0 text-ink-2"><c:out value="${summaryGroup.seller.businessName}" /><c:if test="${checkoutStep ge 2}"><c:if test="${summaryMethod == 'DELIVERY'}"> · توصيل</c:if><c:if test="${summaryMethod == 'PICKUP'}"> · استلام</c:if></c:if></span>
+        <span class="shrink-0 font-semibold tabular-nums text-ink"><fmt:formatNumber value="${summaryGroup.subtotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
       </li>
     </c:forEach>
   </ul>
 
   <%-- «التوصيل إلى»: only when at least one order uses delivery and an address is chosen. --%>
   <c:if test="${checkoutStep ge 2 and not empty deliveryAddress}">
-    <div class="flex items-start justify-between gap-3 border-t border-[#D5E6DC] pt-3 text-[15px]">
-      <span class="shrink-0 text-[#5C6157]">التوصيل إلى</span>
-      <span class="text-end font-semibold text-[#292D27]"><c:out value="${deliveryAddress.city}" /><c:if test="${not empty deliveryAddress.street}">، <c:out value="${deliveryAddress.street}" /></c:if></span>
+    <div class="flex items-start justify-between gap-3 border-t border-line pt-4 text-[15px]">
+      <span class="shrink-0 text-ink-2">التوصيل إلى</span>
+      <span class="text-end font-semibold text-ink"><c:out value="${deliveryAddress.city}" /><c:if test="${not empty deliveryAddress.street}">، <c:out value="${deliveryAddress.street}" /></c:if></span>
     </div>
   </c:if>
 
@@ -47,9 +49,9 @@
       <c:if test="${payments[summaryGroup.seller.id] == 'CASH_ON_DELIVERY'}"><c:set var="payOnDelivery" value="true" /></c:if>
       <c:if test="${payments[summaryGroup.seller.id] == 'CASH_ON_PICKUP'}"><c:set var="payOnPickup" value="true" /></c:if>
     </c:forEach>
-    <div class="flex items-start justify-between gap-3 border-t border-[#D5E6DC] pt-3 text-[15px]">
-      <span class="shrink-0 text-[#5C6157]">الدفع</span>
-      <span class="text-end font-semibold text-[#292D27]">
+    <div class="flex items-start justify-between gap-3 border-t border-line pt-4 text-[15px]">
+      <span class="shrink-0 text-ink-2">الدفع</span>
+      <span class="text-end font-semibold text-ink">
         <c:choose>
           <c:when test="${payOnDelivery and payOnPickup}">نقداً عند التوصيل أو الاستلام</c:when>
           <c:when test="${payOnPickup}">نقداً عند الاستلام</c:when>
@@ -59,15 +61,15 @@
     </div>
   </c:if>
 
-  <div class="flex items-center justify-between gap-3 border-t border-[#D5E6DC] pt-3">
-    <span class="text-lg font-bold text-[#292D27]">المجموع الكلي</span>
-    <span class="text-lg font-bold text-[#285943]"><fmt:formatNumber value="${cartTotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+  <div class="flex items-center justify-between gap-3 border-t border-line-strong pt-4">
+    <span class="text-lg font-bold text-ink">المجموع الكلي</span>
+    <span class="hk-price text-[22px] text-green"><fmt:formatNumber value="${cartTotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
   </div>
 
-  <p class="text-sm text-[#5C6157]">لا تُضاف رسوم توصيل: لم تُحدَّد رسوم توصيل في المشروع بعد.</p>
+  <p class="text-sm leading-relaxed text-ink-2">لا تُضاف رسوم توصيل: لم تُحدَّد رسوم توصيل في المشروع بعد.</p>
 
   <c:if test="${groups.size() gt 1}">
-    <p class="rounded-[10px] bg-[#EEF6F1] px-3 py-2.5 text-sm text-[#292D27]">
+    <p class="rounded-2xl bg-sand-2 px-4 py-3 text-sm leading-relaxed text-ink">
       سلتك فيها منتجات من ${groups.size()} بائعين، لذلك سيُنشأ ${groups.size()} طلبات منفصلة، طلب لكل بائع.
       كل بائع يقبل طلبه ويحضّره بنفسه.
     </p>
@@ -76,15 +78,13 @@
   <c:if test="${checkoutStep == 1}">
     <c:choose>
       <c:when test="${hasProblems}">
-        <p class="text-sm font-semibold text-[#A63A2E]" role="alert">بعض المنتجات في سلتك تحتاج إلى تعديل قبل المتابعة.</p>
-        <button type="button" disabled
-                class="h-12 cursor-not-allowed rounded-[10px] bg-[#D5E6DC] text-base font-semibold text-[#5C6157]">متابعة إلى الدفع</button>
+        <p class="text-sm font-semibold text-danger" role="alert">بعض المنتجات في سلتك تحتاج إلى تعديل قبل المتابعة.</p>
+        <button type="button" disabled class="hk-btn hk-btn-primary w-full">متابعة إلى الدفع</button>
       </c:when>
       <c:otherwise>
-        <a href="${ctx}/checkout/delivery"
-           class="grid h-12 place-items-center rounded-[10px] bg-[#285943] text-base font-semibold text-white transition hover:bg-[#1E4433]">متابعة إلى الدفع</a>
+        <a href="${ctx}/checkout/delivery" class="hk-btn hk-btn-primary w-full">متابعة إلى الدفع</a>
       </c:otherwise>
     </c:choose>
-    <a href="${ctx}/products" class="text-center text-sm font-semibold text-[#285943] underline-offset-4 hover:underline">متابعة التسوق</a>
+    <a href="${ctx}/products" class="hk-link self-center text-sm">متابعة التسوق</a>
   </c:if>
 </aside>
