@@ -24,13 +24,15 @@ public class WebConfig implements WebMvcConfigurer {
 
     /**
      * Pages that need a signed-in user. These are the account routes the frontend already links to:
-     * /dashboard (navbar account button) and /cart, /cart/add (navbar cart, product card "Add").
+     * /dashboard (navbar account button), /cart, /cart/add (navbar cart, product card "Add") and
+     * /checkout (cart page «متابعة الشراء» – after login the buyer comes back to it).
      * Add new protected routes here when they are built.
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**");
+                .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**",
+                        "/checkout", "/checkout/**");
 
         // Extra safety headers for uploaded images (see addResourceHandlers below).
         registry.addInterceptor(new HandlerInterceptor() {
