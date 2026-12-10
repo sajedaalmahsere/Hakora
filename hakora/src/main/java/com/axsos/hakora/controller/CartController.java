@@ -87,6 +87,8 @@ public class CartController {
         model.addAttribute("groups", groups);
         model.addAttribute("cartTotal", cartService.cartTotal(groups));
         model.addAttribute("hasProblems", cartService.hasProblems(groups));
+        model.addAttribute("pieceCount", cartService.pieceCount(groups)); // «N قطعة من M بائعين»
+        model.addAttribute("checkoutStep", 1);                           // stepper: ١ السلة
         return "cart.jsp";
     }
 
