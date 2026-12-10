@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,7 @@ import com.axsos.hakora.model.Product;
 import com.axsos.hakora.model.User;
 import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.ImageStorageService;
 import com.axsos.hakora.service.OrderService;
 import com.axsos.hakora.service.SellerService;
 import com.axsos.hakora.service.UserService;
@@ -41,13 +43,16 @@ public class SellerController {
     private final SellerService sellerService;
     private final OrderService orderService;
     private final CatalogService catalogService;
+    private final ImageStorageService imageStorage;
 
     public SellerController(UserService userService, SellerService sellerService,
-                            OrderService orderService, CatalogService catalogService) {
+                            OrderService orderService, CatalogService catalogService,
+                            ImageStorageService imageStorage) {
         this.userService = userService;
         this.sellerService = sellerService;
         this.orderService = orderService;
         this.catalogService = catalogService;
+        this.imageStorage = imageStorage;
     }
 
     /** Categories for the footer and for the product form's category list. */
@@ -156,8 +161,13 @@ public class SellerController {
         if (seller == null) {
             return notSeller(session);
         }
-        String error = sellerService.delete(id, seller.getSellerProfile().getId());
+        Long sellerId = seller.getSellerProfile().getId();
+        Product product = sellerService.getProduct(id, sellerId);
+        String imageUrl = product == null ? null : product.getImageUrl();
+
+        String error = sellerService.delete(id, sellerId);
         if (error == null) {
+            imageStorage.delete(imageUrl); // the product is gone, so its image file can go too
             flash.addFlashAttribute("success", "تم حذف المنتج.");
         } else {
             flash.addFlashAttribute("error", error);
@@ -171,9 +181,13 @@ public class SellerController {
         if (seller == null) {
             return notSeller(session);
         }
-        return showProductForm(seller, new ProductForm(), null, model);
+        return showProductForm(seller, new ProductForm(), null, null, model);
     }
 
+    /**
+     * The form is sent as multipart/form-data, so Spring fills form.imageFile with the chosen file.
+     * Order: check everything -> save the image file -> save the product with the image's address.
+     */
     @PostMapping("/seller/products")
     public String createProduct(@Valid @ModelAttribute("productForm") ProductForm form, BindingResult result,
                                 HttpSession session, Model model, RedirectAttributes flash) {
@@ -183,9 +197,18 @@ public class SellerController {
         }
         checkProductForm(form, result);
         if (result.hasErrors()) {
-            return showProductForm(seller, form, null, model);
+            return showProductForm(seller, form, null, null, model);
         }
-        sellerService.create(form, seller.getSellerProfile());
+
+        String imageUrl;
+        try {
+            imageUrl = imageStorage.save(form.getImageFile()); // null when no image was chosen
+        } catch (IOException e) {
+            result.rejectValue("imageFile", "save", "تعذّر حفظ الصورة، حاول مرة أخرى.");
+            return showProductForm(seller, form, null, null, model);
+        }
+
+        sellerService.create(form, seller.getSellerProfile(), imageUrl);
         flash.addFlashAttribute("success", "تم نشر «" + form.getName() + "» في متجرك.");
         return "redirect:/seller/products";
     }
@@ -200,7 +223,7 @@ public class SellerController {
         if (product == null) {
             return "redirect:/seller/products";
         }
-        return showProductForm(seller, sellerService.toForm(product), id, model);
+        return showProductForm(seller, sellerService.toForm(product), id, product.getImageUrl(), model);
     }
 
     @PostMapping("/seller/products/{id}")
@@ -212,14 +235,37 @@ public class SellerController {
             return notSeller(session);
         }
         Long sellerId = seller.getSellerProfile().getId();
-        if (sellerService.getProduct(id, sellerId) == null) {
+        Product product = sellerService.getProduct(id, sellerId);
+        if (product == null) {
             return "redirect:/seller/products";
         }
+        // The current image comes from the database, never from the browser.
+        String oldImageUrl = product.getImageUrl();
+
         checkProductForm(form, result);
         if (result.hasErrors()) {
-            return showProductForm(seller, form, id, model);
+            return showProductForm(seller, form, id, oldImageUrl, model);
         }
-        sellerService.update(id, form, sellerId);
+
+        // Decide the product's image after this edit.
+        String newImageUrl = oldImageUrl;                  // 1. nothing changed: keep the old image
+        if (!imageStorage.isEmpty(form.getImageFile())) {  // 2. a new file was chosen: save it
+            try {
+                newImageUrl = imageStorage.save(form.getImageFile());
+            } catch (IOException e) {
+                result.rejectValue("imageFile", "save", "تعذّر حفظ الصورة، حاول مرة أخرى.");
+                return showProductForm(seller, form, id, oldImageUrl, model);
+            }
+        } else if (form.isRemoveImage()) {                 // 3. "remove image" was clicked
+            newImageUrl = null;
+        }
+
+        sellerService.update(id, form, sellerId, newImageUrl);
+
+        // The old file is not used anymore (replaced or removed): delete it from the disk.
+        if (oldImageUrl != null && !oldImageUrl.equals(newImageUrl)) {
+            imageStorage.delete(oldImageUrl);
+        }
         flash.addFlashAttribute("success", "تم حفظ تعديلات «" + form.getName() + "».");
         return "redirect:/seller/products";
     }
@@ -232,16 +278,24 @@ public class SellerController {
         if (!result.hasFieldErrors("unit") && !sellerService.isKnownUnit(form.getUnit())) {
             result.rejectValue("unit", "unknown", "اختر وحدة من القائمة.");
         }
-        if (!result.hasFieldErrors("imageUrl") && !sellerService.isValidImageUrl(form.getImageUrl())) {
-            result.rejectValue("imageUrl", "invalid", "رابط الصورة يجب أن يبدأ بـ http:// أو https://");
+        // Check the uploaded image on the server: size and real file type.
+        String imageError = imageStorage.validate(form.getImageFile());
+        if (imageError != null) {
+            result.rejectValue("imageFile", "invalid", imageError);
         }
     }
 
-    /** productId = null for a new product. */
-    private String showProductForm(User seller, ProductForm form, Long productId, Model model) {
+    /**
+     * productId = null for a new product.
+     * currentImageUrl = the image saved in the database (edit page), or null.
+     */
+    private String showProductForm(User seller, ProductForm form, Long productId, String currentImageUrl, Model model) {
         model.addAttribute("seller", seller);
         model.addAttribute("productForm", form);
         model.addAttribute("productId", productId);
+        model.addAttribute("currentImageUrl", currentImageUrl);
+        // Browsers cannot keep a chosen file after the page reloads, so ask the seller to choose it again.
+        model.addAttribute("chooseImageAgain", !imageStorage.isEmpty(form.getImageFile()));
         model.addAttribute("units", SellerService.UNITS);
         model.addAttribute("sellerTab", productId == null ? "new" : "products");
         return "seller-product-form.jsp";
