@@ -39,6 +39,8 @@
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-7xl flex-col gap-10 px-5 pb-16 pt-5 lg:gap-16 lg:px-10 lg:pb-24">
+<%-- Error from POST /cart/add (e.g. not enough stock) after the redirect back to this page --%>
+<%@ include file="/WEB-INF/partials/flash.jsp" %>
 
   <!-- ===================== BREADCRUMB ===================== -->
   <nav class="text-sm text-brand-600/80" data-i18n-aria="pd.breadcrumb" aria-label="Breadcrumb">
