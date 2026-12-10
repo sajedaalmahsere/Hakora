@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -46,20 +47,16 @@ public class CartController {
     }
 
     /** The signed-in buyer, or null (not signed in, or not a buyer). */
-    private User currentBuyer(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId == null) {
+    private User currentBuyer(Principal principal) {
+        if (principal == null) {
             return null;
         }
-        return userService.getBuyer(userId);
+        return userService.getBuyer(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not use the cart. */
-    private String notBuyer(HttpSession session) {
-        if (session.getAttribute("userId") == null) {
-            return "redirect:/login";
-        }
-        return "redirect:/"; // signed in, but a seller
+    private String notBuyer() {
+        return "redirect:/"; // signed in, but a seller (signed-out visitors never get here: SecurityConfig sends them to /login)
     }
 
     /** "3" -> 3. Anything that is not a whole number -> null. */
@@ -77,10 +74,10 @@ public class CartController {
     /* ======================= Cart page ======================= */
 
     @GetMapping("/cart")
-    public String cart(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String cart(Principal principal, HttpSession session, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         model.addAttribute("buyer", buyer);
@@ -101,9 +98,9 @@ public class CartController {
     @PostMapping("/cart/add")
     public String add(@RequestParam("productId") Long productId,
                       @RequestParam(value = "quantity", defaultValue = "1") String quantity,
-                      HttpSession session, RedirectAttributes flash) {
-        if (currentBuyer(session) == null) {
-            return notBuyer(session);
+                      Principal principal, HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(principal) == null) {
+            return notBuyer();
         }
         Integer qty = parseQuantity(quantity);
         String error = qty == null ? "أدخل كمية صحيحة." : cartService.addItem(session, productId, qty);
@@ -123,9 +120,9 @@ public class CartController {
     @PostMapping("/cart/update")
     public String update(@RequestParam("productId") Long productId,
                          @RequestParam("quantity") String quantity,
-                         HttpSession session, RedirectAttributes flash) {
-        if (currentBuyer(session) == null) {
-            return notBuyer(session);
+                         Principal principal, HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(principal) == null) {
+            return notBuyer();
         }
         Integer qty = parseQuantity(quantity);
         String error = qty == null ? "أدخل كمية صحيحة." : cartService.updateQuantity(session, productId, qty);
@@ -139,9 +136,9 @@ public class CartController {
 
     @PostMapping("/cart/remove")
     public String remove(@RequestParam("productId") Long productId,
-                         HttpSession session, RedirectAttributes flash) {
-        if (currentBuyer(session) == null) {
-            return notBuyer(session);
+                         Principal principal, HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(principal) == null) {
+            return notBuyer();
         }
         cartService.removeItem(session, productId);
         flash.addFlashAttribute("success", "تم حذف المنتج من السلة.");

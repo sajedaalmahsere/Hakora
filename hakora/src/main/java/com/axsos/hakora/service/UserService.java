@@ -4,8 +4,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
-import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
@@ -23,13 +23,12 @@ public class UserService {
     public static final String ROLE_SELLER = "SELLER";
     private static final Set<String> SELLER_TYPES = Set.of("FARMER", "HOME_PRODUCER");
 
-    /** Compared against when the email is unknown, so a failed login takes the same time either way. */
-    private static final String DUMMY_HASH = BCrypt.hashpw("hakora-dummy-password", BCrypt.gensalt());
-
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /* ======================= Registration ======================= */
@@ -78,7 +77,7 @@ public class UserService {
         }
 
         String role = form.isSeller() ? ROLE_SELLER : ROLE_BUYER;
-        String hash = BCrypt.hashpw(form.getPassword(), BCrypt.gensalt());
+        String hash = passwordEncoder.encode(form.getPassword());
         User user = new User(form.getFullName(), email, hash, form.getPhone(), role);
 
         if (form.isSeller()) {
@@ -97,24 +96,22 @@ public class UserService {
         }
     }
 
-    /* ======================= Login ======================= */
+    /* ======================= Signed-in user ======================= */
 
-    /** Returns the user when email + password match, otherwise empty. */
+    /**
+     * The user with this email, or null. The signed-in user's email is principal.getName().
+     * The login itself is checked by Spring Security (HakouraUserDetailsService + PasswordEncoder).
+     */
     @Transactional(readOnly = true)
-    public Optional<User> authenticate(String email, String rawPassword) {
-        if (email == null || rawPassword == null) {
-            return Optional.empty();
+    public User findByEmail(String email) {
+        if (email == null) {
+            return null;
         }
         Optional<User> user = userRepository.findByEmailIgnoreCase(normalizeEmail(email));
-        String hash = user.map(User::getPassword).orElse(DUMMY_HASH);
-
-        boolean matches;
-        try {
-            matches = BCrypt.checkpw(rawPassword, hash);
-        } catch (IllegalArgumentException e) {
-            matches = false; // stored value is not a BCrypt hash
+        if (user.isEmpty()) {
+            return null;
         }
-        return matches ? user : Optional.empty();
+        return user.get();
     }
 
     @Transactional(readOnly = true)
@@ -125,26 +122,27 @@ public class UserService {
     /* ======================= Buyer account ======================= */
 
     /**
-     * The signed-in user if their role (read from the database) is BUYER, otherwise null.
+     * The signed-in user (found by their email = principal.getName()) if their role,
+     * read from the database, is BUYER. Otherwise null.
      */
     @Transactional(readOnly = true)
-    public User getBuyer(Long userId) {
-        Optional<User> user = findById(userId);
-        if (user.isPresent() && ROLE_BUYER.equals(user.get().getRole())) {
-            return user.get();
+    public User getBuyer(String email) {
+        User user = findByEmail(email);
+        if (user != null && ROLE_BUYER.equals(user.getRole())) {
+            return user;
         }
         return null;
     }
 
-            /**
-     * The signed-in user if their role (read from the database) is SELLER and they have a store profile,
-     * otherwise null.
+    /**
+     * The signed-in user (found by their email = principal.getName()) if their role,
+     * read from the database, is SELLER and they have a store profile. Otherwise null.
      */
     @Transactional(readOnly = true)
-    public User getSeller(Long userId) {
-        Optional<User> user = findById(userId);
-        if (user.isPresent() && ROLE_SELLER.equals(user.get().getRole()) && user.get().getSellerProfile() != null) {
-            return user.get();
+    public User getSeller(String email) {
+        User user = findByEmail(email);
+        if (user != null && ROLE_SELLER.equals(user.getRole()) && user.getSellerProfile() != null) {
+            return user;
         }
         return null;
     }

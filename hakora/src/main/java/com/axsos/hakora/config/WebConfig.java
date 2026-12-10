@@ -14,25 +14,17 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    private final AuthInterceptor authInterceptor;
     private final ImageStorageService imageStorage;
 
-    public WebConfig(AuthInterceptor authInterceptor, ImageStorageService imageStorage) {
-        this.authInterceptor = authInterceptor;
+    public WebConfig(ImageStorageService imageStorage) {
         this.imageStorage = imageStorage;
     }
 
     /**
-     * Pages that need a signed-in user. These are the account routes the frontend already links to:
-     * /dashboard (navbar account button) and /cart, /cart/add (navbar cart, product card "Add").
-     * Add new protected routes here when they are built.
+     * Which pages need a signed-in user is decided in SecurityConfig (Spring Security), not here.
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**", "/checkout/**",
-                        "/orders/confirmation");
-
         // Extra safety headers for uploaded images (see addResourceHandlers below).
         registry.addInterceptor(new HandlerInterceptor() {
             @Override

@@ -1,0 +1,95 @@
+package com.axsos.hakora.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
+
+import jakarta.servlet.DispatcherType;
+
+/**
+ * Spring Security setup: who may open which URL, the login form and the logout.
+ * Spring Security 7 only accepts this "lambda" style (auth -> ...), so the lambdas are used here only.
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    private final LoginSuccessHandler loginSuccessHandler;
+
+    public SecurityConfig(LoginSuccessHandler loginSuccessHandler) {
+        this.loginSuccessHandler = loginSuccessHandler;
+    }
+
+    /**
+     * Hashes new passwords with BCrypt. It also reads the "$2a$..." hashes that jbcrypt saved before,
+     * so existing users can still log in with their old password.
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+        // Which URLs are open to everyone, and which need a signed-in user.
+        http.authorizeHttpRequests(auth -> auth
+                // A controller returns "page.jsp" and Tomcat FORWARDs to the JSP; error pages use ERROR.
+                // Without this line every JSP view would be blocked.
+                .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+                // Public pages
+                .requestMatchers("/", "/vision", "/products", "/products/*").permitAll()
+                .requestMatchers("/login", "/register", "/error").permitAll()
+                // Static files and uploaded product images
+                .requestMatchers("/css/**", "/js/**", "/img/**", "/uploads/products/**").permitAll()
+                // Everything else (cart, checkout, buyer and seller pages, /dashboard) needs a login
+                .anyRequest().authenticated());
+
+        // Login: our own page GET /login shows the form; Spring checks the POST /login itself.
+        http.formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .usernameParameter("email")
+                .passwordParameter("password")
+                .successHandler(loginSuccessHandler) // back to the page that needed a login, otherwise "/"
+                .failureUrl("/login?error")
+                .permitAll());
+
+        // Logout: a POST /logout form (with the CSRF field) ends the session.
+        http.logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout")
+                .permitAll());
+
+        // A signed-out user opens a protected URL:
+        //  - a background request from order-live.js (X-Requested-With: XMLHttpRequest) gets "401",
+        //    so the script simply stops asking;
+        //  - every other request is sent to the login page.
+        http.exceptionHandling(exceptions -> exceptions
+                .defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest"))
+                .defaultAuthenticationEntryPointFor(
+                        new LoginUrlAuthenticationEntryPoint("/login"),
+                        AnyRequestMatcher.INSTANCE));
+
+        // CSRF protection stays ON. Every POST form sends the hidden _csrf field.
+        // The token is created at the start of each request (not later while the JSP is being written),
+        // because by then the page may already be sent and the session could not be created any more.
+        XorCsrfTokenRequestAttributeHandler csrfHandler = new XorCsrfTokenRequestAttributeHandler();
+        csrfHandler.setCsrfRequestAttributeName(null);
+        http.csrf(csrf -> csrf.csrfTokenRequestHandler(csrfHandler));
+
+        return http.build();
+    }
+}

@@ -154,6 +154,7 @@
                 <p id="cxTitle" class="font-bold text-[#A63A2E]">هل تريد إلغاء هذا الطلب؟</p>
                 <p id="cxText" class="text-sm">سيتم إبلاغ البائع ولا يمكن التراجع.</p>
                 <form action="${ctx}/buyer/orders/${order.id}/cancel" method="post">
+                  <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                   <button type="submit" class="h-12 w-full rounded-[10px] bg-[#A63A2E] font-semibold text-white transition hover:bg-[#8C3026]">نعم، ألغِ الطلب</button>
                 </form>
                 <a href="${ctx}/buyer/orders/${order.id}" onclick="this.closest('details').open = false; return false;"
