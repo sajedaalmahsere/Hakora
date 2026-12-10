@@ -6,21 +6,28 @@ import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.axsos.hakora.dto.AddressForm;
 import com.axsos.hakora.dto.CartSellerGroup;
+import com.axsos.hakora.dto.CheckoutForm;
+import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Category;
 import com.axsos.hakora.model.User;
+import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CartService;
 import com.axsos.hakora.service.CatalogService;
 import com.axsos.hakora.service.CheckoutService;
 import com.axsos.hakora.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 /**
  * Checkout steps ٢–٤ of "Cart & checkout · Desktop".
@@ -31,6 +38,11 @@ import jakarta.servlet.http.HttpSession;
  *   - empty cart, or a cart item that must be fixed -> /cart with a message
  * The role is read from the database; every amount comes from CartService (PRODUCT.price).
  * Each POST checks the data, saves it in the session (CheckoutForm) and redirects.
+ *
+ * Step ٢ is ONE form on checkout-delivery.jsp (methods, address, instructions):
+ *   «التالي»                     -> POST /checkout/delivery (check everything, save, go on)
+ *   «حفظ واستخدام هذا العنوان»   -> POST /checkout/address  (same form; saves the new / edited address,
+ *                                   keeps the other choices, and comes back to step ٢)
  */
 @Controller
 public class CheckoutController {
@@ -38,13 +50,15 @@ public class CheckoutController {
     private final UserService userService;
     private final CartService cartService;
     private final CheckoutService checkoutService;
+    private final AddressService addressService;
     private final CatalogService catalogService;
 
-    public CheckoutController(UserService userService, CartService cartService,
-                              CheckoutService checkoutService, CatalogService catalogService) {
+    public CheckoutController(UserService userService, CartService cartService, CheckoutService checkoutService,
+                              AddressService addressService, CatalogService catalogService) {
         this.userService = userService;
         this.cartService = cartService;
         this.checkoutService = checkoutService;
+        this.addressService = addressService;
         this.catalogService = catalogService;
     }
 
@@ -71,10 +85,26 @@ public class CheckoutController {
         return "redirect:/"; // signed in, but a seller
     }
 
-    /* ======================= Step ٢: delivery or pickup ======================= */
+    /** method_<sellerId> fields of the form -> sellerId -> value (only the sellers in the cart). */
+    private Map<Long, String> readMethods(List<CartSellerGroup> groups, Map<String, String> params) {
+        Map<Long, String> chosen = new HashMap<>();
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            chosen.put(sellerId, params.get("method_" + sellerId));
+        }
+        return chosen;
+    }
 
+    /* ======================= Step ٢: delivery or pickup + address ======================= */
+
+    /**
+     * Shows step ٢ with the saved choices.
+     * ?edit=<addressId> opens the address form with that address (used when JavaScript is off;
+     * with JavaScript the «تعديل» button fills the form without reloading).
+     */
     @GetMapping("/checkout/delivery")
-    public String delivery(HttpSession session, Model model, RedirectAttributes flash) {
+    public String delivery(@RequestParam(value = "edit", required = false) String edit,
+                           HttpSession session, Model model, RedirectAttributes flash) {
         User buyer = currentBuyer(session);
         if (buyer == null) {
             return notBuyer(session);
@@ -85,13 +115,30 @@ public class CheckoutController {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
         }
+
         Map<Long, String> methods = checkoutService.currentMethods(session, groups);
-        return showDelivery(buyer, groups, methods, new HashMap<>(), model);
+        Address saved = checkoutService.savedAddress(session, buyer.getId());
+        Long addressId = saved == null ? null : saved.getId();
+        fillDeliveryPage(model, buyer, groups, methods, addressId, checkoutService.getForm(session).getInstructions());
+
+        Long editId = checkoutService.parseId(edit);
+        Address toEdit = editId == null ? null : addressService.getAddress(editId, buyer.getId()); // only own addresses
+        if (toEdit != null) {
+            model.addAttribute("addressForm", addressService.toForm(toEdit));
+            model.addAttribute("editAddressId", toEdit.getId());
+            model.addAttribute("editorOpen", true);
+        } else {
+            model.addAttribute("addressForm", new AddressForm());
+            // No saved address yet: open the form straight away (only shown when delivery is used).
+            model.addAttribute("editorOpen", addressService.getAddresses(buyer.getId()).isEmpty());
+        }
+        return "checkout-delivery.jsp";
     }
 
     /**
-     * The «التالي» button of step ٢. The form sends one field per seller: method_<sellerId> = DELIVERY | PICKUP.
-     * Errors -> the same page again with a red message under each seller that needs a choice.
+     * «التالي» of step ٢. Checks: a method per seller (one the seller offers); if delivery is used,
+     * one of the buyer's own addresses; instructions at most 200 characters.
+     * Errors -> the same page again with the red messages and everything the buyer chose.
      */
     @PostMapping("/checkout/delivery")
     public String saveDelivery(@RequestParam Map<String, String> params,
@@ -107,18 +154,30 @@ public class CheckoutController {
             return "redirect:/cart";
         }
 
-        // Read only the sellers that are in the cart; anything else the browser sends is ignored.
-        Map<Long, String> chosen = new HashMap<>();
-        for (CartSellerGroup group : groups) {
-            Long sellerId = group.getSeller().getId();
-            chosen.put(sellerId, params.get("method_" + sellerId));
+        Map<Long, String> chosen = readMethods(groups, params); // anything else the browser sends is ignored
+        Long addressId = checkoutService.parseId(params.get("addressId"));
+        String instructions = checkoutService.cleanInstructions(params.get("instructions"));
+
+        Map<Long, String> methodErrors = checkoutService.validateMethods(groups, chosen);
+        String addressError = checkoutService.validateAddress(chosen, addressId, buyer.getId());
+        String instructionsError = checkoutService.validateInstructions(instructions);
+
+        if (!methodErrors.isEmpty() || addressError != null || instructionsError != null) {
+            fillDeliveryPage(model, buyer, groups, chosen, addressId, instructions);
+            model.addAttribute("methodErrors", methodErrors);
+            model.addAttribute("addressError", addressError);
+            model.addAttribute("instructionsError", instructionsError);
+            model.addAttribute("addressForm", new AddressForm());
+            model.addAttribute("editorOpen", addressService.getAddresses(buyer.getId()).isEmpty());
+            return "checkout-delivery.jsp";
         }
 
-        Map<Long, String> errors = checkoutService.validateMethods(groups, chosen);
-        if (!errors.isEmpty()) {
-            return showDelivery(buyer, groups, chosen, errors, model);
-        }
         checkoutService.saveMethods(session, groups, chosen);
+        if (checkoutService.usesDelivery(chosen)) {
+            checkoutService.saveAddress(session, addressId, instructions, buyer.getId());
+        } else {
+            checkoutService.saveAddress(session, null, null, buyer.getId()); // every order is pickup
+        }
 
         // TODO (feature/checkout-payment): go to the next step -> return "redirect:/checkout/payment";
         // Until step ٣ exists, stay on step ٢ so the saved choices can be checked.
@@ -126,15 +185,90 @@ public class CheckoutController {
         return "redirect:/checkout/delivery";
     }
 
-    /** Fills the model of checkout-delivery.jsp. */
-    private String showDelivery(User buyer, List<CartSellerGroup> groups, Map<Long, String> methods,
-                                Map<Long, String> methodErrors, Model model) {
+    /**
+     * «حفظ واستخدام هذا العنوان»: the same step ٢ form, sent here with formaction.
+     *   editAddressId empty -> a new address for this buyer
+     *   editAddressId set   -> update that address, only if it is this buyer's
+     * The saved address becomes the selected one. The methods and instructions on the page are kept.
+     */
+    @PostMapping("/checkout/address")
+    public String saveCheckoutAddress(@Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
+                                      @RequestParam Map<String, String> params,
+                                      HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        String problem = checkoutService.cartProblem(groups);
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/cart";
+        }
+
+        Long editId = checkoutService.parseId(params.get("editAddressId"));
+        if (editId != null && addressService.getAddress(editId, buyer.getId()) == null) {
+            return "redirect:/checkout/delivery"; // not found, or another buyer's address: change nothing
+        }
+        if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
+            result.rejectValue("city", "unknown", "اختر المدينة.");
+        }
+
+        Map<Long, String> chosen = readMethods(groups, params);
+        Long selectedId = checkoutService.parseId(params.get("addressId"));
+        String instructions = checkoutService.cleanInstructions(params.get("instructions"));
+
+        if (result.hasErrors()) {
+            fillDeliveryPage(model, buyer, groups, chosen, selectedId, instructions);
+            model.addAttribute("addressErrors", fieldErrors(result)); // field -> message
+            model.addAttribute("editAddressId", editId);
+            model.addAttribute("editorOpen", true);
+            return "checkout-delivery.jsp";
+        }
+
+        Address saved;
+        if (editId == null) {
+            saved = addressService.create(form, buyer);
+            flash.addFlashAttribute("success", "تمت إضافة العنوان.");
+        } else {
+            saved = addressService.update(editId, form, buyer.getId());
+            flash.addFlashAttribute("success", "تم حفظ تعديلات العنوان.");
+        }
+
+        // Keep what the buyer already chose on the page, and use the saved address.
+        checkoutService.saveMethods(session, groups, chosen);
+        checkoutService.saveAddress(session, saved.getId(), instructions, buyer.getId());
+        return "redirect:/checkout/delivery";
+    }
+
+    /** The first error message of each field: "city" -> «اختر المدينة.» … */
+    private Map<String, String> fieldErrors(BindingResult result) {
+        Map<String, String> errors = new HashMap<>();
+        for (FieldError error : result.getFieldErrors()) {
+            if (!errors.containsKey(error.getField())) {
+                errors.put(error.getField(), error.getDefaultMessage());
+            }
+        }
+        return errors;
+    }
+
+    /** Everything checkout-delivery.jsp needs, except the error messages and the address form. */
+    private void fillDeliveryPage(Model model, User buyer, List<CartSellerGroup> groups, Map<Long, String> methods,
+                                  Long addressId, String instructions) {
+        boolean delivery = checkoutService.usesDelivery(methods);
+        Address selected = addressId == null ? null : addressService.getAddress(addressId, buyer.getId());
+
         model.addAttribute("buyer", buyer);
         model.addAttribute("groups", groups);
         model.addAttribute("cartTotal", cartService.cartTotal(groups));
-        model.addAttribute("methods", methods);           // sellerId -> DELIVERY | PICKUP (selected card)
-        model.addAttribute("methodErrors", methodErrors); // sellerId -> red message
-        model.addAttribute("checkoutStep", 2);            // stepper: ٢ التوصيل والعنوان
-        return "checkout-delivery.jsp";
+        model.addAttribute("methods", methods);                     // sellerId -> DELIVERY | PICKUP (selected card)
+        model.addAttribute("usesDelivery", delivery);               // show «عنوان التوصيل»?
+        model.addAttribute("addresses", addressService.getAddresses(buyer.getId())); // only this buyer's
+        model.addAttribute("selectedAddressId", selected == null ? null : selected.getId());
+        model.addAttribute("deliveryAddress", delivery ? selected : null); // summary «التوصيل إلى»
+        model.addAttribute("instructions", instructions);
+        model.addAttribute("maxInstructions", CheckoutForm.MAX_INSTRUCTIONS);
+        model.addAttribute("cities", AddressService.CITIES);
+        model.addAttribute("checkoutStep", 2);                      // stepper: ٢ التوصيل والعنوان
     }
 }

@@ -7,14 +7,19 @@ import java.util.Map;
  * The buyer's checkout choices, kept in the HttpSession between the checkout steps
  * (CheckoutService.FORM_KEY). Nothing here is saved in the database until the orders are placed.
  *
- * One order is created per seller, so the delivery method is chosen per seller:
- *   methods: sellerId -> "DELIVERY" or "PICKUP" (Order.DELIVERY / Order.PICKUP)
- *
- * (The next checkout branches add the address and the delivery instructions here.)
+ *   methods      – sellerId -> "DELIVERY" or "PICKUP" (Order.DELIVERY / Order.PICKUP),
+ *                  because one order is created per seller
+ *   addressId    – the buyer's address for all delivery orders (null when every order is pickup)
+ *   instructions – «تعليمات التوصيل لهذا الطلب (اختياري)», at most 200 characters
  */
 public class CheckoutForm {
 
+    /** Most characters allowed in the delivery instructions. */
+    public static final int MAX_INSTRUCTIONS = 200;
+
     private Map<Long, String> methods = new HashMap<>();
+    private Long addressId;
+    private String instructions;
 
     public CheckoutForm() {
     }
@@ -30,4 +35,10 @@ public class CheckoutForm {
 
     public Map<Long, String> getMethods() { return methods; }
     public void setMethods(Map<Long, String> methods) { this.methods = methods; }
+
+    public Long getAddressId() { return addressId; }
+    public void setAddressId(Long addressId) { this.addressId = addressId; }
+
+    public String getInstructions() { return instructions; }
+    public void setInstructions(String instructions) { this.instructions = instructions; }
 }

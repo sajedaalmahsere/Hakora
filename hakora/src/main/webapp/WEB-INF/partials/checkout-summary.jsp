@@ -9,12 +9,14 @@
     ${cartTotal}     – BigDecimal, sum of the orders
     ${checkoutStep}  – 1 = cart, 2 = delivery, 3 = payment, 4 = review
     ${hasProblems}   – (cart step) true when an item must be fixed before checkout
-    ${methods}       – (checkout steps) Map sellerId -> DELIVERY | PICKUP, the method chosen per order
+    ${methods}         – (checkout steps) Map sellerId -> DELIVERY | PICKUP, the method chosen per order
+    ${deliveryAddress} – (checkout steps) the chosen Address when delivery is used, otherwise empty
 
   Rows: one per seller order «[seller] · توصيل/استلام» (the method once it is chosen) with its subtotal,
-  then «المجموع الكلي», the delivery-fee note and, for more than one seller, the "separate orders" note.
+  «التوصيل إلى [city، street]» when delivery is used, then «المجموع الكلي», the delivery-fee note and,
+  for more than one seller, the "separate orders" note.
   Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
-  (The «التوصيل إلى» and «الدفع» rows come in the next checkout branches.)
+  (The «الدفع» row comes with step ٣.)
 --%>
 <aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
   <h2 id="summaryTitle" class="font-['El_Messiri'] text-xl font-bold text-[#285943]">ملخص الطلب</h2>
@@ -28,6 +30,14 @@
       </li>
     </c:forEach>
   </ul>
+
+  <%-- «التوصيل إلى»: only when at least one order uses delivery and an address is chosen. --%>
+  <c:if test="${checkoutStep ge 2 and not empty deliveryAddress}">
+    <div class="flex items-start justify-between gap-3 border-t border-[#D5E6DC] pt-3 text-[15px]">
+      <span class="shrink-0 text-[#5C6157]">التوصيل إلى</span>
+      <span class="text-end font-semibold text-[#292D27]"><c:out value="${deliveryAddress.city}" /><c:if test="${not empty deliveryAddress.street}">، <c:out value="${deliveryAddress.street}" /></c:if></span>
+    </div>
+  </c:if>
 
   <div class="flex items-center justify-between gap-3 border-t border-[#D5E6DC] pt-3">
     <span class="text-lg font-bold text-[#292D27]">المجموع الكلي</span>
