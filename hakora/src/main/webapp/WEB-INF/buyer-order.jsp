@@ -20,7 +20,7 @@
 <c:set var="pageTitle" value="الطلب #${order.id} | حاكورة" />
 <c:set var="seller" value="${order.seller}" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white p-5" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -29,7 +29,7 @@
 <script src="${ctx}/js/order-live.js" data-url="${ctx}/buyer/orders/live" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">
 <%@ include file="/WEB-INF/partials/buyer-menu.jsp" %>
@@ -167,6 +167,6 @@
   </main>
 </div>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>

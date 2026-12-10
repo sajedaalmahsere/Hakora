@@ -4,6 +4,7 @@
  *   data-i18n="key"              -> sets textContent
  *   data-i18n-placeholder="key"  -> sets placeholder
  *   data-i18n-aria="key"         -> sets aria-label
+ *   data-i18n-alt="key"          -> sets alt (image description)
  *   a button with id="langToggle" or data-lang-toggle switches language.
  *
  * Other scripts can call Hakora.t('key') to get a translated string,
@@ -121,6 +122,9 @@
       'site.footer.phone': 'الهاتف',
       'site.footer.location': 'فلسطين',
       'site.footer.copy': '© 2026 حاكورة. جميع الحقوق محفوظة.',
+      'site.footer.browse': 'تصفّح',
+      'site.footer.account': 'حسابك',
+      'nav.search': 'بحث',
     },
     en: {
       'brand.name': 'حاكورة',
@@ -225,6 +229,9 @@
       'site.footer.phone': 'Phone',
       'site.footer.location': 'Palestine',
       'site.footer.copy': '© 2026 Hakoura. All rights reserved.',
+      'site.footer.browse': 'Browse',
+      'site.footer.account': 'Your account',
+      'nav.search': 'Search',
     },
   };
 
@@ -248,6 +255,9 @@
     });
     document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
       el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      el.alt = t(el.dataset.i18nAlt);
     });
 
     const titleKey = document.body && document.body.dataset.titleKey;

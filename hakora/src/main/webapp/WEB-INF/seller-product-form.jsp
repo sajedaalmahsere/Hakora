@@ -26,7 +26,7 @@
   <script src="${ctx}/js/product-image.js" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-16 pt-6 lg:flex-row lg:items-start lg:gap-8 lg:px-10 lg:pt-10">
 <%@ include file="/WEB-INF/partials/seller-menu.jsp" %>
@@ -153,6 +153,6 @@
   </main>
 </div>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>
