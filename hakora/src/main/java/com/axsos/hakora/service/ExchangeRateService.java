@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClient;
 import com.axsos.hakora.dto.ExchangeRateResponse;
 
 /**
- * Approximate exchange rates for showing prices in JOD and USD next to the real ₪ price.
+ * Approximate exchange rates for showing product prices in JOD, USD or EUR instead of ₪ (the visitor picks one).
  * DISPLAY ONLY: carts, orders and totals always use ₪ (PRODUCT.price) and never these rates.
  *
  * The rates come from a free API (open.er-api.com, "Rates By Exchange Rate API").
@@ -22,7 +22,7 @@ import com.axsos.hakora.dto.ExchangeRateResponse;
  * kept in memory (not in the database).
  *
  * If the API is down or answers with an error, the old rates are kept (if there are any) and the
- * next try is in 1 hour. getJodRate() / getUsdRate() then return the old rates, or null when there
+ * next try is in 1 hour. getJodRate() / getUsdRate() / getEurRate() then return the old rates, or null when there
  * were never any rates – the pages then simply show ₪ only.
  */
 @Service
@@ -42,6 +42,7 @@ public class ExchangeRateService {
 
     private Double jodRate;          // 1 ILS = jodRate JOD, null until the first good answer
     private Double usdRate;          // 1 ILS = usdRate USD, null until the first good answer
+    private Double eurRate;          // 1 ILS = eurRate EUR, null until the first good answer
     private LocalDateTime lastFetched; // when the API was last asked (null = never)
 
     public ExchangeRateService(@Value("${hakora.exchange.url}") String url) {
@@ -65,6 +66,12 @@ public class ExchangeRateService {
         return usdRate;
     }
 
+    /** 1 ILS = ? EUR, or null when no rate is known. */
+    public Double getEurRate() {
+        refreshIfNeeded();
+        return eurRate;
+    }
+
     /**
      * Asks the API again only when needed (see needsRefresh).
      * "synchronized": if two visitors open a page at the same moment, only one of them calls the API;
@@ -81,20 +88,23 @@ public class ExchangeRateService {
 
             Double jod = null;
             Double usd = null;
+            Double eur = null;
             if (response != null && "success".equals(response.getResult()) && response.getRates() != null) {
                 Map<String, Double> rates = response.getRates();
                 jod = rates.get("JOD");
                 usd = rates.get("USD");
+                eur = rates.get("EUR");
             }
 
-            if (isGoodRate(jod) && isGoodRate(usd)) {
+            if (isGoodRate(jod) && isGoodRate(usd) && isGoodRate(eur)) {
                 jodRate = jod;
                 usdRate = usd;
+                eurRate = eur;
                 lastFetched = now;
-                log.info("Exchange rate API called: 1 ILS = {} JOD, {} USD (rates from {})",
-                        jod, usd, response.getTimeLastUpdateUtc());
+                log.info("Exchange rate API called: 1 ILS = {} JOD, {} USD, {} EUR (rates from {})",
+                        jod, usd, eur, response.getTimeLastUpdateUtc());
             } else {
-                failed(now, "the answer had no JOD/USD rates");
+                failed(now, "the answer had no JOD/USD/EUR rates");
             }
         } catch (Exception e) {
             // No connection, timeout, HTTP error, unreadable JSON...: the site must keep working.
