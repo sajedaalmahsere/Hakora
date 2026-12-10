@@ -17,6 +17,7 @@ import com.axsos.hakora.dto.ProfileForm;
 import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Category;
 import com.axsos.hakora.model.Order;
+import com.axsos.hakora.model.OrderStatus;
 import com.axsos.hakora.model.User;
 import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CatalogService;
@@ -93,24 +94,20 @@ public class BuyerController {
     /* ======================= Orders ======================= */
 
     @GetMapping("/buyer/orders")
-    public String orders(@RequestParam(value = "status", defaultValue = "all") String status,
+    public String orders(@RequestParam(value = "status", required = false) String status,
                          HttpSession session, Model model) {
         User buyer = currentBuyer(session);
         if (buyer == null) {
             return notBuyer(session);
         }
-        if (!status.equals("active") && !status.equals("done") && !status.equals("cancelled")) {
-            status = "all";
-        }
-        List<Order> orders = orderService.getBuyerOrders(buyer.getId());
+        OrderStatus selected = orderService.parseStatus(status); // null = «كل الحالات»
+        List<Order> orders = orderService.getBuyerOrders(buyer.getId()); // only this buyer's, newest first
 
         model.addAttribute("buyer", buyer);
-        model.addAttribute("orders", orderService.filterByGroup(orders, status));
-        model.addAttribute("status", status);
-        model.addAttribute("totalCount", orders.size());
-        model.addAttribute("activeCount", orderService.countByGroup(orders, "active"));
-        model.addAttribute("doneCount", orderService.countByGroup(orders, "done"));
-        model.addAttribute("cancelledCount", orderService.countByGroup(orders, "cancelled"));
+        model.addAttribute("orders", orderService.filterByStatus(orders, selected));
+        model.addAttribute("statuses", OrderStatus.values());
+        model.addAttribute("selectedStatus", selected == null ? "" : selected.name());
+        model.addAttribute("hasOrders", !orders.isEmpty());
         model.addAttribute("buyerTab", "orders");
         return "buyer-orders.jsp";
     }
