@@ -20,4 +20,5 @@
   <c:when test="${g == 'cancelled'}"><c:set var="badgeCls" value="bg-[#A63A2E]/10 text-[#A63A2E]" /></c:when>
   <c:otherwise><c:set var="badgeCls" value="bg-[#E3F0E8] text-[#1E4433]" /></c:otherwise>
 </c:choose>
-<span class="inline-flex items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold leading-7 ${badgeCls}"><c:out value="${order.statusLabel}" /></span>
+<span data-live-badge="${order.id}" data-status="${order.orderStatus}" data-group="${g}" aria-live="polite"
+      class="inline-flex items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold leading-7 ${badgeCls}"><c:out value="${order.statusLabel}" /></span>
