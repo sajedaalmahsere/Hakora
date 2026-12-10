@@ -9,11 +9,12 @@
     ${cartTotal}     – BigDecimal, sum of the orders
     ${checkoutStep}  – 1 = cart, 2 = delivery, 3 = payment, 4 = review
     ${hasProblems}   – (cart step) true when an item must be fixed before checkout
+    ${methods}       – (checkout steps) Map sellerId -> DELIVERY | PICKUP, the method chosen per order
 
-  Rows: one per seller order with its subtotal, then «المجموع الكلي», the delivery-fee note and,
-  for more than one seller, the "separate orders" note.
+  Rows: one per seller order «[seller] · توصيل/استلام» (the method once it is chosen) with its subtotal,
+  then «المجموع الكلي», the delivery-fee note and, for more than one seller, the "separate orders" note.
   Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
-  (The checkout steps add the method, «التوصيل إلى» and «الدفع» rows in the next branches.)
+  (The «التوصيل إلى» and «الدفع» rows come in the next checkout branches.)
 --%>
 <aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
   <h2 id="summaryTitle" class="font-['El_Messiri'] text-xl font-bold text-[#285943]">ملخص الطلب</h2>
@@ -21,7 +22,8 @@
   <ul class="flex flex-col gap-2.5 text-[15px]">
     <c:forEach var="summaryGroup" items="${groups}">
       <li class="flex items-start justify-between gap-3">
-        <span class="min-w-0 text-[#5C6157]"><c:out value="${summaryGroup.seller.businessName}" /></span>
+        <c:set var="summaryMethod" value="${methods[summaryGroup.seller.id]}" />
+        <span class="min-w-0 text-[#5C6157]"><c:out value="${summaryGroup.seller.businessName}" /><c:if test="${checkoutStep ge 2}"><c:if test="${summaryMethod == 'DELIVERY'}"> · توصيل</c:if><c:if test="${summaryMethod == 'PICKUP'}"> · استلام</c:if></c:if></span>
         <span class="shrink-0 font-semibold text-[#292D27]"><fmt:formatNumber value="${summaryGroup.subtotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
       </li>
     </c:forEach>
