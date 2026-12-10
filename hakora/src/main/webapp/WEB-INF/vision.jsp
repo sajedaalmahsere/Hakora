@@ -10,9 +10,8 @@
   What the controller needs to provide (GET /vision):
     categories – List<Category>  used only for the footer links
 
-  Photos: every "picture slot" is a coloured box with a caption.
-  To use a real photo, replace the slot's inner <span> with:
-      <img src="${ctx}/img/your-photo.jpg" alt="" class="h-full w-full object-cover">
+  Photos: /img/photos/vision-*.jpg (free Pexels photos, see /img/photos/CREDITS.md).
+  Each photo's alt text is translated through data-i18n-alt (keys vision.alt.* in vision.js).
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="رؤيتنا | حاكورة" />
@@ -20,7 +19,9 @@
 <c:set var="container" value="mx-auto max-w-7xl px-5 lg:px-20" />
 <c:set var="h2Cls" value="heading text-3xl font-bold leading-tight text-brand-700 lg:text-5xl" />
 <c:set var="bodyCls" value="text-[17px] leading-loose text-brand-900 lg:text-[19px] lg:leading-[2]" />
-<c:set var="slot" value="grid place-items-center overflow-hidden text-center text-sm" />
+<%-- Photo frame: clips the photo to the rounded corners; its colour shows while the photo loads. --%>
+<c:set var="slot" value="overflow-hidden" />
+<c:set var="photo" value="h-full w-full object-cover" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -35,10 +36,11 @@
 
   <!-- ===================== 1. HERO (full-width photo) ===================== -->
   <section class="relative flex min-h-[600px] items-end overflow-hidden bg-brand-600 lg:min-h-[720px]" aria-labelledby="visionHero">
-    <%-- Hero photo slot --%>
-    <div class="${slot} absolute inset-0 content-start bg-brand-500 pt-24 text-brand-100 lg:pt-28">
-      <span data-i18n="vision.ph.hero"></span>
-    </div>
+    <%-- Hero photo --%>
+    <img src="${ctx}/img/photos/vision-hisbeh.jpg" alt="" data-i18n-alt="vision.alt.hero"
+         width="1920" height="1100" fetchpriority="high"
+         class="absolute inset-0 h-full w-full object-cover">
+
     <%-- Dark gradient so the white text stays readable --%>
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/90 via-brand-900/50 to-transparent" aria-hidden="true"></div>
 
@@ -57,16 +59,19 @@
       <p class="${bodyCls}" data-i18n="vision.why.p1"></p>
       <p class="text-[19px] font-semibold leading-[1.9] text-brand-700 lg:text-[22px]" data-i18n="vision.why.p2"></p>
     </div>
-    <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-brand-200 text-brand-800 lg:aspect-[4/5]">
-      <span data-i18n="vision.ph.farmer"></span>
+    <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-brand-200 lg:aspect-[4/5]">
+      <img src="${ctx}/img/photos/vision-farmer.jpg" alt="" data-i18n-alt="vision.alt.farmer"
+           width="1000" height="1250" loading="lazy" decoding="async" class="${photo} object-[50%_30%]">
     </div>
   </section>
 
   <!-- ===================== 3. HOW WE HELP ===================== -->
   <section class="border-t border-brand-100" aria-labelledby="visionHow">
     <div class="${container} grid items-start gap-7 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-[72px] lg:py-[104px]">
-      <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-cream-200 text-amber-900 lg:aspect-[3/4]">
-        <span data-i18n="vision.ph.stall"></span>
+      <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-cream-200 lg:aspect-[3/4]">
+        <%-- The seller stands on the right side of the photo: keep her in view when the tall slot crops it. --%>
+        <img src="${ctx}/img/photos/vision-stall.jpg" alt="" data-i18n-alt="vision.alt.stall"
+             width="1200" height="800" loading="lazy" decoding="async" class="${photo} object-[72%_50%]">
       </div>
 
       <div class="flex flex-col">
@@ -92,17 +97,21 @@
       </div>
 
       <div class="grid auto-rows-[170px] grid-cols-2 gap-3 lg:auto-rows-[250px] lg:grid-cols-[2fr_1fr_1fr] lg:gap-4">
-        <div class="${slot} col-span-2 rounded-[18px] bg-brand-200 text-brand-800 lg:col-span-1 lg:row-span-2">
-          <span data-i18n="vision.ph.veg"></span>
+        <div class="${slot} col-span-2 rounded-[18px] bg-brand-200 lg:col-span-1 lg:row-span-2">
+          <img src="${ctx}/img/photos/vision-vegetables.jpg" alt="" data-i18n-alt="vision.alt.veg"
+               width="1200" height="1000" loading="lazy" decoding="async" class="${photo}">
         </div>
-        <div class="${slot} rounded-[18px] bg-cream-200 text-amber-900">
-          <span data-i18n="vision.ph.oil"></span>
+        <div class="${slot} rounded-[18px] bg-cream-200">
+          <img src="${ctx}/img/photos/vision-olive-oil.jpg" alt="" data-i18n-alt="vision.alt.oil"
+               width="800" height="700" loading="lazy" decoding="async" class="${photo}">
         </div>
-        <div class="${slot} rounded-[18px] bg-brand-100 text-brand-800">
-          <span data-i18n="vision.ph.makdous"></span>
+        <div class="${slot} rounded-[18px] bg-brand-100">
+          <img src="${ctx}/img/photos/vision-pickles.jpg" alt="" data-i18n-alt="vision.alt.makdous"
+               width="900" height="600" loading="lazy" decoding="async" class="${photo}">
         </div>
-        <div class="${slot} col-span-2 rounded-[18px] bg-cream-100 text-amber-900 lg:col-span-2 lg:col-start-2">
-          <span data-i18n="vision.ph.jams"></span>
+        <div class="${slot} col-span-2 rounded-[18px] bg-cream-100 lg:col-span-2 lg:col-start-2">
+          <img src="${ctx}/img/photos/vision-jams.jpg" alt="" data-i18n-alt="vision.alt.jams"
+               width="1400" height="700" loading="lazy" decoding="async" class="${photo}">
         </div>
       </div>
     </div>
@@ -123,8 +132,9 @@
              data-i18n="vision.join.sell"></a>
         </div>
       </div>
-      <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-brand-500 text-brand-100 lg:aspect-[5/4]">
-        <span data-i18n="vision.ph.hands"></span>
+      <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-brand-500 lg:aspect-[5/4]">
+        <img src="${ctx}/img/photos/vision-hands.jpg" alt="" data-i18n-alt="vision.alt.hands"
+             width="1200" height="960" loading="lazy" decoding="async" class="${photo}">
       </div>
     </div>
   </section>
