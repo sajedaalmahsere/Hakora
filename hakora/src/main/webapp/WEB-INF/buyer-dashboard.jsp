@@ -1,79 +1,111 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
 <%--
-  Buyer dashboard – Overview (GET /buyer/dashboard, BuyerController.dashboard)
-  Model: buyer, activeCount, doneCount, latestOrders (max 3), buyerTab = overview, categories (footer)
+  Buyer dashboard – Overview «نظرة عامة» (GET /buyer/dashboard, BuyerController.dashboard)
+  Design: "Buyer dashboard · Desktop"
+
+  Model:
+    buyer         – the signed-in User (role BUYER)
+    latestOrders  – List<Order>, the 3 newest orders of this buyer (newest first)
+    firstAddress  – the buyer's first saved Address, or null
+    buyerTab      – "overview" (active menu item)
+    categories    – for the footer
+
+  TODO (needs ERD changes that are not approved yet):
+    - notifications bell / page
+    - "default address" badge and «تعيين كافتراضي» button on the address card
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
-<c:set var="pageTitle" value="لوحة التحكم | حاكورة" />
+<c:set var="pageTitle" value="لوحة المشتري | حاكورة" />
+<c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
+<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="btnPrimary" value="grid h-12 place-items-center rounded-[10px] bg-[#285943] px-6 text-base font-semibold text-white transition hover:bg-[#1E4433]" />
+<c:set var="btnOutline" value="grid h-11 place-items-center rounded-[10px] border border-[#285943] bg-white px-4 text-sm font-semibold text-[#285943] transition hover:bg-[#EEF6F1]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 <%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
+<body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-16 pt-6 lg:flex-row lg:items-start lg:gap-8 lg:px-10 lg:pt-10">
+<div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">
 <%@ include file="/WEB-INF/partials/buyer-menu.jsp" %>
 
   <main class="flex min-w-0 flex-1 flex-col gap-6">
 <%@ include file="/WEB-INF/partials/flash.jsp" %>
 
-    <header>
-      <h1 class="heading text-3xl font-bold leading-tight text-brand-700">أهلاً، <c:out value="${buyer.fullName}" /></h1>
-      <p class="mt-1.5 text-brand-600/80">من هنا تتابع طلباتك وعناوينك وبيانات حسابك.</p>
+    <!-- Greeting -->
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="${headingCls} text-3xl leading-tight">أهلاً <c:out value="${buyer.fullName}" /></h1>
+        <p class="mt-1.5 text-[#5C6157]">تابع طلباتك وعناوينك من مكان واحد.</p>
+      </div>
+      <a href="${ctx}/products" class="${btnPrimary}">تسوّق الآن</a>
     </header>
 
-    <!-- Counts -->
-    <div class="grid grid-cols-2 gap-3 sm:gap-5">
-      <a href="${ctx}/buyer/orders?status=active" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">الطلبات النشطة</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${activeCount}</span>
-      </a>
-      <a href="${ctx}/buyer/orders?status=done" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">الطلبات المكتملة</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${doneCount}</span>
-      </a>
-    </div>
+    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 
-    <!-- Latest orders -->
-    <section aria-labelledby="latestTitle" class="flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="latestTitle" class="text-xl font-bold">آخر الطلبات</h2>
-        <c:if test="${not empty latestOrders}">
-          <a href="${ctx}/buyer/orders" class="text-[15px] font-semibold text-brand-700 underline-offset-4 hover:underline">عرض كل الطلبات</a>
-        </c:if>
-      </div>
-      <c:choose>
-        <c:when test="${empty latestOrders}">
-          <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 px-6 py-10 text-center">
-            <p class="text-brand-600/80">لم تطلب أي شيء بعد. ابدأ بتصفح منتجات المزارعين والأسر المنتجة.</p>
-            <a href="${ctx}/products" class="grid h-11 place-items-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800">تصفح المنتجات</a>
-          </div>
-        </c:when>
-        <c:otherwise>
-          <ul class="flex flex-col gap-3">
-            <c:forEach var="o" items="${latestOrders}"><hk:order-row order="${o}" /></c:forEach>
-          </ul>
-        </c:otherwise>
-      </c:choose>
-    </section>
+      <!-- ===================== Latest orders ===================== -->
+      <section class="${cardCls} overflow-hidden" aria-labelledby="latestTitle">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5E6DC] px-5 py-4">
+          <h2 id="latestTitle" class="${headingCls} text-xl">أحدث الطلبات</h2>
+          <c:if test="${not empty latestOrders}">
+            <a href="${ctx}/buyer/orders" class="text-sm font-semibold text-[#285943] underline-offset-4 hover:underline">كل الطلبات</a>
+          </c:if>
+        </div>
 
-    <!-- Profile summary -->
-    <section aria-labelledby="profileTitle" class="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-      <div class="flex min-w-0 flex-col gap-0.5">
-        <h2 id="profileTitle" class="text-lg font-bold">بيانات الحساب</h2>
-        <p class="truncate text-sm text-brand-600/80"><c:out value="${buyer.fullName}" /> · <span dir="ltr"><c:out value="${buyer.email}" /></span> · <span dir="ltr"><c:out value="${buyer.phone}" /></span></p>
-      </div>
-      <a href="${ctx}/buyer/profile" class="grid h-11 shrink-0 place-items-center rounded-xl border border-brand-700 px-4 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">تعديل الحساب</a>
-    </section>
+        <c:choose>
+          <c:when test="${empty latestOrders}">
+            <div class="flex flex-col items-center gap-3 px-6 py-10 text-center">
+              <span class="grid h-14 w-14 place-items-center rounded-full bg-[#EEF6F1] text-[#285943]" aria-hidden="true">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+              </span>
+              <p class="font-semibold">لا توجد طلبات بعد.</p>
+              <p class="max-w-sm text-sm text-[#5C6157]">عندما تطلب من البائعين المحليين ستظهر طلباتك هنا.</p>
+              <a href="${ctx}/products" class="${btnOutline}">تسوّق الآن</a>
+            </div>
+          </c:when>
+          <c:otherwise>
+            <ul class="divide-y divide-[#D5E6DC]">
+              <c:forEach var="o" items="${latestOrders}">
+                <li class="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
+                  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="font-bold">الطلب #${o.id}</span>
+                    <span class="truncate text-sm text-[#5C6157]"><c:out value="${o.createdAtText}" /> · <c:out value="${o.seller.businessName}" /></span>
+                  </div>
+                  <span class="whitespace-nowrap font-bold"><fmt:formatNumber value="${o.totalPrice}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+                  <hk:status-badge order="${o}" />
+                  <a href="${ctx}/buyer/orders/${o.id}" class="text-sm font-semibold text-[#285943] underline-offset-4 hover:underline"
+                     aria-label="عرض الطلب #${o.id}">عرض</a>
+                </li>
+              </c:forEach>
+            </ul>
+          </c:otherwise>
+        </c:choose>
+      </section>
 
-    <div class="flex flex-wrap gap-3">
-      <a href="${ctx}/products" class="grid h-12 place-items-center rounded-xl bg-brand-700 px-6 text-[15px] font-semibold text-white transition hover:bg-brand-800">تصفح المنتجات</a>
-      <a href="${ctx}/buyer/orders" class="grid h-12 place-items-center rounded-xl border border-brand-700 bg-white px-6 text-[15px] font-semibold text-brand-700 transition hover:bg-brand-50">طلباتي</a>
+      <!-- ===================== Address card ===================== -->
+      <section class="${cardCls} flex flex-col gap-4 p-5" aria-labelledby="addressTitle">
+        <h2 id="addressTitle" class="${headingCls} text-xl">عنوان التوصيل</h2>
+        <c:choose>
+          <c:when test="${empty firstAddress}">
+            <p class="text-sm text-[#5C6157]">لا توجد عناوين محفوظة بعد. أضف عنواناً لتستخدمه عند الطلب.</p>
+            <a href="${ctx}/buyer/addresses/new" class="${btnOutline}">إضافة عنوان</a>
+          </c:when>
+          <c:otherwise>
+            <%-- TODO: "default address" badge – needs an ERD change (not approved yet). --%>
+            <address class="flex flex-col gap-0.5 rounded-[10px] bg-[#EEF6F1] px-4 py-3 not-italic">
+              <span class="font-bold"><c:out value="${firstAddress.city}" /><c:if test="${not empty firstAddress.street}"> · <c:out value="${firstAddress.street}" /></c:if></span>
+              <span class="text-sm text-[#5C6157]"><c:out value="${firstAddress.details}" /></span>
+            </address>
+            <a href="${ctx}/buyer/addresses" class="${btnOutline}">إدارة العناوين</a>
+          </c:otherwise>
+        </c:choose>
+      </section>
     </div>
   </main>
 </div>
