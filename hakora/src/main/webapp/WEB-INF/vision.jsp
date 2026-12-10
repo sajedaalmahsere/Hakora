@@ -10,7 +10,9 @@
   What the controller needs to provide (GET /vision):
     categories – List<Category>  used only for the footer links
 
-  Photos: /img/photos/vision-*.jpg (free Pexels photos, see /img/photos/CREDITS.md).
+  Photos: /img/photos/vision-*.jpg – real photos from Palestine, from Wikimedia Commons
+  (CC BY / CC BY-SA, see /img/photos/CREDITS.md). Their licenses require the visible
+  «مصادر الصور» credits at the end of the page: keep them when a photo stays.
   Each photo's alt text is translated through data-i18n-alt (keys vision.alt.* in vision.js).
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
@@ -38,7 +40,7 @@
   <section class="relative flex min-h-[600px] items-end overflow-hidden bg-brand-600 lg:min-h-[720px]" aria-labelledby="visionHero">
     <%-- Hero photo --%>
     <img src="${ctx}/img/photos/vision-hisbeh.jpg" alt="" data-i18n-alt="vision.alt.hero"
-         width="1920" height="1100" fetchpriority="high"
+         width="1920" height="1080" fetchpriority="high"
          class="absolute inset-0 h-full w-full object-cover">
 
     <%-- Dark gradient so the white text stays readable --%>
@@ -61,7 +63,7 @@
     </div>
     <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-brand-200 lg:aspect-[4/5]">
       <img src="${ctx}/img/photos/vision-farmer.jpg" alt="" data-i18n-alt="vision.alt.farmer"
-           width="1000" height="1250" loading="lazy" decoding="async" class="${photo} object-[50%_30%]">
+           width="1000" height="1250" loading="lazy" decoding="async" class="${photo}">
     </div>
   </section>
 
@@ -69,9 +71,9 @@
   <section class="border-t border-brand-100" aria-labelledby="visionHow">
     <div class="${container} grid items-start gap-7 py-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-[72px] lg:py-[104px]">
       <div class="${slot} aspect-[4/3] w-full rounded-[20px] bg-cream-200 lg:aspect-[3/4]">
-        <%-- The seller stands on the right side of the photo: keep her in view when the tall slot crops it. --%>
+        <%-- The vegetable crates are on the left of the photo: keep them in view when the tall slot crops it. --%>
         <img src="${ctx}/img/photos/vision-stall.jpg" alt="" data-i18n-alt="vision.alt.stall"
-             width="1200" height="800" loading="lazy" decoding="async" class="${photo} object-[72%_50%]">
+             width="1400" height="932" loading="lazy" decoding="async" class="${photo} object-[30%_50%]">
       </div>
 
       <div class="flex flex-col">
@@ -99,18 +101,18 @@
       <div class="grid auto-rows-[170px] grid-cols-2 gap-3 lg:auto-rows-[250px] lg:grid-cols-[2fr_1fr_1fr] lg:gap-4">
         <div class="${slot} col-span-2 rounded-[18px] bg-brand-200 lg:col-span-1 lg:row-span-2">
           <img src="${ctx}/img/photos/vision-vegetables.jpg" alt="" data-i18n-alt="vision.alt.veg"
-               width="1200" height="1000" loading="lazy" decoding="async" class="${photo}">
+               width="1000" height="1186" loading="lazy" decoding="async" class="${photo} object-[50%_40%]">
         </div>
         <div class="${slot} rounded-[18px] bg-cream-200">
           <img src="${ctx}/img/photos/vision-olive-oil.jpg" alt="" data-i18n-alt="vision.alt.oil"
-               width="800" height="700" loading="lazy" decoding="async" class="${photo}">
+               width="900" height="1200" loading="lazy" decoding="async" class="${photo}">
         </div>
         <div class="${slot} rounded-[18px] bg-brand-100">
           <img src="${ctx}/img/photos/vision-pickles.jpg" alt="" data-i18n-alt="vision.alt.makdous"
-               width="900" height="600" loading="lazy" decoding="async" class="${photo}">
+               width="900" height="1193" loading="lazy" decoding="async" class="${photo}">
         </div>
         <div class="${slot} col-span-2 rounded-[18px] bg-cream-100 lg:col-span-2 lg:col-start-2">
-          <img src="${ctx}/img/photos/vision-jams.jpg" alt="" data-i18n-alt="vision.alt.jams"
+          <img src="${ctx}/img/photos/vision-mouneh.jpg" alt="" data-i18n-alt="vision.alt.mouneh"
                width="1400" height="700" loading="lazy" decoding="async" class="${photo}">
         </div>
       </div>
@@ -136,6 +138,27 @@
         <img src="${ctx}/img/photos/vision-hands.jpg" alt="" data-i18n-alt="vision.alt.hands"
              width="1200" height="960" loading="lazy" decoding="async" class="${photo}">
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== Photo credits (required by the photos' Creative Commons licenses) ===================== -->
+  <c:set var="wiki" value="https://commons.wikimedia.org/wiki/File:" />
+  <c:set var="bySa4" value="https://creativecommons.org/licenses/by-sa/4.0/" />
+  <c:set var="creditLink" value="underline underline-offset-2 hover:text-brand-700" />
+  <section class="border-t border-brand-100" aria-labelledby="photoCredits">
+    <div class="${container} flex flex-col gap-1.5 py-6 text-[13px] leading-relaxed text-brand-900/70">
+      <h2 id="photoCredits" class="font-semibold text-brand-900" data-i18n="vision.credits.title"></h2>
+      <ul class="flex flex-wrap gap-x-4 gap-y-1">
+        <li><a href="${wiki}سوق_في_نابلس.jpg" class="${creditLink}" data-i18n="vision.credits.hero"></a> – Moataz1997، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}Sora_men_al3amal_alta3awnee.jpg" class="${creditLink}" data-i18n="vision.credits.farmer"></a> – Ih5901san، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}Nablus_souq_vegetables_113_-_Aug_2011.jpg" class="${creditLink}" data-i18n="vision.credits.stall"></a> – Guillaume Paumier، <a href="https://creativecommons.org/licenses/by/3.0/" class="${creditLink}">CC BY 3.0</a></li>
+        <li><a href="${wiki}Hebron_grapes.jpg" class="${creditLink}" data-i18n="vision.credits.veg"></a> – Suhaib Sarabta، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}زيت_زيتون_فلسطيني_في_المعصرة.jpg" class="${creditLink}" data-i18n="vision.credits.oil"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}زيتون_نبالي_بلدي_أو_رومي_معد_للكبيس_أو_رصيص.jpg" class="${creditLink}" data-i18n="vision.credits.makdous"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}زعتر_مجفف.jpg" class="${creditLink}" data-i18n="vision.credits.mouneh"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${wiki}زراعة_أشجار_زيتون.jpg" class="${creditLink}" data-i18n="vision.credits.hands"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+      </ul>
+      <p data-i18n="vision.credits.note"></p>
     </div>
   </section>
 
