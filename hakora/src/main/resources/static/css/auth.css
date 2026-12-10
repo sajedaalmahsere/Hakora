@@ -2,7 +2,7 @@
 
 /* English headings use a serif font, Arabic keeps the Arabic font. */
 html[lang="en"] .heading {
-  font-family: "Noto Serif", serif;
+  font-family: var(--hk-display);
 }
 
 /* Hide the browser's built-in password reveal button (Edge) – we have our own. */

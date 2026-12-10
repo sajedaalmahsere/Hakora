@@ -17,13 +17,12 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="تم إرسال طلبك | حاكورة" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <c:set var="outlineBtn" value="grid h-12 place-items-center rounded-[10px] border border-[#285943] bg-white px-6 text-base font-semibold text-[#285943] transition hover:bg-[#EEF6F1]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>

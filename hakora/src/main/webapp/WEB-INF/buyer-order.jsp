@@ -20,12 +20,11 @@
 <c:set var="pageTitle" value="الطلب #${order.id} | حاكورة" />
 <c:set var="seller" value="${order.seller}" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white p-5" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>

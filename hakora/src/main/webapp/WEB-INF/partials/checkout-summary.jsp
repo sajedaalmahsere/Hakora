@@ -19,7 +19,7 @@
   Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
 --%>
 <aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
-  <h2 id="summaryTitle" class="font-['El_Messiri'] text-xl font-bold text-[#285943]">ملخص الطلب</h2>
+  <h2 id="summaryTitle" class="font-display text-xl font-bold text-[#285943]">ملخص الطلب</h2>
 
   <ul class="flex flex-col gap-2.5 text-[15px]">
     <c:forEach var="summaryGroup" items="${groups}">
