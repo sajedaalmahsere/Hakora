@@ -34,7 +34,7 @@ Hakora.add({
     'products.sortDesc': 'السعر: من الأعلى للأقل',
     'products.count': 'عرض {n} منتجات',
     'products.showN': 'عرض {n} منتجات',
-    'products.details': 'التفاصيل',
+    'products.details': 'عرض التفاصيل',
     'products.add': 'أضف',
     'products.unavailable': 'غير متوفر',
     'products.stock.ok': 'متوفر',

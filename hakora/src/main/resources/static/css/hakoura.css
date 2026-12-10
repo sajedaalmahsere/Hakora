@@ -258,6 +258,7 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
   border-radius: var(--hk-r-frame);
 }
 .hk-frame > img {
+  position: relative;   /* sits above .hk-frame-fallback; if it fails to load it is removed and the fallback shows */
   display: block;
   width: 100%;
   height: 100%;
@@ -567,7 +568,130 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
   .hk-footer-about { grid-column: 1 / -1; }
 }
 
-/* ---------- 12. Breakpoints ----------
+/* ---------- 12. Page sections (landing page first, reused by other pages) ---------- */
+.hk-section-head .hk-h2 { margin-top: 6px; }
+.hk-section-head .hk-lead { margin-top: 14px; }
+
+/* Centred hero: cross row, eyebrow, display title, ornament, lead, buttons, wide photo */
+.hk-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(48px, 7vw, 88px) clamp(48px, 6vw, 80px);
+  text-align: center;
+}
+.hk-hero .hk-eyebrow { margin-top: 18px; }
+.hk-hero .hk-display { margin-top: 10px; }
+.hk-hero .hk-ornament { margin-block: 14px 22px; }
+.hk-hero .hk-lead { max-width: 640px; margin-inline: auto; }
+.hk-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.hk-hero-photo {
+  position: relative;
+  margin-top: clamp(40px, 5vw, 64px);
+  aspect-ratio: 21 / 9;
+  border-radius: 28px;
+}
+
+/* Category tiles */
+.hk-cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2.4vw, 28px); }
+.hk-cat-tile { display: flex; flex-direction: column; gap: 14px; color: var(--hk-ink); text-decoration: none; }
+.hk-cat-tile .hk-frame { aspect-ratio: 1 / 1; border-radius: var(--hk-r-card); }
+.hk-cat-name {
+  align-self: center;
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+  transition: color .15s ease, text-decoration-color .15s ease;
+}
+.hk-cat-tile:hover .hk-cat-name { color: var(--hk-green); text-decoration-color: var(--hk-amber); }
+
+/* Steps on the green section: label, numbered list with hairlines, button */
+.hk-steps-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
+.hk-steps-divider { align-self: center; color: var(--hk-honey); }
+.hk-steps-divider .hk-cross { width: 22px; height: 22px; }
+.hk-steps-label { font-size: 14px; font-weight: 700; color: var(--hk-honey); }
+.hk-steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.hk-steps li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--hk-line);
+  counter-increment: step;
+  font-weight: 500;
+  color: var(--hk-panel);
+}
+.hk-steps li::before {
+  content: counter(step, arabic-indic);   /* ١ ٢ ٣ ٤ */
+  min-width: 24px;
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--hk-honey);
+}
+html[lang="en"] .hk-steps li::before { content: counter(step); }
+.hk-steps-col .hk-btn { margin-top: 26px; }
+
+/* Product grid: 4 columns desktop, 2 tablet / mobile */
+.hk-product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+
+/* Big centred quote */
+.hk-quote { max-width: 880px; margin-inline: auto; text-align: center; }
+.hk-quote blockquote {
+  margin: 18px 0 0;
+  font-family: var(--hk-display);
+  font-weight: 400;
+  font-size: clamp(26px, 3.2vw, 40px);
+  line-height: 1.7;
+  color: var(--hk-ink);
+}
+.hk-quote figcaption { margin-top: 16px; font-size: 14px; font-weight: 700; color: var(--hk-amber); }
+
+/* Feature card inner layout: text | image */
+.hk-feature-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(28px, 4vw, 56px); align-items: center; }
+.hk-feature-card .hk-frame { aspect-ratio: 4 / 3; border-radius: var(--hk-r-card); }
+.hk-feature-card .hk-h2 { margin-top: 6px; }
+
+/* List with tatreez cross bullets and hairlines */
+.hk-cross-list { margin: 18px 0 0; padding: 0; list-style: none; }
+.hk-cross-list li { display: flex; align-items: flex-start; gap: 14px; padding-block: 14px; border-bottom: 1px solid var(--hk-line); }
+.hk-cross-list li:last-child { border-bottom: 0; }
+.hk-cross-list .hk-cross { margin-top: .6em; color: var(--hk-amber); }
+.hk-feature-card.is-dark .hk-cross-list .hk-cross,
+.hk-on-ink .hk-cross-list .hk-cross,
+.hk-on-green .hk-cross-list .hk-cross { color: var(--hk-honey); }
+
+/* Closing call to action */
+.hk-closing { position: relative; overflow: hidden; text-align: center; }
+.hk-closing .hk-eyebrow { margin-top: 18px; }
+.hk-closing .hk-h2 { margin-top: 6px; }
+.hk-closing .hk-lead { max-width: 640px; margin: 14px auto 0; }
+
+/* Photo credits (required by the Creative Commons licenses of the photos) */
+.hk-credits { padding-block: 22px; border-top: 1px solid var(--hk-line); font-size: 13px; line-height: 1.8; color: var(--hk-ink-2); }
+.hk-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hk-credits a:hover { color: var(--hk-green); }
+
+@media (max-width: 1079.98px) {
+  .hk-product-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 759.98px) {
+  .hk-actions .hk-btn { width: 100%; }
+  .hk-hero-photo { aspect-ratio: 4 / 3; border-radius: var(--hk-r-card); }
+  .hk-cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .hk-steps-grid { grid-template-columns: 1fr; }
+  .hk-steps-divider { justify-self: center; }
+  .hk-product-grid { gap: 14px; }
+  .hk-feature-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- 13. Breakpoints ----------
    desktop >= 1080px, tablet 768–1079px, mobile < 760px */
 @media (max-width: 759.98px) {
   .hk-motif-bg { display: none; }
@@ -575,5 +699,5 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
 
 @media (prefers-reduced-motion: reduce) {
   .hk-btn, .hk-link, .hk-input, .hk-nav a, .hk-icon-btn, .hk-lang,
-  .hk-header-link, .hk-account, .hk-footer a { transition: none; }
+  .hk-header-link, .hk-account, .hk-footer a, .hk-cat-name { transition: none; }
 }
