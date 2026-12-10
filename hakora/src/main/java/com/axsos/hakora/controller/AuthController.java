@@ -1,27 +1,28 @@
-
 package com.axsos.hakora.controller;
+
+import java.security.Principal;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 
-import com.axsos.hakora.config.AuthSession;
-import com.axsos.hakora.dto.LoginForm;
 import com.axsos.hakora.dto.RegisterForm;
-import com.axsos.hakora.model.User;
 import com.axsos.hakora.service.EmailTakenException;
 import com.axsos.hakora.service.UserService;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
+/**
+ * The login and register pages.
+ * POST /login and POST /logout are handled by Spring Security (see config/SecurityConfig).
+ */
 @Controller
 public class AuthController {
 
@@ -34,10 +35,10 @@ public class AuthController {
     // ================= REGISTER =================
 
     @GetMapping("/register")
-    public String registerPage(HttpSession session) {
+    public String registerPage(Principal principal) {
 
-        if (AuthSession.isSignedIn(session)) {
-            return "redirect:/";
+        if (principal != null) {
+            return "redirect:/"; // already signed in
         }
 
         return "register.jsp";
@@ -47,98 +48,85 @@ public class AuthController {
     public String register(
             @Valid @ModelAttribute("registerForm") RegisterForm form,
             BindingResult result,
-            Model model,
-            HttpServletRequest request) {
+            Model model) {
+
+        // Checks the annotations can't do: password match, seller type, phone digits, unique email.
+        userService.validateRegistration(form, result);
 
         if (result.hasErrors()) {
-            model.addAttribute("registerError", "Please check your information.");
+            showRegisterErrors(form, result, model);
             return "register.jsp";
         }
 
         try {
-            User user = userService.register(form);
+            userService.register(form);
 
-            // Automatically log in after registration
-            AuthSession.signIn(request, user);
-
-            return "redirect:/";
+            // The new user signs in on the login page.
+            return "redirect:/login?registered";
 
         } catch (EmailTakenException e) {
 
-            model.addAttribute("registerError", "This email is already registered.");
+            result.rejectValue("email", "taken", "err.emailTaken");
+            showRegisterErrors(form, result, model);
             return "register.jsp";
 
         } catch (DataAccessException e) {
 
-            model.addAttribute("registerError", "Something went wrong. Please try again.");
+            refillRegisterForm(form, model);
+            model.addAttribute("registerError", "err.server");
             return "register.jsp";
         }
+    }
+
+    /**
+     * register.jsp shows field errors from a map "field name -> i18n key" (fieldErrors).
+     * Role, seller type and terms have no error box filled by the server, so their message goes above the form.
+     */
+    private void showRegisterErrors(RegisterForm form, BindingResult result, Model model) {
+        Map<String, String> fieldErrors = new HashMap<>();
+        String registerError = null;
+
+        for (FieldError error : result.getFieldErrors()) {
+            String field = error.getField();
+            String key = error.getDefaultMessage();
+
+            if (field.equals("role") || field.equals("sellerType") || field.equals("terms")) {
+                if (registerError == null) {
+                    registerError = key;
+                }
+            } else if (!fieldErrors.containsKey(field)) {
+                fieldErrors.put(field, key); // only the first error of each field
+            }
+        }
+
+        model.addAttribute("fieldErrors", fieldErrors);
+        model.addAttribute("registerError", registerError);
+        refillRegisterForm(form, model);
+    }
+
+    /** Puts the typed values back into the form (never the passwords). */
+    private void refillRegisterForm(RegisterForm form, Model model) {
+        model.addAttribute("fullName", form.getFullName());
+        model.addAttribute("email", form.getEmail());
+        model.addAttribute("phone", form.getPhone());
+        model.addAttribute("role", form.getRole());
+        model.addAttribute("sellerType", form.getSellerType());
     }
 
     // ================= LOGIN =================
 
+    /**
+     * Shows the login form. The form posts to /login, where Spring Security checks the email and password.
+     * Spring then comes back here with ?error (wrong email or password), and after logout with ?logout.
+     * Registration sends the user here with ?registered.
+     */
     @GetMapping("/login")
-    public String loginPage(HttpSession session) {
+    public String loginPage(Principal principal) {
 
-        if (AuthSession.isSignedIn(session)) {
-            return "redirect:/";
+        if (principal != null) {
+            return "redirect:/"; // already signed in
         }
 
         return "login.jsp";
-    }
-
-    @PostMapping("/login")
-    public String login(
-            @Valid @ModelAttribute("loginForm") LoginForm form,
-            BindingResult result,
-            Model model,
-            HttpServletRequest request) {
-
-        if (result.hasErrors()) {
-            model.addAttribute("loginError", "Please enter valid information.");
-            model.addAttribute("email", form.getEmail());
-
-            return "login.jsp";
-        }
-
-        try {
-            User user = userService.authenticate(
-                    form.getEmail(),
-                    form.getPassword()
-            ).orElse(null);
-
-            if (user == null) {
-                model.addAttribute("loginError", "Invalid email or password.");
-                model.addAttribute("email", form.getEmail());
-
-                return "login.jsp";
-            }
-
-            String redirectUrl = AuthSession.signIn(request, user);
-
-            return "redirect:" + redirectUrl;
-
-        } catch (DataAccessException e) {
-
-            model.addAttribute("loginError", "Something went wrong. Please try again.");
-            return "login.jsp";
-        }
-    }
-
-    // ================= LOGOUT =================
-
-    @RequestMapping(value = "/logout", method = {
-            RequestMethod.GET,
-            RequestMethod.POST
-    })
-    public String logout(HttpServletRequest request) {
-
-        HttpSession session = request.getSession(false);
-
-        if (session != null) {
-            session.invalidate();
-        }
-
-        return "redirect:/";
     }
 }

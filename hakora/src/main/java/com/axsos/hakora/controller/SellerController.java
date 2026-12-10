@@ -1,6 +1,7 @@
 package com.axsos.hakora.controller;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -63,26 +64,22 @@ public class SellerController {
 
     /** The number on the «الطلبات» badge in the side menu (new orders waiting for the seller). */
     @ModelAttribute("newOrderCount")
-    public long newOrderCount(HttpSession session) {
-        User seller = currentSeller(session);
+    public long newOrderCount(Principal principal) {
+        User seller = currentSeller(principal);
         return seller == null ? 0 : orderService.countPending(seller.getSellerProfile().getId());
     }
 
     /** The signed-in seller, or null (not signed in, or not a seller). */
-    private User currentSeller(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId == null) {
+    private User currentSeller(Principal principal) {
+        if (principal == null) {
             return null;
         }
-        return userService.getSeller(userId);
+        return userService.getSeller(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not see seller pages. */
-    private String notSeller(HttpSession session) {
-        if (session.getAttribute("userId") == null) {
-            return "redirect:/login";
-        }
-        return "redirect:/"; // signed in, but a buyer
+    private String notSeller() {
+        return "redirect:/"; // signed in, but a buyer (signed-out visitors never get here: SecurityConfig sends them to /login)
     }
 
     private <T> List<T> firstThree(List<T> list) {
@@ -92,10 +89,10 @@ public class SellerController {
     /* ======================= Overview ======================= */
 
     @GetMapping("/seller/dashboard")
-    public String dashboard(HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String dashboard(Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Long sellerId = seller.getSellerProfile().getId();
         List<Product> products = sellerService.getProducts(sellerId);
@@ -119,10 +116,10 @@ public class SellerController {
     public String products(@RequestParam(value = "q", defaultValue = "") String q,
                            @RequestParam(value = "status", defaultValue = "all") String status,
                            @RequestParam(value = "category", required = false) Long category,
-                           HttpSession session, Model model) {
-        User seller = currentSeller(session);
+                           Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         if (!status.equals("active") && !status.equals("low") && !status.equals("out") && !status.equals("hidden")) {
             status = "all";
@@ -141,10 +138,10 @@ public class SellerController {
     }
 
     @PostMapping("/seller/products/{id}/toggle")
-    public String toggleProduct(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+    public String toggleProduct(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Product product = sellerService.toggleAvailability(id, seller.getSellerProfile().getId());
         if (product != null) {
@@ -156,10 +153,10 @@ public class SellerController {
     }
 
     @PostMapping("/seller/products/{id}/delete")
-    public String deleteProduct(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+    public String deleteProduct(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Long sellerId = seller.getSellerProfile().getId();
         Product product = sellerService.getProduct(id, sellerId);
@@ -176,10 +173,10 @@ public class SellerController {
     }
 
     @GetMapping("/seller/products/new")
-    public String newProduct(HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String newProduct(Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         return showProductForm(seller, new ProductForm(), null, null, model);
     }
@@ -190,10 +187,10 @@ public class SellerController {
      */
     @PostMapping("/seller/products")
     public String createProduct(@Valid @ModelAttribute("productForm") ProductForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+                                Principal principal, Model model, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         checkProductForm(form, result);
         if (result.hasErrors()) {
@@ -214,10 +211,10 @@ public class SellerController {
     }
 
     @GetMapping("/seller/products/{id}/edit")
-    public String editProduct(@PathVariable("id") Long id, HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String editProduct(@PathVariable("id") Long id, Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Product product = sellerService.getProduct(id, seller.getSellerProfile().getId());
         if (product == null) {
@@ -229,10 +226,10 @@ public class SellerController {
     @PostMapping("/seller/products/{id}")
     public String updateProduct(@PathVariable("id") Long id,
                                 @Valid @ModelAttribute("productForm") ProductForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+                                Principal principal, Model model, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Long sellerId = seller.getSellerProfile().getId();
         Product product = sellerService.getProduct(id, sellerId);
@@ -305,10 +302,10 @@ public class SellerController {
 
     @GetMapping("/seller/orders")
     public String orders(@RequestParam(value = "filter", defaultValue = "new") String filter,
-                         HttpSession session, Model model) {
-        User seller = currentSeller(session);
+                         Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         if (!filter.equals("progress") && !filter.equals("done") && !filter.equals("closed") && !filter.equals("all")) {
             filter = "new";
@@ -328,10 +325,10 @@ public class SellerController {
     }
 
     @GetMapping("/seller/orders/{id}")
-    public String orderDetails(@PathVariable("id") Long id, HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String orderDetails(@PathVariable("id") Long id, Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         Order order = orderService.getSellerOrder(id, seller.getSellerProfile().getId());
         if (order == null) {
@@ -349,10 +346,10 @@ public class SellerController {
     @PostMapping("/seller/orders/{id}/status")
     public String changeStatus(@PathVariable("id") Long id,
                                @RequestParam("from") String from, @RequestParam("to") String to,
-                               HttpSession session, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+                               Principal principal, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         String error = orderService.changeStatusBySeller(id, seller.getSellerProfile().getId(), from, to);
         if (error == null) {
@@ -366,20 +363,20 @@ public class SellerController {
     /* ======================= Store profile ======================= */
 
     @GetMapping("/seller/store")
-    public String store(HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String store(Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         return showStoreForm(seller, sellerService.toStoreForm(seller.getSellerProfile()), model);
     }
 
     @PostMapping("/seller/store")
     public String updateStore(@Valid @ModelAttribute("storeForm") StoreForm form, BindingResult result,
-                            HttpSession session, Model model, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+                            Principal principal, Model model, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         if (!result.hasFieldErrors("sellerType") && !sellerService.isKnownSellerType(form.getSellerType())) {
             result.rejectValue("sellerType", "unknown", "اختر نوع البائع.");
@@ -409,10 +406,10 @@ public class SellerController {
     /* ======================= Personal profile ======================= */
 
     @GetMapping("/seller/profile")
-    public String profile(HttpSession session, Model model) {
-        User seller = currentSeller(session);
+    public String profile(Principal principal, Model model) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         ProfileForm form = new ProfileForm();
         form.setFullName(seller.getFullName());
@@ -425,10 +422,10 @@ public class SellerController {
 
     @PostMapping("/seller/profile")
     public String updateProfile(@Valid @ModelAttribute("profileForm") ProfileForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User seller = currentSeller(session);
+                                Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User seller = currentSeller(principal);
         if (seller == null) {
-            return notSeller(session);
+            return notSeller();
         }
         if (!result.hasFieldErrors("phone") && !userService.isValidPhone(form.getPhone())) {
             result.rejectValue("phone", "invalid", "أدخل رقم هاتف صحيحاً، مثل 0599123456.");

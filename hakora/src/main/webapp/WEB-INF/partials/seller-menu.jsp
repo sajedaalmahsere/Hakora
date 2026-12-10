@@ -34,7 +34,10 @@
       </c:forTokens>
     </nav>
     <div class="mt-2 hidden border-t border-brand-100 pt-2 lg:block">
-      <a href="${ctx}/logout" class="flex h-11 items-center rounded-xl px-4 text-[15px] font-semibold text-red-700 transition hover:bg-red-50">تسجيل الخروج</a>
+      <form action="${ctx}/logout" method="post">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        <button type="submit" class="w-full flex h-11 items-center rounded-xl px-4 text-[15px] font-semibold text-red-700 transition hover:bg-red-50">تسجيل الخروج</button>
+      </form>
     </div>
   </div>
 </aside>

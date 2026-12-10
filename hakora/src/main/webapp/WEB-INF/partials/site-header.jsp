@@ -7,12 +7,12 @@
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
 
-  Reads from the session (set by the backend after login):
-    sessionScope.userId     – present when signed in
+  Reads (userName / userRole are saved by LoginSuccessHandler after login, for display only):
+    pageContext.request.userPrincipal – not null when signed in (Spring Security)
     sessionScope.userName   – shown in the account button
     sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
 --%>
-<c:set var="signedIn" value="${not empty sessionScope.userId}" />
+<c:set var="signedIn" value="${pageContext.request.userPrincipal != null}" />
 <c:set var="isSeller" value="${signedIn and sessionScope.userRole == 'SELLER'}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 <c:set var="navLink" value="py-1.5 border-b-2 transition hover:text-brand-700" />
@@ -68,7 +68,10 @@
             </summary>
             <div class="absolute end-0 top-[52px] z-40 flex min-w-[200px] flex-col rounded-2xl border border-brand-100 bg-white p-2 shadow-card">
               <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-xl px-3.5 text-[15px] font-semibold text-brand-900 hover:bg-brand-50" data-i18n="nav.dashboard"></a>
-              <a href="${ctx}/logout" class="flex h-11 items-center rounded-xl px-3.5 text-[15px] font-semibold text-red-700 hover:bg-red-50" data-i18n="nav.logout"></a>
+              <form action="${ctx}/logout" method="post">
+                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                <button type="submit" class="w-full flex h-11 items-center rounded-xl px-3.5 text-[15px] font-semibold text-red-700 hover:bg-red-50" data-i18n="nav.logout"></button>
+              </form>
             </div>
           </details>
         </c:when>
@@ -99,7 +102,10 @@
       <c:choose>
         <c:when test="${signedIn}">
           <a href="${ctx}/dashboard" class="grid h-12 place-items-center rounded-xl border border-brand-700 font-semibold text-brand-700" data-i18n="nav.myAccount"></a>
-          <a href="${ctx}/logout" class="grid h-12 place-items-center rounded-xl border border-red-700 font-semibold text-red-700" data-i18n="nav.logout"></a>
+          <form action="${ctx}/logout" method="post">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+            <button type="submit" class="w-full grid h-12 place-items-center rounded-xl border border-red-700 font-semibold text-red-700" data-i18n="nav.logout"></button>
+          </form>
         </c:when>
         <c:otherwise>
           <a href="${ctx}/login" class="grid h-12 place-items-center rounded-xl border border-brand-700 font-semibold text-brand-700" data-i18n="nav.login"></a>

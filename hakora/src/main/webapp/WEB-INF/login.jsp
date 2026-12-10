@@ -8,13 +8,11 @@
                   WEB-INF/tags/*.tag            (<hk:field>, <hk:submit>, <hk:alert>)
   Page script:    /js/login.js
 
-  Form contract for the backend:
+  Form contract (checked by Spring Security, see config/SecurityConfig):
     POST  ${contextPath}/login
-    fields: email, password, remember ("on" when checked)
+    fields: email, password, _csrf, remember ("on" when checked; not used yet)
 
-  Optional request attributes the controller can set:
-    loginError  – i18n key shown above the form (e.g. "err.badCredentials")
-    email       – previously typed email, refilled after a failed login
+  Messages come from the URL: ?error (wrong email or password), ?logout, ?registered.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="تسجيل الدخول | حاكورة" />
@@ -39,9 +37,13 @@
       <h1 class="heading text-3xl font-bold text-brand-900 sm:text-4xl" data-i18n="login.title"></h1>
       <p class="mt-3 text-base leading-relaxed text-brand-600/80" data-i18n="login.subtitle"></p>
 
-      <hk:alert key="${loginError}" />
+      <%-- Spring Security sends the user back here with ?error, ?logout; registration with ?registered --%>
+      <c:if test="${param.error != null}"><hk:alert key="err.badCredentials" /></c:if>
+      <c:if test="${param.logout != null}"><hk:alert key="login.loggedOut" type="success" /></c:if>
+      <c:if test="${param.registered != null}"><hk:alert key="login.registered" type="success" /></c:if>
 
       <form id="loginForm" action="${ctx}/login" method="post" novalidate class="mt-8 space-y-5">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
         <hk:field id="email" type="email" labelKey="form.email" icon="mail"
                   autocomplete="email" placeholder="name@example.com" value="${email}" />

@@ -46,6 +46,8 @@
       'login.loading': 'جارٍ تسجيل الدخول...',
       'login.noAccount': 'ليس لديك حساب؟',
       'login.createOne': 'أنشئ حساباً',
+      'login.loggedOut': 'تم تسجيل خروجك.',
+      'login.registered': 'تم إنشاء حسابك. سجّل دخولك الآن.',
 
       /* ---- register ---- */
       'register.pageTitle': 'إنشاء حساب | حاكورة',
@@ -150,6 +152,8 @@
       'login.loading': 'Logging in...',
       'login.noAccount': "Don't have an account?",
       'login.createOne': 'Create one.',
+      'login.loggedOut': 'You have been logged out.',
+      'login.registered': 'Your account was created. Please log in.',
 
       /* ---- register ---- */
       'register.pageTitle': 'Create account | Hakoura',

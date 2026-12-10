@@ -106,6 +106,7 @@
       <form id="buyForm" action="${ctx}/cart/add" method="post"
             data-price="${p.price}" data-max="${maxQty}" data-unit="<c:out value='${p.unit}'/>" data-soldout="${soldOut}"
             class="flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4 sm:p-5">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         <input type="hidden" name="productId" value="${p.id}">
 
         <div class="flex flex-wrap items-end gap-3">

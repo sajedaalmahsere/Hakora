@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -57,29 +58,25 @@ public class BuyerController {
     }
 
     /** The signed-in buyer, or null (not signed in, or not a buyer). */
-    private User currentBuyer(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId == null) {
+    private User currentBuyer(Principal principal) {
+        if (principal == null) {
             return null;
         }
-        return userService.getBuyer(userId);
+        return userService.getBuyer(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not see buyer pages. */
-    private String notBuyer(HttpSession session) {
-        if (session.getAttribute("userId") == null) {
-            return "redirect:/login";
-        }
-        return "redirect:/"; // signed in, but a seller
+    private String notBuyer() {
+        return "redirect:/"; // signed in, but a seller (signed-out visitors never get here: SecurityConfig sends them to /login)
     }
 
     /* ======================= Overview ======================= */
 
     @GetMapping("/buyer/dashboard")
-    public String dashboard(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String dashboard(Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<Order> orders = orderService.getBuyerOrders(buyer.getId()); // newest first
         List<Address> addresses = addressService.getAddresses(buyer.getId());
@@ -97,10 +94,10 @@ public class BuyerController {
 
     @GetMapping("/buyer/orders")
     public String orders(@RequestParam(value = "status", required = false) String status,
-                         HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+                         Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         OrderStatus selected = orderService.parseStatus(status); // null = «كل الحالات»
         List<Order> orders = orderService.getBuyerOrders(buyer.getId()); // only this buyer's, newest first
@@ -115,10 +112,10 @@ public class BuyerController {
     }
 
     @GetMapping("/buyer/orders/{id}")
-    public String orderDetails(@PathVariable("id") Long id, HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String orderDetails(@PathVariable("id") Long id, Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         Order order = orderService.getBuyerOrder(id, buyer.getId());
         if (order == null) {
@@ -137,8 +134,8 @@ public class BuyerController {
      * It returns JSON, not a page.
      */
     @GetMapping("/buyer/orders/live")
-    public ResponseEntity<List<OrderLive>> liveOrders(@RequestParam("ids") List<Long> ids, HttpSession session) {
-        User buyer = currentBuyer(session);
+    public ResponseEntity<List<OrderLive>> liveOrders(@RequestParam("ids") List<Long> ids, Principal principal) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -146,10 +143,10 @@ public class BuyerController {
     }
 
     @PostMapping("/buyer/orders/{id}/cancel")
-    public String cancelOrder(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+    public String cancelOrder(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         if (orderService.getBuyerOrder(id, buyer.getId()) == null) {
             return "redirect:/buyer/orders"; // not found, or another buyer's order: change nothing
@@ -166,10 +163,10 @@ public class BuyerController {
     /* ======================= Addresses ======================= */
 
     @GetMapping("/buyer/addresses")
-    public String addresses(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String addresses(Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         model.addAttribute("buyer", buyer);
         model.addAttribute("addresses", addressService.getAddresses(buyer.getId()));
@@ -178,10 +175,10 @@ public class BuyerController {
     }
 
     @GetMapping("/buyer/addresses/new")
-    public String newAddress(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String newAddress(Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         AddressForm form = new AddressForm();
         // No city chosen yet: the list starts with «اختر المدينة».
@@ -190,10 +187,10 @@ public class BuyerController {
 
     @PostMapping("/buyer/addresses")
     public String createAddress(@Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                                Principal principal, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
             result.rejectValue("city", "unknown", "اختر المدينة.");
@@ -207,10 +204,10 @@ public class BuyerController {
     }
 
     @GetMapping("/buyer/addresses/{id}/edit")
-    public String editAddress(@PathVariable("id") Long id, HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String editAddress(@PathVariable("id") Long id, Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         Address address = addressService.getAddress(id, buyer.getId());
         if (address == null) {
@@ -222,10 +219,10 @@ public class BuyerController {
     @PostMapping("/buyer/addresses/{id}")
     public String updateAddress(@PathVariable("id") Long id,
                                 @Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                                Principal principal, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         if (addressService.getAddress(id, buyer.getId()) == null) {
             return "redirect:/buyer/addresses";
@@ -242,10 +239,10 @@ public class BuyerController {
     }
 
     @PostMapping("/buyer/addresses/{id}/delete")
-    public String deleteAddress(@PathVariable("id") Long id, HttpSession session, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+    public String deleteAddress(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         if (addressService.delete(id, buyer.getId())) {
             flash.addFlashAttribute("success", "تم حذف العنوان.");
@@ -266,10 +263,10 @@ public class BuyerController {
     /* ======================= Profile ======================= */
 
     @GetMapping("/buyer/profile")
-    public String profile(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String profile(Principal principal, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         ProfileForm form = new ProfileForm();
         form.setFullName(buyer.getFullName());
@@ -282,10 +279,10 @@ public class BuyerController {
 
     @PostMapping("/buyer/profile")
     public String updateProfile(@Valid @ModelAttribute("profileForm") ProfileForm form, BindingResult result,
-                                HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                                Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         if (!result.hasFieldErrors("phone") && !userService.isValidPhone(form.getPhone())) {
             result.rejectValue("phone", "invalid", "أدخل رقم هاتف صحيحاً، مثل 0599123456.");
