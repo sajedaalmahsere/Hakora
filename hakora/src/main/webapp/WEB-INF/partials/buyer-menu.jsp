@@ -16,7 +16,7 @@
 <c:set var="menuOff" value="text-[#292D27] hover:bg-[#EEF6F1]" />
 <aside id="buyerMenu" class="w-full shrink-0 lg:sticky lg:top-[88px] lg:w-64" aria-labelledby="buyerMenuTitle">
   <div class="rounded-2xl border border-[#D5E6DC] bg-white p-2 lg:p-3">
-    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 font-['El_Messiri'] text-lg font-bold text-[#285943] lg:not-sr-only lg:block">لوحة المشتري</h2>
+    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 font-display text-lg font-bold text-[#285943] lg:not-sr-only lg:block">لوحة المشتري</h2>
 
     <ul class="flex gap-1.5 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible">
       <%-- tab:url:label --%>

@@ -15,7 +15,7 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="ملفي الشخصي | حاكورة" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <c:set var="fieldCls" value="h-12 w-full rounded-[10px] border border-[#D5E6DC] bg-white px-3.5 text-base text-[#292D27] transition focus:border-[#285943] focus:outline-none focus:ring-2 focus:ring-[#72A98F]" />
 <c:set var="errorCls" value="h-12 w-full rounded-[10px] border border-[#A63A2E] bg-white px-3.5 text-base text-[#292D27] focus:outline-none focus:ring-2 focus:ring-[#A63A2E]/30" />
 <c:set var="errorTextCls" value="text-sm font-medium text-[#A63A2E]" />
@@ -23,7 +23,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>

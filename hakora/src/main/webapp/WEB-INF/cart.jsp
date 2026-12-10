@@ -22,7 +22,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="سلة التسوق | حاكورة" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
