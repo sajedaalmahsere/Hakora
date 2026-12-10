@@ -11,8 +11,9 @@
 window.HakoraForm = (function () {
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const ERROR_INPUT  = ['border-red-400', 'bg-red-50', 'focus:ring-red-200'];
-  const NORMAL_INPUT = ['border-transparent', 'bg-brand-50', 'focus:ring-brand-200'];
+  // Only colours: the red border and the focus outline come from .hk-input[aria-invalid="true"] in hakoura.css
+  const ERROR_INPUT  = ['border-danger', 'bg-danger/5'];
+  const NORMAL_INPUT = ['border-line-strong', 'bg-white'];
 
   function toggleBox(id, show) {
     const el = document.getElementById(id);

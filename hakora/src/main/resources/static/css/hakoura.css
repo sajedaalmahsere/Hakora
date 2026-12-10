@@ -244,6 +244,8 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
 }
 .hk-input.is-invalid,
 .hk-input[aria-invalid="true"] { border-color: var(--hk-danger); }
+.hk-input[aria-invalid="true"]:focus,
+.hk-input[aria-invalid="true"]:focus-visible { outline-color: var(--hk-danger); border-color: var(--hk-danger); }
 .hk-error { margin-top: 6px; font-size: 14px; color: var(--hk-danger); }
 .hk-help  { margin-top: 6px; font-size: 14px; color: var(--hk-ink-2); }
 
@@ -311,6 +313,11 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
 .hk-cross-row .hk-cross { width: 12px; height: 12px; }
 .hk-cross-row .hk-cross:nth-child(odd)  { color: var(--hk-amber); }
 .hk-cross-row .hk-cross:nth-child(even) { color: var(--hk-green); }
+/* On dark surfaces the cross row alternates honey and cream */
+.hk-on-green .hk-cross-row .hk-cross:nth-child(odd),
+.hk-on-ink .hk-cross-row .hk-cross:nth-child(odd)  { color: var(--hk-honey); }
+.hk-on-green .hk-cross-row .hk-cross:nth-child(even),
+.hk-on-ink .hk-cross-row .hk-cross:nth-child(even) { color: var(--hk-pale); }
 
 /* Ornament divider: line – cross – line */
 .hk-ornament { display: flex; justify-content: center; align-items: center; gap: 12px; color: var(--hk-amber); }

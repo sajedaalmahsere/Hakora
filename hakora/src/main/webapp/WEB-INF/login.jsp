@@ -4,7 +4,8 @@
 <%--
   Hakora – Login page (frontend only)
 
-  Shared pieces:  WEB-INF/partials/auth-*.jsp   (head, header, banner, aside, footer)
+  Shared pieces:  WEB-INF/partials/auth-*.jsp   (head, header, banner, green aside, footer)
+                  css/hakoura.css (hk-* classes)
                   WEB-INF/tags/*.tag            (<hk:field>, <hk:submit>, <hk:alert>)
   Page script:    /js/login.js
 
@@ -26,18 +27,18 @@
   <script src="${ctx}/js/login.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-cream-50 font-sans text-brand-900 antialiased" data-title-key="login.pageTitle">
+<body class="min-h-screen bg-sand font-sans text-ink antialiased" data-title-key="login.pageTitle">
 <div class="min-h-screen lg:grid lg:grid-cols-2">
 
   <!-- ===================== FORM SIDE ===================== -->
-  <main class="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-16">
+  <main class="flex min-h-screen flex-col px-5 py-6 sm:px-10 lg:px-16 xl:px-20">
 <%@ include file="/WEB-INF/partials/auth-header.jsp" %>
 
     <section class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
 <%@ include file="/WEB-INF/partials/auth-banner.jsp" %>
 
-      <h1 class="heading text-3xl font-bold text-brand-900 sm:text-4xl" data-i18n="login.title"></h1>
-      <p class="mt-3 text-base leading-relaxed text-brand-600/80" data-i18n="login.subtitle"></p>
+      <h1 class="hk-h3" data-i18n="login.title"></h1>
+      <p class="hk-lead mt-3 !text-[17px]" data-i18n="login.subtitle"></p>
 
       <hk:alert key="${loginError}" />
 
@@ -51,26 +52,26 @@
 
         <!-- Remember me + forgot password -->
         <div class="flex items-center justify-between text-sm">
-          <label class="flex cursor-pointer items-center gap-2 text-brand-800">
-            <input type="checkbox" name="remember" checked class="h-4 w-4 rounded border-brand-200 accent-brand-700">
+          <label class="flex cursor-pointer items-center gap-2 text-[15px] text-ink">
+            <input type="checkbox" name="remember" checked class="h-[18px] w-[18px] accent-green">
             <span data-i18n="login.remember"></span>
           </label>
-          <a href="${ctx}/forgot-password" class="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900" data-i18n="login.forgot"></a>
+          <a href="${ctx}/forgot-password" class="hk-link text-[15px]" data-i18n="login.forgot"></a>
         </div>
 
         <hk:submit idleKey="login.submit" loadingKey="login.loading" />
       </form>
 
-      <p class="mt-8 text-center text-sm text-brand-600/80">
+      <p class="mt-8 text-center text-[15px] text-ink-2">
         <span data-i18n="login.noAccount"></span>
-        <a href="${ctx}/register" class="font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900" data-i18n="login.createOne"></a>
+        <a href="${ctx}/register" class="hk-link hk-link-arrow" data-i18n="login.createOne"></a>
       </p>
     </section>
 
 <%@ include file="/WEB-INF/partials/auth-footer.jsp" %>
   </main>
 
-  <!-- ===================== ILLUSTRATION SIDE (desktop only) ===================== -->
+  <!-- ===================== GREEN PANEL (desktop only) ===================== -->
 <%@ include file="/WEB-INF/partials/auth-aside.jsp" %>
 
 </div>

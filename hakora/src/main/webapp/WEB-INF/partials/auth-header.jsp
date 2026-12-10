@@ -1,8 +1,9 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- Logo + language switch (top of the form column). --%>
+<%-- Logo + language switch (top of the form column). Also adds the tatreez SVG symbols. --%>
+<%@ include file="/WEB-INF/partials/motifs.jsp" %>
     <header class="flex items-center justify-between">
-      <a href="${ctx}/" class="flex items-center gap-3">
-        <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-700 text-white shadow-sm">
+      <a href="${ctx}/" class="hk-brand !justify-self-auto">
+        <span class="hk-brand-mark">
           <!-- leaf icon -->
           <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/>
@@ -10,13 +11,13 @@
           </svg>
         </span>
         <span class="leading-tight">
-          <span class="block text-xl font-bold text-brand-800" data-i18n="brand.name">حاكورة</span>
-          <span class="block text-xs text-brand-500" data-i18n="brand.tagline">سوق المنتجات البلدية</span>
+          <span class="hk-brand-name block !text-[30px]" data-i18n="brand.name">حاكورة</span>
+          <span class="mt-1 block text-xs text-ink-2" data-i18n="brand.tagline">سوق المنتجات البلدية</span>
         </span>
       </a>
 
       <button id="langToggle" type="button"
-              class="flex items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 text-sm font-medium text-brand-800 shadow-sm transition hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              class="hk-lang flex items-center gap-2"
               data-i18n-aria="lang.switchAria" aria-label="Switch to English">
         <span data-i18n="lang.switch">English</span>
         <!-- globe icon -->

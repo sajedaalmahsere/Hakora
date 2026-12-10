@@ -23,13 +23,14 @@
 <%@ attribute name="passwordToggle" type="java.lang.Boolean" description="show the eye button" %>
 
 <c:set var="hasError" value="${not empty errorKey}" />
-<c:set var="inputCls">hk-input block w-full rounded-xl border py-3 text-start text-brand-900 placeholder:text-brand-500/50 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 ${empty icon ? 'ps-4' : 'ps-10'} ${passwordToggle ? 'pe-11' : 'pe-4'} ${hasError ? 'border-red-400 bg-red-50 focus:ring-red-200' : 'border-transparent bg-brand-50 focus:ring-brand-200'}</c:set>
+<%-- "hk-input" is also the hook auth-form.js uses to swap the normal / error colours --%>
+<c:set var="inputCls">hk-input text-start ${empty icon ? 'ps-4' : 'ps-11'} ${passwordToggle ? 'pe-12' : 'pe-4'} ${hasError ? 'border-danger bg-danger/5' : 'border-line-strong bg-white'}</c:set>
 
 <div>
-  <label for="${id}" class="mb-2 block text-sm font-medium text-brand-800" data-i18n="${labelKey}"></label>
+  <label for="${id}" class="hk-label" data-i18n="${labelKey}"></label>
   <div class="relative">
     <c:if test="${not empty icon}">
-      <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-brand-500">
+      <span class="pointer-events-none absolute inset-y-0 start-4 flex items-center text-ink-2">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <c:choose>
             <c:when test="${icon == 'mail'}"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></c:when>
@@ -53,7 +54,7 @@
 
     <c:if test="${passwordToggle}">
       <button type="button" data-toggle-password="${id}"
-              class="absolute inset-y-0 end-2 my-auto grid h-8 w-8 place-items-center rounded-lg text-brand-500 transition hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              class="absolute inset-y-0 end-2 my-auto grid h-9 w-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-sand-2 hover:text-ink"
               data-i18n-aria="form.showPassword" aria-label="Show password">
         <svg class="eye-open h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
@@ -66,10 +67,10 @@
   </div>
 
   <c:if test="${not empty helpKey}">
-    <p id="${id}Help" class="mt-2 text-sm text-brand-600/80 ${hasError ? 'hidden' : ''}" data-i18n="${helpKey}"></p>
+    <p id="${id}Help" class="hk-help ${hasError ? 'hidden' : ''}" data-i18n="${helpKey}"></p>
   </c:if>
 
-  <p id="${id}Error" class="mt-2 ${hasError ? 'flex' : 'hidden'} items-center gap-1.5 text-sm text-red-600" aria-live="polite">
+  <p id="${id}Error" class="hk-error ${hasError ? 'flex' : 'hidden'} items-center gap-1.5" aria-live="polite">
     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>
     </svg>
