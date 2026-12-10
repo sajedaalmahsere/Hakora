@@ -78,12 +78,14 @@ public class BuyerController {
         if (buyer == null) {
             return notBuyer(session);
         }
-        List<Order> orders = orderService.getBuyerOrders(buyer.getId());
+        List<Order> orders = orderService.getBuyerOrders(buyer.getId()); // newest first
+        List<Address> addresses = addressService.getAddresses(buyer.getId());
 
         model.addAttribute("buyer", buyer);
-        model.addAttribute("activeCount", orderService.countByGroup(orders, "active"));
-        model.addAttribute("doneCount", orderService.countByGroup(orders, "done"));
-        model.addAttribute("latestOrders", orders.size() > 3 ? orders.subList(0, 3) : orders);
+        model.addAttribute("latestOrders", orders.size() > 3 ? orders.subList(0, 3) : orders); // «أحدث الطلبات»
+        // The address card shows the buyer's first saved address (null = empty state).
+        // TODO: a "default address" needs a new column – not in the approved ERD.
+        model.addAttribute("firstAddress", addresses.isEmpty() ? null : addresses.get(0));
         model.addAttribute("buyerTab", "overview");
         return "buyer-dashboard.jsp";
     }
