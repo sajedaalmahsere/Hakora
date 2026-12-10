@@ -56,7 +56,7 @@ public class CartController {
 
     /** Where to send someone who may not use the cart. */
     private String notBuyer() {
-        return "redirect:/"; // signed in, but a seller (signed-out visitors never get here: SecurityConfig sends them to /login)
+        return "redirect:/"; // only a second safety net: SecurityConfig already sends signed-out users to /login and shows the 403 page to the other role
     }
 
     /** "3" -> 3. Anything that is not a whole number -> null. */

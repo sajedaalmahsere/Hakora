@@ -52,7 +52,11 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/register", "/error").permitAll()
                 // Static files and uploaded product images
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/uploads/products/**").permitAll()
-                // Everything else (cart, checkout, buyer and seller pages, /dashboard) needs a login
+                // Seller pages: only SELLER accounts
+                .requestMatchers("/seller/**").hasRole("SELLER")
+                // Buyer pages: cart, checkout, the order confirmation and the buyer dashboard
+                .requestMatchers("/cart", "/cart/**", "/checkout/**", "/orders/confirmation", "/buyer/**").hasRole("BUYER")
+                // Everything else (for example /dashboard) needs a login, any role
                 .anyRequest().authenticated());
 
         // Login: our own page GET /login shows the form; Spring checks the POST /login itself.
@@ -81,7 +85,10 @@ public class SecurityConfig {
                         new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest"))
                 .defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"),
-                        AnyRequestMatcher.INSTANCE));
+                        AnyRequestMatcher.INSTANCE)
+                // Signed in, but the wrong role (a buyer on /seller/..., a seller on /cart):
+                // status 403 and our page. Spring forwards to the JSP directly, so there is no /403 URL.
+                .accessDeniedPage("/WEB-INF/403.jsp"));
 
         // CSRF protection stays ON. Every POST form sends the hidden _csrf field.
         // The token is created at the start of each request (not later while the JSP is being written),

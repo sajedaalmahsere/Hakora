@@ -79,7 +79,7 @@ public class SellerController {
 
     /** Where to send someone who may not see seller pages. */
     private String notSeller() {
-        return "redirect:/"; // signed in, but a buyer (signed-out visitors never get here: SecurityConfig sends them to /login)
+        return "redirect:/"; // only a second safety net: SecurityConfig already sends signed-out users to /login and shows the 403 page to the other role
     }
 
     private <T> List<T> firstThree(List<T> list) {
