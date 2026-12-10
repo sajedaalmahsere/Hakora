@@ -80,8 +80,18 @@ public class OrderService {
     }
 
     /**
-     * Buyer cancels an order. Allowed only while PENDING.
-     * The quantities go back to the products' stock (checkout took them out).
+     * Buyer cancels an order. Allowed only while PENDING (the seller has not accepted it yet).
+     *
+     * The order is read again from the database here, so the owner and the status are checked
+     * at the moment of cancelling, not when the page was opened. If the seller accepted or
+     * rejected the order meanwhile (an old page), nothing changes and the buyer gets a message.
+     *
+     * Why the stock goes back: checkout took the ordered quantities out of the products.
+     * A cancelled order will never be prepared, so other buyers must be able to buy them again.
+     *
+     * Why one @Transactional method: the status change and the stock return are saved together.
+     * If anything fails in the middle, both are rolled back, so we never get a cancelled order
+     * with lost stock, or stock returned for an order that is still active.
      *
      * @return null when it worked, otherwise an error message
      */
@@ -92,16 +102,10 @@ public class OrderService {
             return "لم نجد هذا الطلب.";
         }
         if (!order.isCancellableByBuyer()) {
-            return "لا يمكن إلغاء هذا الطلب، فقد بدأ البائع بمعالجته.";
+            return "لم يعد بالإمكان إلغاء هذا الطلب، فحالته الآن «" + order.getStatusLabel() + "».";
         }
         order.setOrderStatus(OrderStatus.CANCELLED.name());
-        for (OrderItem item : order.getOrderItems()) {
-            Product product = item.getProduct();
-            if (product.getQuantity() != null && item.getQuantity() != null) {
-                product.setQuantity(product.getQuantity() + item.getQuantity());
-                productRepository.save(product);
-            }
-        }
+        restoreStock(order);
         orderRepository.save(order);
         return null;
     }
@@ -130,7 +134,23 @@ public class OrderService {
         }
         return steps;
     }
-        /* ======================= Seller ======================= */
+
+    /**
+     * Timeline on the buyer's «مراحل الطلب»: the same steps as getTimeline().
+     * A rejected or cancelled order shows its first step (it was sent) and then a red final step.
+     * We don't store the history of statuses, so we can't show at which later step it stopped.
+     */
+    public List<OrderStep> getBuyerTimeline(Order order) {
+        if (!order.getStatusGroup().equals("cancelled")) {
+            return getTimeline(order);
+        }
+        List<OrderStep> steps = new ArrayList<>();
+        steps.add(new OrderStep(1, OrderStatus.PENDING.label(order.isPickup()), true, false));
+        steps.add(new OrderStep(2, order.getStatusLabel(), false, true, true));
+        return steps;
+    }
+
+    /* ======================= Seller ======================= */
 
     /** Orders that contain this seller's products, newest first. */
     @Transactional(readOnly = true)
