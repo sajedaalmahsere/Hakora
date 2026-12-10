@@ -58,10 +58,10 @@
         <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
                 class="hidden h-10 cursor-pointer rounded-full border border-brand-200 bg-white px-3 text-sm font-medium transition hover:bg-brand-50 lg:block"
                 data-i18n-aria="nav.currency" aria-label="العملة">
-          <option value="ILS">₪</option>
-          <option value="JOD">JOD</option>
-          <option value="USD">$</option>
-          <option value="EUR">€</option>
+          <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
+          <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
+          <option value="USD" data-i18n="currency.USD">دولار أمريكي ($)</option>
+          <option value="EUR" data-i18n="currency.EUR">يورو (€)</option>
         </select>
       </c:if>
 
@@ -138,10 +138,10 @@
       <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
               class="mt-1.5 h-11 cursor-pointer rounded-xl border border-brand-200 bg-white px-3 text-center text-[15px]"
               data-i18n-aria="nav.currency" aria-label="العملة">
-        <option value="ILS">₪</option>
-        <option value="JOD">JOD</option>
-        <option value="USD">$</option>
-        <option value="EUR">€</option>
+        <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
+        <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
+        <option value="USD" data-i18n="currency.USD">دولار أمريكي ($)</option>
+        <option value="EUR" data-i18n="currency.EUR">يورو (€)</option>
       </select>
     </c:if>
   </nav>
