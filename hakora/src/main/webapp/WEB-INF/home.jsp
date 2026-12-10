@@ -33,7 +33,7 @@
 </head>
 
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="home.pageTitle">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <main>
   <!-- ===================== HERO ===================== -->
@@ -207,6 +207,6 @@
   </section>
 </main>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>

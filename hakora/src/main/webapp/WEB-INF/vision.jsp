@@ -29,7 +29,7 @@
 </head>
 
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="vision.pageTitle">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <main>
 
@@ -131,6 +131,6 @@
 
 </main>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>
