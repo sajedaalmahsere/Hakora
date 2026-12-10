@@ -107,7 +107,12 @@ public class CartController {
         String error = qty == null ? "أدخل كمية صحيحة." : cartService.addItem(session, productId, qty);
         if (error != null) {
             flash.addFlashAttribute("error", error);
-            return "redirect:/products/" + productId;
+            // Back to the product page – unless the product can't be shown (deleted / hidden): that page
+            // would redirect again and the message would be lost, so show it on the cart page instead.
+            if (catalogService.getListedProduct(productId) != null) {
+                return "redirect:/products/" + productId;
+            }
+            return "redirect:/cart";
         }
         flash.addFlashAttribute("success", "تمت إضافة المنتج إلى السلة.");
         return "redirect:/cart";
