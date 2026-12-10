@@ -7,8 +7,10 @@
     POST /seller/products              -> create
     GET  /seller/products/{id}/edit    -> edit
     POST /seller/products/{id}         -> update
-  Model: seller, productForm (ProductForm), productId (null when new), units, categories
-  The image is a web link (imageUrl); there is no file upload yet.
+  Model: seller, productForm (ProductForm), productId (null when new), units, categories,
+         currentImageUrl (the saved image, edit page only), chooseImageAgain (a file was chosen but the form had errors)
+  The image is uploaded as a file (multipart/form-data, field "imageFile"); the server saves it and stores
+  its address in Product.imageUrl. Preview / change / remove: js/product-image.js
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="isNew" value="${empty productId}" />
@@ -21,6 +23,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
+  <script src="${ctx}/js/product-image.js" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -34,7 +37,10 @@
       <p class="mt-1.5 text-brand-600/80">الحقول المعلّمة بـ <span class="text-red-700">*</span> مطلوبة.</p>
     </header>
 
-    <form:form modelAttribute="productForm" action="${ctx}/seller/products${isNew ? '' : '/'.concat(productId)}" method="post" novalidate="novalidate"
+<%@ include file="/WEB-INF/partials/flash.jsp" %>
+
+    <%-- enctype="multipart/form-data" is required: without it the browser sends only the file NAME, not the file. --%>
+    <form:form modelAttribute="productForm" action="${ctx}/seller/products${isNew ? '' : '/'.concat(productId)}" method="post" enctype="multipart/form-data" novalidate="novalidate"
                cssClass="flex max-w-3xl flex-col gap-5 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
 
       <div class="flex flex-col gap-2">
@@ -87,11 +93,48 @@
         </div>
       </div>
 
+      <%-- Product image. showCurrent = there is a saved image and the seller has not removed it. --%>
+      <c:set var="showCurrent" value="${not empty currentImageUrl and not productForm.removeImage}" />
+      <c:set var="imageHasError" value="${requestScope['org.springframework.validation.BindingResult.productForm'].hasFieldErrors('imageFile')}" />
       <div class="flex flex-col gap-2">
-        <form:label path="imageUrl" cssClass="text-sm font-semibold">رابط صورة المنتج <span class="font-normal text-brand-600/80">(اختياري)</span></form:label>
-        <form:input path="imageUrl" type="url" dir="ltr" maxlength="500" placeholder="https://..." cssClass="${fieldCls} text-start" cssErrorClass="${errorCls} text-start" />
-        <span class="text-sm text-brand-600/80">الصق رابط صورة موجودة على الإنترنت. إذا تركته فارغاً تظهر أيقونة بدل الصورة.</span>
-        <form:errors path="imageUrl" cssClass="text-sm text-red-700" />
+        <label for="imageFile" class="text-sm font-semibold">صورة المنتج <span class="font-normal text-brand-600/80">(اختياري)</span></label>
+
+        <%-- The real file input is visually hidden; the dashed box below is its clickable label. --%>
+        <input type="file" id="imageFile" name="imageFile" class="peer sr-only"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+               aria-describedby="imageHelp imageClientError">
+        <%-- "true" when the seller removed the saved image (edit page). --%>
+        <input type="hidden" id="removeImage" name="removeImage" value="${productForm.removeImage}">
+
+        <!-- Preview: the saved image, or the newly chosen file -->
+        <div id="imagePreview" class="${showCurrent ? 'flex' : 'hidden'} items-center gap-4 rounded-xl border border-brand-200 bg-brand-50 p-3">
+          <img id="imagePreviewImg" src="<c:if test='${showCurrent}'><c:out value='${currentImageUrl}'/></c:if>" alt="معاينة صورة المنتج"
+               onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'"
+               class="h-24 w-24 shrink-0 rounded-lg bg-white object-cover">
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            <span id="imageFileName" class="truncate text-sm text-brand-600/80" dir="auto">الصورة الحالية</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="imageChange" class="h-10 rounded-lg border border-brand-700 bg-white px-4 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">تغيير الصورة</button>
+              <button type="button" id="imageRemove" class="h-10 rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50">إزالة الصورة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Choose box (shown when there is no image yet) -->
+        <label id="imagePicker" for="imageFile"
+               class="${showCurrent ? 'hidden' : 'flex'} cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed ${imageHasError ? 'border-red-400 bg-red-50' : 'border-brand-200 bg-brand-50'} px-4 py-8 text-center transition hover:border-brand-500/60 peer-focus-visible:border-brand-500 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-200">
+          <svg class="h-10 w-10 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>
+          </svg>
+          <span class="font-semibold text-brand-700">اختر صورة من جهازك</span>
+          <span id="imageHelp" class="text-sm text-brand-600/80">JPG أو PNG أو WEBP، بحجم أقصاه 5 ميغابايت. بدون صورة تظهر أيقونة بدلاً منها.</span>
+        </label>
+
+        <p id="imageClientError" class="hidden text-sm text-red-700" aria-live="polite"></p>
+        <c:if test="${chooseImageAgain and not imageHasError}">
+          <p class="text-sm text-amber-700">لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى اختيار الصورة مرة أخرى.</p>
+        </c:if>
+        <form:errors path="imageFile" cssClass="text-sm text-red-700" />
       </div>
 
       <label class="flex cursor-pointer items-center gap-3 rounded-xl bg-brand-50 px-4 py-3.5">
