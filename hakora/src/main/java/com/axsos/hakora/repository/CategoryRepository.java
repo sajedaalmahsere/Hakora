@@ -9,4 +9,6 @@ import com.axsos.hakora.model.Category;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findAllByOrderByNameAsc();
+
+    boolean existsByName(String name);
 }
