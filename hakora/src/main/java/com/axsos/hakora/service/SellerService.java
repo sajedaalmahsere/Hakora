@@ -54,11 +54,6 @@ public class SellerService {
         return SELLER_TYPES.contains(type);
     }
 
-    /** The image link is optional, but when it is there it must be a web address. */
-    public boolean isValidImageUrl(String url) {
-        return url == null || url.isEmpty() || url.startsWith("http://") || url.startsWith("https://");
-    }
-
     /* ======================= Products ======================= */
 
     /** All products of this seller, newest first. */
@@ -123,27 +118,34 @@ public class SellerService {
         form.setPrice(product.getPrice());
         form.setQuantity(product.getQuantity());
         form.setProductionDate(product.getProductionDate());
-        form.setImageUrl(product.getImageUrl());
         form.setAvailability(product.isAvailability());
         return form;
     }
 
+    /**
+     * @param imageUrl the address returned by ImageStorageService.save(), or null for no image
+     */
     @Transactional
-    public Product create(ProductForm form, SellerProfile seller) {
+    public Product create(ProductForm form, SellerProfile seller, String imageUrl) {
         Product product = new Product();
         product.setSeller(seller);
         applyForm(product, form);
+        product.setImageUrl(imageUrl);
         return productRepository.save(product);
     }
 
-    /** @return the saved product, or null if it isn't this seller's */
+    /**
+     * @param imageUrl the product's image after the edit (new upload, the old one, or null when removed)
+     * @return the saved product, or null if it isn't this seller's
+     */
     @Transactional
-    public Product update(Long productId, ProductForm form, Long sellerId) {
+    public Product update(Long productId, ProductForm form, Long sellerId, String imageUrl) {
         Product product = getProduct(productId, sellerId);
         if (product == null) {
             return null;
         }
         applyForm(product, form);
+        product.setImageUrl(imageUrl);
         return productRepository.save(product);
     }
 
@@ -185,7 +187,6 @@ public class SellerService {
         product.setPrice(form.getPrice());
         product.setQuantity(form.getQuantity());
         product.setProductionDate(form.getProductionDate());
-        product.setImageUrl(form.getImageUrl() == null || form.getImageUrl().isEmpty() ? null : form.getImageUrl());
         product.setAvailability(form.isAvailability());
     }
 
