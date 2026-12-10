@@ -32,7 +32,7 @@
   <a href="${detailsUrl}" class="relative block aspect-[4/3] overflow-hidden bg-brand-50" tabindex="-1" aria-hidden="true">
     <c:choose>
       <c:when test="${not empty p.imageUrl}">
-        <img src="<c:out value='${p.imageUrl}'/>" alt="" loading="lazy"
+        <img src="<c:out value='${p.imageUrl}'/>" alt="" onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'" loading="lazy"
              class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
       </c:when>
       <c:otherwise>
