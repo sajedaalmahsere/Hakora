@@ -1,11 +1,13 @@
 package com.axsos.hakora.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /** Add / edit address form (buyer-address-form.jsp). */
 public class AddressForm {
 
+    /** Must also be one of AddressService.CITIES (checked in the controller). */
     @NotBlank(message = "اختر المدينة.")
     private String city;
 
@@ -13,8 +15,13 @@ public class AddressForm {
     @Size(max = 255, message = "اسم الشارع طويل جداً.")
     private String street;
 
-    @NotBlank(message = "اكتب تفاصيل العنوان.")
-    @Size(min = 10, max = 255, message = "اكتب 10 أحرف على الأقل: الحي، رقم العمارة، الطابق أو معلماً قريباً.")
+    /*
+     * One message for "empty" and "too short": the text is trimmed, so an empty field is ""
+     * and fails @Size(min = 10). @NotNull only catches a missing field, so the buyer never
+     * sees the same message twice. The page's maxlength="255" keeps it under the max.
+     */
+    @NotNull(message = "أضف الحي ورقم البناية على الأقل (10 أحرف أو أكثر).")
+    @Size(min = 10, max = 255, message = "أضف الحي ورقم البناية على الأقل (10 أحرف أو أكثر).")
     private String details;
 
     public AddressForm() {

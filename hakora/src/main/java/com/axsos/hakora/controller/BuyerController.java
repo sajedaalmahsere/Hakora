@@ -85,7 +85,7 @@ public class BuyerController {
         model.addAttribute("buyer", buyer);
         model.addAttribute("latestOrders", orders.size() > 3 ? orders.subList(0, 3) : orders); // «أحدث الطلبات»
         // The address card shows the buyer's first saved address (null = empty state).
-        // TODO: a "default address" needs a new column – not in the approved ERD.
+        // TODO: "default address" (addresses.is_default) – not part of this task, so the first address is shown.
         model.addAttribute("firstAddress", addresses.isEmpty() ? null : addresses.get(0));
         model.addAttribute("buyerTab", "overview");
         return "buyer-dashboard.jsp";
@@ -168,7 +168,7 @@ public class BuyerController {
             return notBuyer(session);
         }
         AddressForm form = new AddressForm();
-        form.setCity(AddressService.CITIES.get(0));
+        // No city chosen yet: the list starts with «اختر المدينة».
         return showAddressForm(buyer, form, null, model);
     }
 
@@ -180,7 +180,7 @@ public class BuyerController {
             return notBuyer(session);
         }
         if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
-            result.rejectValue("city", "unknown", "اختر مدينة من القائمة.");
+            result.rejectValue("city", "unknown", "اختر المدينة.");
         }
         if (result.hasErrors()) {
             return showAddressForm(buyer, form, null, model);
@@ -215,7 +215,7 @@ public class BuyerController {
             return "redirect:/buyer/addresses";
         }
         if (!result.hasFieldErrors("city") && !addressService.isKnownCity(form.getCity())) {
-            result.rejectValue("city", "unknown", "اختر مدينة من القائمة.");
+            result.rejectValue("city", "unknown", "اختر المدينة.");
         }
         if (result.hasErrors()) {
             return showAddressForm(buyer, form, id, model);
