@@ -2,7 +2,7 @@
 
 /* English headings use a serif font, Arabic keeps the Arabic font. */
 html[lang="en"] .heading {
-  font-family: var(--hk-display);
+  font-family: "Noto Serif", serif;
 }
 
 /* Prevent a flash of untranslated text before i18n.js runs */

@@ -28,7 +28,7 @@
 </head>
 
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="products.pageTitle">
-<%@ include file="/WEB-INF/partials/header.jsp" %>
+<%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main>
   <!-- ===================== PAGE HEADER + SEARCH ===================== -->
@@ -201,6 +201,6 @@
   </div>
 </main>
 
-<%@ include file="/WEB-INF/partials/footer.jsp" %>
+<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
 </body>
 </html>

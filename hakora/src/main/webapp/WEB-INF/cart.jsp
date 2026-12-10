@@ -22,7 +22,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="سلة التسوق | حاكورة" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
-<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
-<%@ include file="/WEB-INF/partials/header.jsp" %>
+<%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:px-20 lg:pt-8">
 
@@ -197,6 +197,6 @@
   </c:choose>
 </main>
 
-<%@ include file="/WEB-INF/partials/footer.jsp" %>
+<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
 </body>
 </html>

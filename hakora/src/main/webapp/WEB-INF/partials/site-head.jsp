@@ -1,7 +1,18 @@
 <%@ page pageEncoding="UTF-8" %>
 <%-- Shared <head> content for the store pages (home, products, product details, cart, ...).
      The including page sets ${pageTitle} first, then adds its own page script after this include. --%>
-<%@ include file="/WEB-INF/partials/head.jsp" %>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${pageTitle}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind (CDN) + shared theme -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="${ctx}/js/tailwind-config.js"></script>
 
   <!-- Shared styles & scripts -->
   <link rel="stylesheet" href="${ctx}/css/site.css">
