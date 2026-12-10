@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.axsos.hakora.dto.CartSellerGroup;
 import com.axsos.hakora.dto.CheckoutForm;
+import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.SellerProfile;
 
@@ -17,8 +18,11 @@ import jakarta.servlet.http.HttpSession;
  * The checkout steps' rules. The buyer's choices live in the session (CheckoutForm);
  * the cart itself comes from CartService (fresh from the database every time).
  *
- * Step ٢ (this class, part 1): for every seller in the cart the buyer chooses
- * «توصيل» (DELIVERY) or «استلام» (PICKUP), and only a method that seller offers.
+ * Step ٢:
+ *   part 1 – for every seller in the cart the buyer chooses «توصيل» (DELIVERY) or «استلام» (PICKUP),
+ *            and only a method that seller offers;
+ *   part 2 – if at least one order uses delivery: one of the buyer's OWN addresses,
+ *            plus optional delivery instructions (at most 200 characters).
  */
 @Service
 public class CheckoutService {
@@ -27,9 +31,11 @@ public class CheckoutService {
     public static final String FORM_KEY = "checkout";
 
     private final CartService cartService;
+    private final AddressService addressService;
 
-    public CheckoutService(CartService cartService) {
+    public CheckoutService(CartService cartService, AddressService addressService) {
         this.cartService = cartService;
+        this.addressService = addressService;
     }
 
     /* ======================= Session data ======================= */
@@ -128,16 +134,105 @@ public class CheckoutService {
     }
 
     /**
-     * Saves valid choices in the session. Only the sellers that are in the cart now are kept,
-     * so a seller removed from the cart does not leave an old choice behind.
+     * Saves the choices in the session. Only the sellers that are in the cart now are kept, and only
+     * methods the seller offers, so a removed seller or a wrong value never stays behind.
      */
     public void saveMethods(HttpSession session, List<CartSellerGroup> groups, Map<Long, String> chosen) {
         CheckoutForm form = getForm(session);
         Map<Long, String> methods = new HashMap<>();
         for (CartSellerGroup group : groups) {
-            Long sellerId = group.getSeller().getId();
-            methods.put(sellerId, chosen.get(sellerId));
+            SellerProfile seller = group.getSeller();
+            String method = chosen.get(seller.getId());
+            if (isOffered(seller, method)) {
+                methods.put(seller.getId(), method);
+            }
         }
         form.setMethods(methods);
+    }
+
+    /** true when at least one order uses delivery – then step ٢ needs an address. */
+    public boolean usesDelivery(Map<Long, String> methods) {
+        for (String method : methods.values()) {
+            if (Order.DELIVERY.equals(method)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* ======================= Step ٢: delivery address ======================= */
+
+    /**
+     * The saved address, only if it still exists and still belongs to this buyer
+     * (it may have been deleted in «عناويني» meanwhile). Otherwise null.
+     */
+    public Address savedAddress(HttpSession session, Long buyerId) {
+        Long addressId = getForm(session).getAddressId();
+        if (addressId == null) {
+            return null;
+        }
+        return addressService.getAddress(addressId, buyerId);
+    }
+
+    /**
+     * Delivery used -> an address must be chosen AND belong to this buyer
+     * (the browser could send another buyer's address id).
+     *
+     * @return null when valid, otherwise the error message
+     */
+    public String validateAddress(Map<Long, String> methods, Long addressId, Long buyerId) {
+        if (!usesDelivery(methods)) {
+            return null; // every order is pickup: no address needed
+        }
+        if (addressId == null || addressService.getAddress(addressId, buyerId) == null) {
+            return "اختر عنوان التوصيل.";
+        }
+        return null;
+    }
+
+    /** The instructions are optional, but at most 200 characters. @return null when valid. */
+    public String validateInstructions(String instructions) {
+        if (instructions != null && instructions.length() > CheckoutForm.MAX_INSTRUCTIONS) {
+            return "اكتب " + CheckoutForm.MAX_INSTRUCTIONS + " حرف على الأكثر.";
+        }
+        return null;
+    }
+
+    /**
+     * Saves the address and the instructions in the session.
+     * The address id is only kept if it belongs to this buyer; empty instructions become null.
+     */
+    public void saveAddress(HttpSession session, Long addressId, String instructions, Long buyerId) {
+        CheckoutForm form = getForm(session);
+        if (addressId != null && addressService.getAddress(addressId, buyerId) != null) {
+            form.setAddressId(addressId);
+        } else {
+            form.setAddressId(null);
+        }
+        form.setInstructions(cleanInstructions(instructions));
+    }
+
+    /** Trims the text; empty -> null. (The length is checked by validateInstructions.) */
+    public String cleanInstructions(String instructions) {
+        if (instructions == null) {
+            return null;
+        }
+        String text = instructions.trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        return text;
+    }
+
+    /** "12" -> 12, anything else (empty, letters) -> null. */
+    public Long parseId(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(text.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
