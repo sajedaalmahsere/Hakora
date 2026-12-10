@@ -29,7 +29,18 @@ public enum OrderStatus {
         }
     }
 
-    /** "active", "done" or "cancelled" – used by the status filter and the badges. */
+    /**
+     * Label in the «الحالة:» filter of «طلباتي». One entry covers delivery and pickup orders,
+     * so READY gets a short label that fits both.
+     */
+    public String filterLabel() {
+        if (this == READY) {
+            return "جاهز";
+        }
+        return label(false);
+    }
+
+    /** "active", "done" or "cancelled" – used by the badge colours. */
     public String group() {
         if (this == DELIVERED || this == PICKED_UP) {
             return "done";
