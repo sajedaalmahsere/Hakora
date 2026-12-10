@@ -11,6 +11,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
+<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
