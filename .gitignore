@@ -1,0 +1,37 @@
+### Secrets / local environment ###
+# .vscode/launch.json loads this file; keep passwords (e.g. DB_PASSWORD) here, never in git
+.env
+.env.*
+!.env.example
+application-local.properties
+
+### Build output ###
+target/
+build/
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### Logs ###
+*.log
+logs/
+
+### IDEs ###
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.sts4-cache/
+.springBeans
+/nbproject/private/
+
+### OS files ###
+.DS_Store
+Thumbs.db
+desktop.ini
