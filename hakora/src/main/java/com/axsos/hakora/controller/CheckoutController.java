@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.WebUtils;
 
 import com.axsos.hakora.dto.AddressForm;
 import com.axsos.hakora.dto.CartSellerGroup;
@@ -24,6 +26,8 @@ import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CartService;
 import com.axsos.hakora.service.CatalogService;
 import com.axsos.hakora.service.CheckoutService;
+import com.axsos.hakora.service.OrderPlacementException;
+import com.axsos.hakora.service.OrderService;
 import com.axsos.hakora.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
@@ -52,14 +56,17 @@ public class CheckoutController {
     private final CheckoutService checkoutService;
     private final AddressService addressService;
     private final CatalogService catalogService;
+    private final OrderService orderService;
 
     public CheckoutController(UserService userService, CartService cartService, CheckoutService checkoutService,
-                              AddressService addressService, CatalogService catalogService) {
+                              AddressService addressService, CatalogService catalogService,
+                              OrderService orderService) {
         this.userService = userService;
         this.cartService = cartService;
         this.checkoutService = checkoutService;
         this.addressService = addressService;
         this.catalogService = catalogService;
+        this.orderService = orderService;
     }
 
     /** Categories for the shared footer's «الفئات» column, added to every page of this controller. */
@@ -300,11 +307,7 @@ public class CheckoutController {
             return "checkout-payment.jsp";
         }
         checkoutService.savePayments(session, groups);
-
-        // TODO (feature/checkout-review-place-order): go to the next step -> return "redirect:/checkout/review";
-        // Until step ٤ exists, stay on step ٣ so the saved choice can be checked.
-        flash.addFlashAttribute("success", "تم حفظ اختياراتك.");
-        return "redirect:/checkout/payment";
+        return "redirect:/checkout/review";
     }
 
     /** Everything checkout-payment.jsp needs, except the error messages. */
@@ -325,6 +328,149 @@ public class CheckoutController {
         model.addAttribute("payments", payments);
         model.addAttribute("deliveryAddress", delivery ? checkoutService.savedAddress(session, buyer.getId()) : null);
         model.addAttribute("checkoutStep", 3); // stepper: ٣ الدفع
+    }
+
+    /* ======================= Step ٤: review and place ======================= */
+
+    /**
+     * Step ٤. Opens only when steps ٢ and ٣ are complete (otherwise back to that step with a message).
+     * Every opening gets a new one-time code for the «تأكيد الطلب» form.
+     */
+    @GetMapping("/checkout/review")
+    public String review(HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        String redirect = stepRedirect(session, groups, buyer, flash);
+        if (redirect != null) {
+            return redirect;
+        }
+
+        CheckoutForm form = checkoutService.getForm(session);
+        Map<Long, String> methods = checkoutService.savedMethods(form, groups);
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("groups", groups);
+        model.addAttribute("cartTotal", cartService.cartTotal(groups));
+        model.addAttribute("methods", methods);
+        model.addAttribute("payments", form.getPayments());
+        model.addAttribute("deliveryAddress",
+                checkoutService.usesDelivery(methods) ? checkoutService.savedAddress(session, buyer.getId()) : null);
+        model.addAttribute("instructions", form.getInstructions());
+        model.addAttribute("placeToken", checkoutService.newPlaceToken(session));
+        model.addAttribute("checkoutStep", 4); // stepper: ٤ المراجعة
+        return "checkout-review.jsp";
+    }
+
+    /**
+     * «تأكيد الطلب · [total] ₪». Places one order per seller (OrderService.placeOrders, one transaction).
+     *
+     *   success -> the cart and the checkout data are cleared, the new order ids go into the session,
+     *              and the buyer is redirected (redirect after POST: «refresh» can't send it again);
+     *   failure -> nothing was saved and the cart is kept; back to the review page with the red message
+     *              and «لم تُفرَّغ سلتك، يمكنك المحاولة مرة أخرى.» (or to the cart, when an item must be fixed there).
+     *
+     * Double submit: the button is disabled while sending, and on the server the one-time code
+     * (placeToken) works only once. Both clicks are handled one after the other (session lock).
+     */
+    @PostMapping("/checkout/place")
+    public String place(@RequestParam(value = "placeToken", required = false) String placeToken,
+                        HttpSession session, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        synchronized (WebUtils.getSessionMutex(session)) {
+            if (!checkoutService.usePlaceToken(session, placeToken)) {
+                // The second click, or an old review page: never place the cart again.
+                if (cartService.getCart(session).isEmpty() && session.getAttribute(CheckoutService.PLACED_KEY) != null) {
+                    return placedRedirect(); // the first click already placed the orders
+                }
+                return "redirect:/checkout/review"; // shows the current cart to confirm again
+            }
+
+            if (cartService.groupBySeller(session).isEmpty()) {
+                flash.addFlashAttribute("error", "سلتك فارغة. أضف منتجات قبل إتمام الشراء.");
+                return "redirect:/cart";
+            }
+
+            // placeOrders checks everything again (products, stock, methods, payments, address)
+            // and says exactly what is wrong, so there is no separate check here.
+            List<Long> orderIds;
+            try {
+                orderIds = orderService.placeOrders(buyer, cartService.getCart(session),
+                        checkoutService.getForm(session));
+            } catch (OrderPlacementException e) {
+                return placeFailed(e.getMessage(), session, flash);
+            } catch (DataAccessException e) {
+                return placeFailed("تعذّر إرسال الطلب بسبب خطأ غير متوقع.", session, flash);
+            }
+
+            // Only now, after the orders were saved: empty the cart and forget the checkout choices.
+            cartService.clearCart(session);
+            checkoutService.clear(session);
+            session.setAttribute(CheckoutService.PLACED_KEY, orderIds);
+            flash.addFlashAttribute("success", "تم إرسال طلبك!");
+            return placedRedirect();
+        }
+    }
+
+    /** Where the buyer goes after the orders were placed. */
+    private String placedRedirect() {
+        // TODO (feature/order-confirmation): return "redirect:/orders/confirmation";
+        // Until the confirmation page exists, show the new orders in «طلباتي».
+        return "redirect:/buyer/orders";
+    }
+
+    /**
+     * Placing failed: nothing was saved and the cart is kept.
+     * Normally back to the review page with the red message. But when the problem must be fixed in an
+     * earlier step (less stock -> the cart; a method the seller stopped offering or a deleted address ->
+     * step ٢), the review page can't open, so the buyer goes straight to that step with the same message.
+     */
+    private String placeFailed(String message, HttpSession session, RedirectAttributes flash) {
+        String keptCart = message + " لم تُفرَّغ سلتك، يمكنك المحاولة مرة أخرى.";
+        User buyer = currentBuyer(session);
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        if (checkoutService.cartProblem(groups) != null) {
+            flash.addFlashAttribute("error", keptCart);
+            return "redirect:/cart";
+        }
+        if (checkoutService.deliveryStepProblem(session, groups, buyer.getId()) != null) {
+            flash.addFlashAttribute("error", keptCart);
+            return "redirect:/checkout/delivery";
+        }
+        if (checkoutService.paymentStepProblem(session, groups) != null) {
+            flash.addFlashAttribute("error", keptCart);
+            return "redirect:/checkout/payment";
+        }
+        flash.addFlashAttribute("placeError", message);
+        return "redirect:/checkout/review";
+    }
+
+    /**
+     * The checks before the review page opens: a cart that can be checked out, step ٢ and step ٣ complete.
+     *
+     * @return null when step ٤ may open, otherwise the redirect (with its message)
+     */
+    private String stepRedirect(HttpSession session, List<CartSellerGroup> groups, User buyer, RedirectAttributes flash) {
+        String problem = checkoutService.cartProblem(groups);
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/cart";
+        }
+        problem = checkoutService.deliveryStepProblem(session, groups, buyer.getId());
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/checkout/delivery";
+        }
+        problem = checkoutService.paymentStepProblem(session, groups);
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/checkout/payment";
+        }
+        return null;
     }
 
     /** The first error message of each field: "city" -> «اختر المدينة.» … */

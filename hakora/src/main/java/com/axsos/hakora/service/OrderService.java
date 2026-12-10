@@ -1,17 +1,25 @@
 package com.axsos.hakora.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.axsos.hakora.dto.CartItem;
+import com.axsos.hakora.dto.CheckoutForm;
 import com.axsos.hakora.dto.OrderAction;
 import com.axsos.hakora.dto.OrderStep;
+import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.OrderItem;
 import com.axsos.hakora.model.OrderStatus;
 import com.axsos.hakora.model.Product;
+import com.axsos.hakora.model.SellerProfile;
+import com.axsos.hakora.model.User;
 import com.axsos.hakora.repository.OrderRepository;
 import com.axsos.hakora.repository.ProductRepository;
 
@@ -25,10 +33,153 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final CheckoutService checkoutService;
+    private final AddressService addressService;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
+                        CheckoutService checkoutService, AddressService addressService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.checkoutService = checkoutService;
+        this.addressService = addressService;
+    }
+
+    /* ======================= Checkout: placing the orders ======================= */
+
+    /**
+     * «تأكيد الطلب»: turns the cart into one order per seller.
+     *
+     * Everything is checked AGAIN here, with fresh data, because things may have changed since the
+     * buyer opened the review page (the seller changed the stock or the methods, an address was deleted…):
+     *   - every product still exists, is for sale («متوفر») and has enough stock;
+     *   - every seller still offers the chosen method, and the payment fits that method;
+     *   - for delivery, the address still exists and belongs to this buyer.
+     * Prices are taken from PRODUCT.price now – never from the session or the browser.
+     *
+     * Then, per seller: one ORDERS row (PENDING, total, method, payment, address or null, the delivery
+     * snapshot and the recipient from the account) with its ORDER_ITEMs (unit_price, subtotal),
+     * and every product's stock goes down by the ordered quantity.
+     *
+     * Why ONE @Transactional method: all orders, items and stock changes are saved together or not at all.
+     * Any problem throws OrderPlacementException, Spring rolls everything back, and the database
+     * looks exactly as before (no half-placed orders, no lost stock). The products are read with a row
+     * lock (findByIdForUpdate), so two buyers can't both buy the last pieces.
+     *
+     * The cart and the checkout data are NOT touched here: the controller clears them only after
+     * this method returned without an error.
+     *
+     * @param buyer the signed-in buyer (loaded from the database)
+     * @param cart  the session cart (product id + quantity)
+     * @param form  the checkout choices saved in steps ٢ and ٣
+     * @return the ids of the new orders, in the order of the sellers in the cart
+     * @throws OrderPlacementException with the message for the buyer when something is not valid any more
+     */
+    @Transactional
+    public List<Long> placeOrders(User buyer, List<CartItem> cart, CheckoutForm form) {
+        if (cart.isEmpty()) {
+            throw new OrderPlacementException("سلتك فارغة. أضف منتجات قبل إتمام الشراء.");
+        }
+
+        // sellerId -> the new order of that seller (LinkedHashMap keeps the order of the cart)
+        Map<Long, Order> ordersBySeller = new LinkedHashMap<>();
+
+        for (CartItem item : cart) {
+            // 1) The product, fresh and locked.
+            Optional<Product> found = productRepository.findByIdForUpdate(item.getProductId());
+            if (!found.isPresent()) {
+                throw new OrderPlacementException("أحد المنتجات في سلتك لم يعد موجوداً.");
+            }
+            Product product = found.get();
+            if (!product.isAvailability() || product.getPrice() == null || product.getPrice().signum() <= 0) {
+                throw new OrderPlacementException("لم يعد «" + product.getName() + "» معروضاً للبيع.");
+            }
+            int quantity = item.getQuantity();
+            if (quantity < 1) {
+                throw new OrderPlacementException("الكمية يجب أن تكون 1 على الأقل.");
+            }
+            if (product.getQuantity() != null && product.getQuantity() < quantity) {
+                if (product.getQuantity() <= 0) {
+                    throw new OrderPlacementException("نفدت كمية «" + product.getName() + "» حالياً.");
+                }
+                throw new OrderPlacementException("الكمية المتوفرة من «" + product.getName() + "» الآن "
+                        + product.getQuantity() + " فقط.");
+            }
+
+            // 2) The order of this product's seller (created for the seller's first product).
+            SellerProfile seller = product.getSeller();
+            Order order = ordersBySeller.get(seller.getId());
+            if (order == null) {
+                order = newOrder(buyer, seller, form);
+                ordersBySeller.put(seller.getId(), order);
+            }
+
+            // 3) The item, with the price of now.
+            BigDecimal unitPrice = product.getPrice();
+            BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
+            OrderItem orderItem = new OrderItem(quantity, unitPrice, subtotal);
+            orderItem.setProduct(product);
+            orderItem.setOrder(order);
+            order.getOrderItems().add(orderItem);
+            order.setTotalPrice(order.getTotalPrice().add(subtotal));
+
+            // 4) Take the quantity out of the stock (an empty quantity = the seller doesn't track stock).
+            if (product.getQuantity() != null) {
+                product.setQuantity(product.getQuantity() - quantity);
+                productRepository.save(product);
+            }
+        }
+
+        // 5) Save the orders (their items are saved with them: cascade = ALL).
+        List<Long> ids = new ArrayList<>();
+        for (Order order : ordersBySeller.values()) {
+            Order saved = orderRepository.save(order);
+            ids.add(saved.getId());
+        }
+        return ids;
+    }
+
+    /**
+     * A new, empty order for this seller, after checking the seller's method and payment again.
+     * Delivery: the address must still be the buyer's own; its city / street / details are COPIED
+     * into the order, so editing or deleting the address later never changes this order.
+     */
+    private Order newOrder(User buyer, SellerProfile seller, CheckoutForm form) {
+        String method = form.getMethod(seller.getId());
+        if (method == null || !checkoutService.isOffered(seller, method)) {
+            String way = Order.PICKUP.equals(method) ? "الاستلام" : "التوصيل";
+            if (method == null) {
+                throw new OrderPlacementException("اختر التوصيل أو الاستلام لطلب " + seller.getBusinessName() + ".");
+            }
+            throw new OrderPlacementException(seller.getBusinessName() + " لم يعد يوفّر " + way + ".");
+        }
+        String payment = checkoutService.paymentFor(method);
+        if (!payment.equals(form.getPayments().get(seller.getId()))) {
+            throw new OrderPlacementException("أكّد طريقة الدفع لطلب " + seller.getBusinessName() + ".");
+        }
+
+        Order order = new Order();
+        order.setCustomer(buyer);
+        order.setOrderStatus(OrderStatus.PENDING.name());
+        order.setFulfillmentMethod(method);
+        order.setPaymentMethod(payment);
+        order.setTotalPrice(BigDecimal.ZERO);
+        order.setRecipientName(buyer.getFullName());
+        order.setRecipientPhone(buyer.getPhone());
+
+        if (Order.DELIVERY.equals(method)) {
+            Address address = form.getAddressId() == null ? null
+                    : addressService.getAddress(form.getAddressId(), buyer.getId());
+            if (address == null) {
+                throw new OrderPlacementException("عنوان التوصيل لم يعد موجوداً في عناوينك. اختر عنواناً آخر.");
+            }
+            order.setAddress(address);
+            order.setDeliveryCity(address.getCity());
+            order.setDeliveryStreet(address.getStreet());
+            order.setDeliveryDetails(address.getDetails());
+            order.setDeliveryInstructions(form.getInstructions());
+        }
+        // Pickup: no address (address_id stays null) and no delivery snapshot.
+        return order;
     }
 
     /* ======================= Buyer ======================= */
