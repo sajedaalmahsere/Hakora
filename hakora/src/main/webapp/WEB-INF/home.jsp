@@ -51,10 +51,11 @@
 </div>
       </div>
 
-      <%-- Existing illustration (also used on login/register). Replace with a real photo later. --%>
+      <%-- Hero photo (free Pexels photo, see /img/photos/CREDITS.md). Login/register keep the illustration. --%>
       <div class="overflow-hidden rounded-3xl border border-brand-100 bg-cream-100">
-        <img src="${ctx}/img/auth-illustration.svg" alt=""
-             class="aspect-[16/10] w-full object-cover object-bottom lg:aspect-[4/3]">
+        <img src="${ctx}/img/photos/home-market.jpg" alt="" data-i18n-alt="home.hero.alt"
+             width="1200" height="900" fetchpriority="high"
+             class="aspect-[16/10] w-full object-cover lg:aspect-[4/3]">
       </div>
     </div>
   </section>
