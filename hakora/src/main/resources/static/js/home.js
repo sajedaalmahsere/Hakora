@@ -13,6 +13,7 @@ Hakora.add({
     'home.hero.browse': 'تصفح المنتجات',
     'home.hero.sell': 'ابدأ البيع معنا',
     'home.hero.alt': 'سوق الخضار والفواكه في رام الله',
+    'home.hero.credit': 'صورة: سوق رام الله',
 
     /* Categories */
     'home.cats.eyebrow': 'تسوّق حسب الفئة',
@@ -101,6 +102,7 @@ Hakora.add({
     'home.hero.browse': 'Browse Products',
     'home.hero.sell': 'Start Selling With Us',
     'home.hero.alt': 'The fruit and vegetable market in Ramallah',
+    'home.hero.credit': 'Photo: Ramallah market',
 
     'home.cats.eyebrow': 'Shop by category',
     'home.cats.title': 'From the goodness of our land',
