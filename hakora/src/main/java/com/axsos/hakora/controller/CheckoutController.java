@@ -88,7 +88,7 @@ public class CheckoutController {
 
     /** Where to send someone who may not check out. */
     private String notBuyer() {
-        return "redirect:/"; // signed in, but a seller (signed-out visitors never get here: SecurityConfig sends them to /login)
+        return "redirect:/"; // only a second safety net: SecurityConfig already sends signed-out users to /login and shows the 403 page to the other role
     }
 
     /** method_<sellerId> fields of the form -> sellerId -> value (only the sellers in the cart). */
