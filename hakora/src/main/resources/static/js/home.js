@@ -11,6 +11,8 @@ Hakora.add({
     'home.hero.text': 'اكتشف منتجات المزارعين والأسر المنتجة من حولك، واطلب خيرات الأرض والمنتجات البيتية من مكان واحد.',
     'home.hero.browse': 'تصفح المنتجات',
     'home.hero.sell': 'ابدأ البيع معنا',
+    'home.hero.alt': 'سوق الخضار والفواكه في رام الله',
+    'home.hero.credit': 'صورة: سوق رام الله',
 
     /* Categories */
     'home.cats.title': 'من خيرات أرضنا',
@@ -75,6 +77,8 @@ Hakora.add({
     'home.hero.text': 'Discover products from farmers and home producers around you, and order fresh produce and homemade food from one place.',
     'home.hero.browse': 'Browse Products',
     'home.hero.sell': 'Start Selling With Us',
+    'home.hero.alt': 'The fruit and vegetable market in Ramallah',
+    'home.hero.credit': 'Photo: Ramallah market',
 
     'home.cats.title': 'From the goodness of our land',
     'home.cats.all': 'All Products',
