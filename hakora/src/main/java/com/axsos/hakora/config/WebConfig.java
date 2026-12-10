@@ -24,5 +24,5 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**");
     }
 
-    .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**", "/seller/**");
+    
 }
