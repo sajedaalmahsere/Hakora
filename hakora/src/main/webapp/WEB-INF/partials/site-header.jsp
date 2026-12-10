@@ -13,6 +13,7 @@
     sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
 --%>
 <c:set var="signedIn" value="${not empty sessionScope.userId}" />
+<c:set var="isSeller" value="${signedIn and sessionScope.userRole == 'SELLER'}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 <c:set var="navLink" value="py-1.5 border-b-2 transition hover:text-brand-700" />
 <c:set var="navOn" value="border-brand-700 text-brand-700" />
@@ -35,8 +36,7 @@
     <nav class="hidden items-center gap-6 text-[15px] font-medium lg:flex" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
       <a href="${ctx}/" class="${navLink} ${activeNav == 'home' ? navOn : navOff}" ${activeNav == 'home' ? 'aria-current="page"' : ''} data-i18n="nav.home"></a>
       <a href="${ctx}/products" class="${navLink} ${activeNav == 'products' ? navOn : navOff}" ${activeNav == 'products' ? 'aria-current="page"' : ''} data-i18n="nav.products"></a>
-      <a href="${ctx}/products#categories" class="${navLink} ${navOff}" data-i18n="nav.categories"></a>
-      <a href="${ctx}/#about" class="${navLink} ${navOff}" data-i18n="nav.about"></a>
+      
       <a href="${ctx}/vision" class="${navLink} ${activeNav == 'vision' ? navOn : navOff}" ${activeNav == 'vision' ? 'aria-current="page"' : ''} data-i18n="nav.vision"></a>
     </nav>
 
@@ -92,8 +92,7 @@
   <nav id="mobileMenu" class="hidden flex-col gap-1 border-t border-brand-100 px-5 pb-5 pt-2 font-medium lg:hidden" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
     <a href="${ctx}/" class="py-2.5 ${activeNav == 'home' ? 'text-brand-700' : ''}" data-i18n="nav.home"></a>
     <a href="${ctx}/products" class="py-2.5 ${activeNav == 'products' ? 'text-brand-700' : ''}" data-i18n="nav.products"></a>
-    <a href="${ctx}/products#categories" class="py-2.5" data-i18n="nav.categories"></a>
-    <a href="${ctx}/#about" class="py-2.5" data-i18n="nav.about"></a>
+  
     <a href="${ctx}/vision" class="py-2.5 ${activeNav == 'vision' ? 'text-brand-700' : ''}" data-i18n="nav.vision"></a>
 
     <div class="mt-2 grid grid-cols-2 gap-2.5">

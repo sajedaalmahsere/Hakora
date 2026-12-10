@@ -43,9 +43,12 @@
         <h1 class="heading text-4xl font-bold leading-tight text-brand-700 lg:text-5xl" data-i18n="home.hero.title"></h1>
         <p class="max-w-xl text-[17px] leading-relaxed text-brand-600/80 lg:text-lg" data-i18n="home.hero.text"></p>
         <div class="mt-2 flex flex-col gap-3 sm:flex-row">
-          <a href="${ctx}/products" class="${btnPrimary}" data-i18n="home.hero.browse"></a>
-          <a href="${ctx}/register" class="${btnSecondary}" data-i18n="home.hero.sell"></a>
-        </div>
+    <a href="${ctx}/products" class="${btnPrimary}" data-i18n="home.hero.browse"></a>
+
+    <c:if test="${not isSeller}">
+        <a href="${ctx}/register" class="${btnSecondary}" data-i18n="home.hero.sell"></a>
+    </c:if>
+</div>
       </div>
 
       <%-- Existing illustration (also used on login/register). Replace with a real photo later. --%>
