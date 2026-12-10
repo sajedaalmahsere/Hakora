@@ -148,6 +148,8 @@ public class CheckoutService {
             }
         }
         form.setMethods(methods);
+        // The payment method depends on these methods: step ٣ must be confirmed again.
+        form.setPayments(new HashMap<>());
     }
 
     /** true when at least one order uses delivery – then step ٢ needs an address. */
@@ -222,6 +224,78 @@ public class CheckoutService {
             return null;
         }
         return text;
+    }
+
+    /**
+     * Step ٣ may only open when step ٢ is complete: every seller in the cart has a saved method that
+     * the seller (still) offers, and – if delivery is used – the saved address is the buyer's own.
+     *
+     * @return null when step ٢ is complete, otherwise the message shown on step ٢
+     */
+    public String deliveryStepProblem(HttpSession session, List<CartSellerGroup> groups, Long buyerId) {
+        CheckoutForm form = getForm(session);
+        Map<Long, String> methods = savedMethods(form, groups);
+        if (!validateMethods(groups, methods).isEmpty()
+                || validateAddress(methods, form.getAddressId(), buyerId) != null) {
+            return "أكمل خطوة التوصيل والعنوان أولاً.";
+        }
+        return null;
+    }
+
+    /** The saved method of every seller that is in the cart now (sellerId -> method, may be null). */
+    public Map<Long, String> savedMethods(CheckoutForm form, List<CartSellerGroup> groups) {
+        Map<Long, String> methods = new HashMap<>();
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            methods.put(sellerId, form.getMethod(sellerId));
+        }
+        return methods;
+    }
+
+    /* ======================= Step ٣: payment ======================= */
+
+    /**
+     * The ONLY payment method that fits a delivery method – the server decides it, never the browser:
+     *   DELIVERY -> CASH_ON_DELIVERY («الدفع نقداً عند التوصيل»)
+     *   PICKUP   -> CASH_ON_PICKUP   («الدفع نقداً عند الاستلام»)
+     * There is no online payment: no payment gateway is connected to the project.
+     */
+    public String paymentFor(String method) {
+        if (Order.PICKUP.equals(method)) {
+            return Order.CASH_ON_PICKUP;
+        }
+        return Order.CASH_ON_DELIVERY;
+    }
+
+    /**
+     * Checks the payment method sent for every order (sellerId -> value sent by the browser, may be null).
+     *
+     * @return sellerId -> error message; empty when every order has the fitting method
+     */
+    public Map<Long, String> validatePayments(List<CartSellerGroup> groups, Map<Long, String> methods,
+                                              Map<Long, String> submitted) {
+        Map<Long, String> errors = new HashMap<>();
+        for (CartSellerGroup group : groups) {
+            SellerProfile seller = group.getSeller();
+            String method = methods.get(seller.getId());
+            if (!paymentFor(method).equals(submitted.get(seller.getId()))) {
+                String way = Order.PICKUP.equals(method) ? "الاستلام" : "التوصيل";
+                errors.put(seller.getId(), "طريقة الدفع لطلب " + seller.getBusinessName()
+                        + " لا تناسب طريقة " + way + ". اختر الطريقة المتاحة.");
+            }
+        }
+        return errors;
+    }
+
+    /** Saves the fitting payment method of every order (decided on the server from the saved methods). */
+    public void savePayments(HttpSession session, List<CartSellerGroup> groups) {
+        CheckoutForm form = getForm(session);
+        Map<Long, String> payments = new HashMap<>();
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            payments.put(sellerId, paymentFor(form.getMethod(sellerId)));
+        }
+        form.setPayments(payments);
     }
 
     /** "12" -> 12, anything else (empty, letters) -> null. */
