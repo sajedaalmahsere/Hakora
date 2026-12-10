@@ -78,6 +78,7 @@
          data-i18n="products.details"></a>
 
       <form action="${ctx}/cart/add" method="post">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         <input type="hidden" name="productId" value="${p.id}">
         <input type="hidden" name="quantity" value="1">
         <button type="submit" ${stock == 'out' ? 'disabled' : ''}

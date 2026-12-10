@@ -130,12 +130,14 @@
                            Typing a number sends the form when the field changes (or with Enter). -->
                       <div class="flex h-11 items-stretch overflow-hidden rounded-[10px] border border-[#D5E6DC] ${canChange ? 'bg-white' : 'bg-[#EEF6F1]'}">
                         <form action="${ctx}/cart/update" method="post" class="flex">
+                          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                           <input type="hidden" name="productId" value="${p.id}">
                           <input type="hidden" name="quantity" value="${q - 1}">
                           <button type="submit" aria-label="إنقاص الكمية" ${canChange and q gt 1 ? '' : 'disabled'}
                                   class="w-11 text-xl font-semibold text-[#285943] transition hover:bg-[#EEF6F1] disabled:cursor-not-allowed disabled:text-[#C8E0D2] disabled:hover:bg-transparent">−</button>
                         </form>
                         <form action="${ctx}/cart/update" method="post" class="flex">
+                          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                           <input type="hidden" name="productId" value="${p.id}">
                           <label for="qty-${p.id}" class="sr-only">الكمية</label>
                           <input id="qty-${p.id}" name="quantity" type="number" inputmode="numeric" min="1" max="${line.maxQuantity}" value="${q}" dir="ltr" required
@@ -144,6 +146,7 @@
                           <button type="submit" class="sr-only">تحديث الكمية</button>
                         </form>
                         <form action="${ctx}/cart/update" method="post" class="flex">
+                          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                           <input type="hidden" name="productId" value="${p.id}">
                           <input type="hidden" name="quantity" value="${q + 1}">
                           <button type="submit" aria-label="زيادة الكمية" ${canChange and q lt line.maxQuantity ? '' : 'disabled'}
@@ -158,6 +161,7 @@
 
                       <!-- Remove -->
                       <form action="${ctx}/cart/remove" method="post">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                         <input type="hidden" name="productId" value="${p.id}">
                         <button type="submit" aria-label="حذف <c:out value='${p.name}'/> من السلة"
                                 class="grid h-11 w-11 place-items-center rounded-[10px] text-[#A63A2E] transition hover:bg-[#A63A2E]/10">

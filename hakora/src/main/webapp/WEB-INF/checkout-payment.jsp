@@ -40,6 +40,7 @@
     <!-- ========== Main column ========== -->
     <form action="${ctx}/checkout/payment" method="post" novalidate
           class="flex min-w-0 flex-col gap-5 md:flex-[2] lg:min-w-[560px]">
+      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
       <header>
         <h1 class="${headingCls} text-3xl leading-tight">طريقة الدفع</h1>
         <p class="mt-1.5 text-[#5C6157]">لكل طلب طريقة دفع تناسب طريقة التوصيل أو الاستلام التي اخترتها. تدفع للبائع مباشرة، ولا يُعتبر الطلب مدفوعاً قبل ذلك.</p>

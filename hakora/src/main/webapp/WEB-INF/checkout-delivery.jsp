@@ -53,6 +53,7 @@
     <!-- ========== Main column ========== -->
     <form action="${ctx}/checkout/delivery" method="post" novalidate
           class="flex min-w-0 flex-col gap-5 md:flex-[2] lg:min-w-[560px]">
+      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
       <%-- Pressing Enter in any field uses the FIRST submit button of the form: make that «التالي»
            (and not «حفظ واستخدام هذا العنوان», which comes earlier on the page). --%>
       <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">التالي</button>

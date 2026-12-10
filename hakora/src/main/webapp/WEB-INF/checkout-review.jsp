@@ -37,6 +37,7 @@
     <!-- ========== Main column ========== -->
     <form id="placeForm" action="${ctx}/checkout/place" method="post"
           class="flex min-w-0 flex-col gap-5 md:flex-[2] lg:min-w-[560px]">
+      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
       <input type="hidden" name="placeToken" value="${placeToken}">
       <header class="flex flex-col gap-3">
         <h1 class="${headingCls} text-3xl leading-tight">مراجعة الطلب وتأكيده</h1>
