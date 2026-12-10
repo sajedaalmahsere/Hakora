@@ -9,7 +9,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.axsos.hakora.dto.AiReviewResult;
+import com.axsos.hakora.service.AiPhotoService;
 import com.axsos.hakora.model.Product;
 import com.axsos.hakora.service.CatalogService;
 
@@ -27,10 +31,12 @@ public class ProductController {
     private static final Logger log = LoggerFactory.getLogger(ProductController.class);
     static final int RELATED_COUNT = 4;
 
-    private final CatalogService catalogService;
+       private final CatalogService catalogService;
+    private final AiPhotoService aiPhotoService;
 
-    public ProductController(CatalogService catalogService) {
+    public ProductController(CatalogService catalogService, AiPhotoService aiPhotoService) {
         this.catalogService = catalogService;
+        this.aiPhotoService = aiPhotoService;
     }
 
     @GetMapping("/products")
@@ -62,5 +68,19 @@ public class ProductController {
             return "redirect:/products";
         }
         return "product-details.jsp";
+    }
+
+        /**
+     * AJAX: the AI's opinion about the product's photo, e.g. GET /products/5/ai-review?lang=ar
+     * It returns JSON, not a page. product-ai.js calls it when the buyer clicks "Ask the AI".
+     */
+    @GetMapping("/products/{id}/ai-review")
+    public ResponseEntity<AiReviewResult> aiReview(@PathVariable("id") Long id,
+                                                @RequestParam(value = "lang", defaultValue = "ar") String lang) {
+        Product product = catalogService.getListedProduct(id);
+        if (product == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(aiPhotoService.review(product, "en".equals(lang) ? "en" : "ar"));
     }
 }
