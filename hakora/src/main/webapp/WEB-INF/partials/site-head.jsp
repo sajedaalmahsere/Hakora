@@ -18,3 +18,4 @@
   <link rel="stylesheet" href="${ctx}/css/site.css">
   <script src="${ctx}/js/i18n.js"></script>
   <script src="${ctx}/js/site.js" defer></script>
+   <script src="${ctx}/js/i18n-auto.js" defer></script>

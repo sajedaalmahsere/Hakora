@@ -92,7 +92,7 @@ Hakora.add({
 
   const price = Number(form.dataset.price);
   const max = Number(form.dataset.max);
-  const unit = form.dataset.unit;
+const unitText = () => HakoraAuto.tr(form.dataset.unit);
   const soldOut = form.dataset.soldout === 'true';
 
   let showLimit = false; // true right after the buyer tried to go above the stock
@@ -116,7 +116,7 @@ Hakora.add({
     dec.disabled = n <= 1;
     inc.disabled = n >= max;
     totalEl.textContent = tf('pd.total', { total: money(n * price) });
-    limitEl.textContent = showLimit ? tf('pd.limit', { n: max, unit }) : '';
+     limitEl.textContent = showLimit ? tf('pd.limit', { n: max, unit: unitText() }) : '';
   }
 
   function setQuantity(want) {
@@ -130,7 +130,7 @@ Hakora.add({
     const status = stockEl.dataset.stock; // ok | low | out
     const left = stockEl.dataset.left;     // empty when the seller does not track the stock
     const key = status !== 'out' && left === '' ? 'pd.stock.untracked' : 'pd.stock.' + status;
-    stockEl.textContent = tf(key, { n: left, unit: stockEl.dataset.unit });
+    stockEl.textContent = tf(key, { n: left, unit: HakoraAuto.tr(stockEl.dataset.unit) });
   }
 
   /** Writes every <time data-date> in the page language (e.g. «20 نوفمبر 2026» / «20 November 2026»). */
