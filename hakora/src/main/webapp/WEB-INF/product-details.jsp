@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%--
   Hakora – Product details (GET /products/{id}, ProductController.productDetails)
 
@@ -32,6 +33,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
+<script src="${ctx}/js/product-ai.js" defer></script>
   <script src="${ctx}/js/product-details.js" defer></script>
 </head>
 
@@ -157,7 +159,24 @@
       </c:if>
     </div>
   </section>
-
+  <!-- ===================== AI PHOTO CHECK ===================== -->
+  <c:if test="${fn:startsWith(p.imageUrl, '/uploads/products/')}">
+    <section id="aiCard" data-url="${ctx}/products/${p.id}/ai-review" aria-labelledby="aiTitle"
+             class="${cardCls} flex flex-col gap-4 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0 flex-1 basis-64">
+          <h2 id="aiTitle" class="heading text-2xl font-bold text-brand-700" data-i18n="pd.ai.title"></h2>
+          <p class="mt-1 text-sm text-brand-600/80" data-i18n="pd.ai.intro"></p>
+        </div>
+        <button type="button" id="aiAsk"
+                class="h-12 rounded-xl bg-brand-700 px-5 font-semibold text-white transition hover:bg-brand-800 disabled:cursor-wait disabled:opacity-60"
+                data-i18n="pd.ai.ask"></button>
+      </div>
+      <p id="aiStatus" class="text-sm font-semibold text-brand-700" role="status" aria-live="polite"></p>
+      <%-- data-no-tr: the AI's text is already in the page language, i18n-auto.js must not touch it --%>
+      <div id="aiResult" class="hidden flex-col gap-4" data-no-tr></div>
+    </section>
+  </c:if>
   <!-- ===================== DETAILS + SELLER ===================== -->
   <section class="grid items-stretch gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
 
