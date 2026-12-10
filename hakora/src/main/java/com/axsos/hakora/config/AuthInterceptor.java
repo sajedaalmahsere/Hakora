@@ -16,6 +16,13 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
+                // A background (AJAX) request must not be redirected to the login page, and must not change the
+        // page saved for after login. It only gets "401 not signed in", and the JavaScript stops asking.
+        if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return false;
+        }
+
         // Remember the page so the user comes back to it after logging in (GET pages only).
         if ("GET".equals(request.getMethod())) {
             String path = request.getRequestURI().substring(request.getContextPath().length());

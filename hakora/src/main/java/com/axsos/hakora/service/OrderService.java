@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
+import com.axsos.hakora.dto.OrderLive;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.axsos.hakora.dto.CartItem;
@@ -283,6 +283,24 @@ public class OrderService {
      * Steps for the status timeline: 6 for delivery, 5 for pickup.
      * Empty for rejected / cancelled orders (the page shows a message instead).
      */
+
+        /* ======================= Live status (AJAX) ======================= */
+
+    /**
+     * The current status of this buyer's orders with these ids (what order-live.js asks for).
+     * Only the buyer's own orders are looked at, so any other id is simply skipped.
+     */
+    @Transactional(readOnly = true)
+    public List<OrderLive> getLiveOrders(Long buyerId, List<Long> ids) {
+        List<OrderLive> result = new ArrayList<>();
+        for (Order order : getBuyerOrders(buyerId)) {
+            if (ids.contains(order.getId())) {
+                result.add(new OrderLive(order.getId(), order.getOrderStatus(), order.getStatusLabel(),
+                        order.getStatusGroup(), order.isCancellableByBuyer(), getBuyerTimeline(order)));
+            }
+        }
+        return result;
+    }
     public List<OrderStep> getTimeline(Order order) {
         List<OrderStep> steps = new ArrayList<>();
         if (order.getStatusGroup().equals("cancelled")) {

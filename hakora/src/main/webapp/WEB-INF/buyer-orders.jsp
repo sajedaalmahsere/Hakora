@@ -28,6 +28,7 @@
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 <%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
+<script src="${ctx}/js/order-live.js" data-url="${ctx}/buyer/orders/live" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
