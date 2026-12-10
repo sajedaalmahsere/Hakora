@@ -1,0 +1,58 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%--
+  Order summary sidebar «ملخص الطلب» (cart and every checkout step).
+
+  Needs in the model / page:
+    ${groups}        – List<CartSellerGroup> (one per seller = one order)
+    ${cartTotal}     – BigDecimal, sum of the orders
+    ${checkoutStep}  – 1 = cart, 2 = delivery, 3 = payment, 4 = review
+    ${hasProblems}   – (cart step) true when an item must be fixed before checkout
+
+  Rows: one per seller order with its subtotal, then «المجموع الكلي», the delivery-fee note and,
+  for more than one seller, the "separate orders" note.
+  Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
+  (The checkout steps add the method, «التوصيل إلى» and «الدفع» rows in the next branches.)
+--%>
+<aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
+  <h2 id="summaryTitle" class="font-['El_Messiri'] text-xl font-bold text-[#285943]">ملخص الطلب</h2>
+
+  <ul class="flex flex-col gap-2.5 text-[15px]">
+    <c:forEach var="summaryGroup" items="${groups}">
+      <li class="flex items-start justify-between gap-3">
+        <span class="min-w-0 text-[#5C6157]"><c:out value="${summaryGroup.seller.businessName}" /></span>
+        <span class="shrink-0 font-semibold text-[#292D27]"><fmt:formatNumber value="${summaryGroup.subtotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+      </li>
+    </c:forEach>
+  </ul>
+
+  <div class="flex items-center justify-between gap-3 border-t border-[#D5E6DC] pt-3">
+    <span class="text-lg font-bold text-[#292D27]">المجموع الكلي</span>
+    <span class="text-lg font-bold text-[#285943]"><fmt:formatNumber value="${cartTotal}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+  </div>
+
+  <p class="text-sm text-[#5C6157]">لا تُضاف رسوم توصيل: لم تُحدَّد رسوم توصيل في المشروع بعد.</p>
+
+  <c:if test="${groups.size() gt 1}">
+    <p class="rounded-[10px] bg-[#EEF6F1] px-3 py-2.5 text-sm text-[#292D27]">
+      سلتك فيها منتجات من ${groups.size()} بائعين، لذلك سيُنشأ ${groups.size()} طلبات منفصلة، طلب لكل بائع.
+      كل بائع يقبل طلبه ويحضّره بنفسه.
+    </p>
+  </c:if>
+
+  <c:if test="${checkoutStep == 1}">
+    <c:choose>
+      <c:when test="${hasProblems}">
+        <p class="text-sm font-semibold text-[#A63A2E]" role="alert">بعض المنتجات في سلتك تحتاج إلى تعديل قبل المتابعة.</p>
+        <button type="button" disabled
+                class="h-12 cursor-not-allowed rounded-[10px] bg-[#D5E6DC] text-base font-semibold text-[#5C6157]">متابعة إلى الدفع</button>
+      </c:when>
+      <c:otherwise>
+        <a href="${ctx}/checkout/delivery"
+           class="grid h-12 place-items-center rounded-[10px] bg-[#285943] text-base font-semibold text-white transition hover:bg-[#1E4433]">متابعة إلى الدفع</a>
+      </c:otherwise>
+    </c:choose>
+    <a href="${ctx}/products" class="text-center text-sm font-semibold text-[#285943] underline-offset-4 hover:underline">متابعة التسوق</a>
+  </c:if>
+</aside>

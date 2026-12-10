@@ -197,6 +197,17 @@ public class CartService {
         return total;
     }
 
+    /** All quantities added together – the «N قطعة» in the cart subtitle (e.g. 2 + 3 = 5 pieces). */
+    public int pieceCount(List<CartSellerGroup> groups) {
+        int pieces = 0;
+        for (CartSellerGroup group : groups) {
+            for (CartLine line : group.getLines()) {
+                pieces = pieces + line.getQuantity();
+            }
+        }
+        return pieces;
+    }
+
     /** true when at least one line has a problem – the buyer must fix it before checkout. */
     public boolean hasProblems(List<CartSellerGroup> groups) {
         for (CartSellerGroup group : groups) {
