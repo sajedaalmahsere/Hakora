@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -45,8 +46,15 @@ public class ProductForm {
     @PastOrPresent(message = "لا يمكن أن يكون التاريخ في المستقبل.")
     private LocalDate productionDate;
 
-    @Size(max = 500, message = "رابط الصورة طويل جداً.")
-    private String imageUrl;
+    /**
+     * The image the seller chose (input type="file" name="imageFile"). Empty when no new file was chosen.
+     * It is checked and saved by ImageStorageService; only its web address ends up in Product.imageUrl.
+     * (There is no imageUrl field here on purpose: the browser must not be able to choose the image address.)
+     */
+    private MultipartFile imageFile;
+
+    /** Edit page: true when the seller clicked "remove image". */
+    private boolean removeImage;
 
     private boolean availability = true;
 
@@ -74,8 +82,11 @@ public class ProductForm {
     public LocalDate getProductionDate() { return productionDate; }
     public void setProductionDate(LocalDate productionDate) { this.productionDate = productionDate; }
 
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl == null ? null : imageUrl.trim(); }
+    public MultipartFile getImageFile() { return imageFile; }
+    public void setImageFile(MultipartFile imageFile) { this.imageFile = imageFile; }
+
+    public boolean isRemoveImage() { return removeImage; }
+    public void setRemoveImage(boolean removeImage) { this.removeImage = removeImage; }
 
     public boolean isAvailability() { return availability; }
     public void setAvailability(boolean availability) { this.availability = availability; }
