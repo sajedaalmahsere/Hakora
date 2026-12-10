@@ -46,7 +46,7 @@
         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
         <hk:field id="email" type="email" labelKey="form.email" icon="mail"
-                  autocomplete="email" placeholder="name@example.com" value="${email}" />
+                  autocomplete="email" placeholder="name@example.com" />
 
         <hk:field id="password" type="password" labelKey="form.password" icon="lock"
                   autocomplete="current-password" placeholder="••••••••" passwordToggle="true" />
