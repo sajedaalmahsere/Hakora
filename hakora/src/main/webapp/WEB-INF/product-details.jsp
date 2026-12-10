@@ -92,7 +92,7 @@
       </p>
 
       <p class="mt-1 flex items-baseline gap-2 whitespace-nowrap">
-        <span class="text-[34px] font-bold"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+        <span class="text-[34px] font-bold" data-price-ils="${p.price}"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
         <c:if test="${not empty p.unit}"><span class="text-base text-brand-600/80">/ <c:out value="${p.unit}" /></span></c:if>
       </p>
 
