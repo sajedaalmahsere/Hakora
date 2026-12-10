@@ -144,6 +144,12 @@ html body {
 .hk-on-ink .hk-display, .hk-on-ink .hk-h2, .hk-on-ink .hk-h3,
 .hk-on-green .hk-display, .hk-on-green .hk-h2, .hk-on-green .hk-h3 { color: var(--hk-panel); }
 
+/* On dark surfaces hairlines and borders are light */
+.hk-on-ink, .hk-on-green, .hk-feature-card.is-dark {
+  --hk-line: rgba(247, 240, 227, .16);
+  --hk-line-strong: rgba(247, 240, 227, .32);
+}
+
 /* ---------- 5. Buttons and links ---------- */
 .hk-btn {
   display: inline-flex;
@@ -290,6 +296,8 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
 .hk-feature-card.is-dark .hk-h2,
 .hk-feature-card.is-dark .hk-h3 { color: var(--hk-panel); }
 .hk-feature-card.is-dark .hk-eyebrow { color: var(--hk-honey); }
+.hk-feature-card.is-dark .hk-frame { background-color: rgba(247, 240, 227, .07); }
+.hk-feature-card.is-dark .hk-frame-fallback { color: var(--hk-stone); }
 
 /* ---------- 9. Tatreez motif (always decorative: aria-hidden="true") ---------- */
 .hk-cross { display: inline-block; width: 12px; height: 12px; flex: none; }
@@ -322,9 +330,9 @@ html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English *
   position: absolute;
   width: 140px;
   height: 140px;
-  opacity: .09;
+  opacity: .1;
   pointer-events: none;
-  color: var(--hk-green);
+  color: var(--hk-amber);   /* shows as a warm tan on sand */
 }
 
 /* Full-width tatreez bands */
