@@ -6,7 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.axsos.hakora.dto.OrderAction;
 import com.axsos.hakora.dto.OrderStep;
 import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.OrderItem;
@@ -117,5 +117,141 @@ public class OrderService {
             steps.add(new OrderStep(i + 1, label, i < currentIndex, i == currentIndex));
         }
         return steps;
+    }
+        /* ======================= Seller ======================= */
+
+    /** Orders that contain this seller's products, newest first. */
+    @Transactional(readOnly = true)
+    public List<Order> getSellerOrders(Long sellerId) {
+        return orderRepository.findAllForSeller(sellerId);
+    }
+
+    /** The order if it exists AND is one of this seller's, otherwise null. */
+    @Transactional(readOnly = true)
+    public Order getSellerOrder(Long orderId, Long sellerId) {
+        Optional<Order> found = orderRepository.findById(orderId);
+        if (found.isPresent() && found.get().getSeller() != null
+                && found.get().getSeller().getId().equals(sellerId)) {
+            return found.get();
+        }
+        return null;
+    }
+
+    /** Orders waiting for the seller to accept or reject (the menu badge). */
+    @Transactional(readOnly = true)
+    public long countPending(Long sellerId) {
+        return orderRepository.countBySellerAndStatus(sellerId, OrderStatus.PENDING.name());
+    }
+
+    /** Keeps one group of the seller's orders: "new", "progress", "done" or "closed" ("all" keeps everything). */
+    public List<Order> filterForSeller(List<Order> orders, String filter) {
+        if (filter == null || filter.equals("all")) {
+            return orders;
+        }
+        List<Order> result = new ArrayList<>();
+        for (Order order : orders) {
+            OrderStatus s = order.getStatus();
+            boolean keep;
+            switch (filter) {
+                case "new":
+                    keep = s == OrderStatus.PENDING;
+                    break;
+                case "progress":
+                    keep = s == OrderStatus.ACCEPTED || s == OrderStatus.PREPARING
+                            || s == OrderStatus.READY || s == OrderStatus.OUT_FOR_DELIVERY;
+                    break;
+                case "done":
+                    keep = order.getStatusGroup().equals("done");
+                    break;
+                default: // closed = rejected + cancelled
+                    keep = order.getStatusGroup().equals("cancelled");
+            }
+            if (keep) {
+                result.add(order);
+            }
+        }
+        return result;
+    }
+
+    public int countForSeller(List<Order> orders, String filter) {
+        return filterForSeller(orders, filter).size();
+    }
+
+    /** The buttons the seller sees for this order (empty when the status is final). */
+    public List<OrderAction> getSellerActions(Order order) {
+        List<OrderAction> actions = new ArrayList<>();
+        boolean pickup = order.isPickup();
+        switch (order.getStatus()) {
+            case PENDING:
+                actions.add(new OrderAction(OrderStatus.ACCEPTED, "قبول الطلب", false));
+                actions.add(new OrderAction(OrderStatus.REJECTED, "رفض الطلب", true));
+                break;
+            case ACCEPTED:
+                actions.add(new OrderAction(OrderStatus.PREPARING, "بدء التحضير", false));
+                actions.add(new OrderAction(OrderStatus.CANCELLED, "إلغاء الطلب", true));
+                break;
+            case PREPARING:
+                actions.add(new OrderAction(OrderStatus.READY, pickup ? "جاهز للاستلام" : "جاهز للتوصيل", false));
+                actions.add(new OrderAction(OrderStatus.CANCELLED, "إلغاء الطلب", true));
+                break;
+            case READY:
+                if (pickup) {
+                    actions.add(new OrderAction(OrderStatus.PICKED_UP, "تأكيد استلام المشتري", false));
+                } else {
+                    actions.add(new OrderAction(OrderStatus.OUT_FOR_DELIVERY, "خرج للتوصيل", false));
+                }
+                break;
+            case OUT_FOR_DELIVERY:
+                actions.add(new OrderAction(OrderStatus.DELIVERED, "تم التسليم", false));
+                break;
+            default:
+                break; // DELIVERED, PICKED_UP, REJECTED, CANCELLED: nothing more to do
+        }
+        return actions;
+    }
+
+    /**
+     * The seller moves an order to a new status.
+     * The order is read again from the database: "from" must still be its real status
+     * (the buyer may have cancelled meanwhile) and "to" must be one of the allowed next steps.
+     * Rejecting or cancelling puts the quantities back into the products' stock.
+     *
+     * @return null when it worked, otherwise an error message
+     */
+    @Transactional
+    public String changeStatusBySeller(Long orderId, Long sellerId, String from, String to) {
+        Order order = getSellerOrder(orderId, sellerId);
+        if (order == null) {
+            return "لم نجد هذا الطلب.";
+        }
+        if (!order.getOrderStatus().equals(from)) {
+            return "تغيّرت حالة الطلب #" + orderId + " قبل لحظات (الحالة الآن: «" + order.getStatusLabel() + "»).";
+        }
+        OrderAction chosen = null;
+        for (OrderAction action : getSellerActions(order)) {
+            if (action.getName().equals(to)) {
+                chosen = action;
+            }
+        }
+        if (chosen == null) {
+            return "لا يمكن نقل الطلب من «" + order.getStatusLabel() + "» إلى هذه الحالة.";
+        }
+        order.setOrderStatus(chosen.getName());
+        if (chosen.getStatus() == OrderStatus.REJECTED || chosen.getStatus() == OrderStatus.CANCELLED) {
+            restoreStock(order);
+        }
+        orderRepository.save(order);
+        return null;
+    }
+
+    /** Puts the ordered quantities back into the products' stock (same as when the buyer cancels). */
+    private void restoreStock(Order order) {
+        for (OrderItem item : order.getOrderItems()) {
+            Product product = item.getProduct();
+            if (product.getQuantity() != null && item.getQuantity() != null) {
+                product.setQuantity(product.getQuantity() + item.getQuantity());
+                productRepository.save(product);
+            }
+        }
     }
 }

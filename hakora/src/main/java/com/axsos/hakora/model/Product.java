@@ -146,4 +146,17 @@ public class Product {
     public void setCategory(Category category) {
         this.category = category;
     }
+
+    public String getStockStatus() {
+        if (!availability) {
+            return "hidden";
+        }
+        if (quantity != null && quantity <= 0) {
+            return "out";
+        }
+        if (quantity != null && quantity <= 5) {
+            return "low";
+        }
+        return "ok";
+    }
 }
