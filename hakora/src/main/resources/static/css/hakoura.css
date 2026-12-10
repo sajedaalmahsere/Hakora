@@ -186,6 +186,9 @@ html body {
 
 .hk-btn-sm { min-height: 42px; padding: 0 20px; font-size: 15px; }
 
+/* Buttons that JavaScript shows / hides with the "hidden" class */
+.hk-btn.hidden { display: none; }
+
 /* Text link with an arrow that follows the reading direction */
 .hk-link {
   color: var(--hk-amber);
