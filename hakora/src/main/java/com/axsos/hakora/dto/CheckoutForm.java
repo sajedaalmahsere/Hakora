@@ -11,6 +11,8 @@ import java.util.Map;
  *                  because one order is created per seller
  *   addressId    – the buyer's address for all delivery orders (null when every order is pickup)
  *   instructions – «تعليمات التوصيل لهذا الطلب (اختياري)», at most 200 characters
+ *   payments     – sellerId -> "CASH_ON_DELIVERY" or "CASH_ON_PICKUP" (step ٣). The server decides it
+ *                  from the method; it is saved only after the buyer confirmed step ٣.
  */
 public class CheckoutForm {
 
@@ -20,6 +22,7 @@ public class CheckoutForm {
     private Map<Long, String> methods = new HashMap<>();
     private Long addressId;
     private String instructions;
+    private Map<Long, String> payments = new HashMap<>();
 
     public CheckoutForm() {
     }
@@ -41,4 +44,7 @@ public class CheckoutForm {
 
     public String getInstructions() { return instructions; }
     public void setInstructions(String instructions) { this.instructions = instructions; }
+
+    public Map<Long, String> getPayments() { return payments; }
+    public void setPayments(Map<Long, String> payments) { this.payments = payments; }
 }

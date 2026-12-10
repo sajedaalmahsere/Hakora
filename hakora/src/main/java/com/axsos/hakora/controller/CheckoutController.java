@@ -179,10 +179,7 @@ public class CheckoutController {
             checkoutService.saveAddress(session, null, null, buyer.getId()); // every order is pickup
         }
 
-        // TODO (feature/checkout-payment): go to the next step -> return "redirect:/checkout/payment";
-        // Until step ٣ exists, stay on step ٢ so the saved choices can be checked.
-        flash.addFlashAttribute("success", "تم حفظ اختياراتك.");
-        return "redirect:/checkout/delivery";
+        return "redirect:/checkout/payment";
     }
 
     /**
@@ -239,6 +236,95 @@ public class CheckoutController {
         checkoutService.saveMethods(session, groups, chosen);
         checkoutService.saveAddress(session, saved.getId(), instructions, buyer.getId());
         return "redirect:/checkout/delivery";
+    }
+
+    /* ======================= Step ٣: payment ======================= */
+
+    /** Step ٣. Opens only when step ٢ is complete (otherwise back to step ٢ with a message). */
+    @GetMapping("/checkout/payment")
+    public String payment(HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        String problem = checkoutService.cartProblem(groups);
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/cart";
+        }
+        String stepProblem = checkoutService.deliveryStepProblem(session, groups, buyer.getId());
+        if (stepProblem != null) {
+            flash.addFlashAttribute("error", stepProblem);
+            return "redirect:/checkout/delivery";
+        }
+        fillPaymentPage(model, buyer, groups, session);
+        model.addAttribute("paymentErrors", new HashMap<Long, String>());
+        return "checkout-payment.jsp";
+    }
+
+    /**
+     * «التالي» of step ٣. The form sends payment_<sellerId> for every order. The server decides the
+     * fitting method from the saved delivery method; a different value (e.g. the disabled online
+     * payment) -> the same page with a red message under that order.
+     */
+    @PostMapping("/checkout/payment")
+    public String savePayment(@RequestParam Map<String, String> params,
+                              HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        String problem = checkoutService.cartProblem(groups);
+        if (problem != null) {
+            flash.addFlashAttribute("error", problem);
+            return "redirect:/cart";
+        }
+        String stepProblem = checkoutService.deliveryStepProblem(session, groups, buyer.getId());
+        if (stepProblem != null) {
+            flash.addFlashAttribute("error", stepProblem);
+            return "redirect:/checkout/delivery";
+        }
+
+        Map<Long, String> methods = checkoutService.savedMethods(checkoutService.getForm(session), groups);
+        Map<Long, String> submitted = new HashMap<>();
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            submitted.put(sellerId, params.get("payment_" + sellerId));
+        }
+        Map<Long, String> errors = checkoutService.validatePayments(groups, methods, submitted);
+        if (!errors.isEmpty()) {
+            fillPaymentPage(model, buyer, groups, session);
+            model.addAttribute("paymentErrors", errors);
+            return "checkout-payment.jsp";
+        }
+        checkoutService.savePayments(session, groups);
+
+        // TODO (feature/checkout-review-place-order): go to the next step -> return "redirect:/checkout/review";
+        // Until step ٤ exists, stay on step ٣ so the saved choice can be checked.
+        flash.addFlashAttribute("success", "تم حفظ اختياراتك.");
+        return "redirect:/checkout/payment";
+    }
+
+    /** Everything checkout-payment.jsp needs, except the error messages. */
+    private void fillPaymentPage(Model model, User buyer, List<CartSellerGroup> groups, HttpSession session) {
+        CheckoutForm form = checkoutService.getForm(session);
+        Map<Long, String> methods = checkoutService.savedMethods(form, groups);
+        Map<Long, String> payments = new HashMap<>(); // sellerId -> the only fitting payment method
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            payments.put(sellerId, checkoutService.paymentFor(methods.get(sellerId)));
+        }
+        boolean delivery = checkoutService.usesDelivery(methods);
+
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("groups", groups);
+        model.addAttribute("cartTotal", cartService.cartTotal(groups));
+        model.addAttribute("methods", methods);
+        model.addAttribute("payments", payments);
+        model.addAttribute("deliveryAddress", delivery ? checkoutService.savedAddress(session, buyer.getId()) : null);
+        model.addAttribute("checkoutStep", 3); // stepper: ٣ الدفع
     }
 
     /** The first error message of each field: "city" -> «اختر المدينة.» … */
