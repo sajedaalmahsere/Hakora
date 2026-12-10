@@ -23,7 +23,9 @@ import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CatalogService;
 import com.axsos.hakora.service.OrderService;
 import com.axsos.hakora.service.UserService;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import com.axsos.hakora.dto.OrderLive;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
@@ -127,6 +129,20 @@ public class BuyerController {
         model.addAttribute("steps", orderService.getBuyerTimeline(order));
         model.addAttribute("buyerTab", "orders");
         return "buyer-order.jsp";
+    }
+
+        /**
+     * AJAX: the current status of some of this buyer's orders, e.g. GET /buyer/orders/live?ids=5,6,7
+     * order-live.js asks for it every few seconds, so the page shows the seller's changes without a refresh.
+     * It returns JSON, not a page.
+     */
+    @GetMapping("/buyer/orders/live")
+    public ResponseEntity<List<OrderLive>> liveOrders(@RequestParam("ids") List<Long> ids, HttpSession session) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(orderService.getLiveOrders(buyer.getId(), ids));
     }
 
     @PostMapping("/buyer/orders/{id}/cancel")

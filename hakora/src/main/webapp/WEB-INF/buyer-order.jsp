@@ -26,6 +26,7 @@
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 <%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
+<script src="${ctx}/js/order-live.js" data-url="${ctx}/buyer/orders/live" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -119,7 +120,7 @@
       <!-- ===================== «مراحل الطلب» timeline (first on mobile, side column on desktop) ===================== -->
       <section aria-labelledby="stepsTitle" class="${cardCls} order-first xl:order-none">
         <h2 id="stepsTitle" class="${headingCls} mb-4 text-xl">مراحل الطلب</h2>
-        <ol class="flex flex-col">
+          <ol class="flex flex-col" data-live-steps="${order.id}">
           <c:forEach var="st" items="${steps}" varStatus="loop">
             <c:choose>
               <c:when test="${st.stopped}"><c:set var="dotCls" value="bg-[#A63A2E] text-white" /></c:when>
@@ -144,7 +145,7 @@
         </ol>
 
         <c:if test="${order.cancellableByBuyer}">
-          <div class="mt-1 flex flex-col gap-3 border-t border-[#D5E6DC] pt-4">
+           <div class="mt-1 flex flex-col gap-3 border-t border-[#D5E6DC] pt-4" data-live-cancel="${order.id}">
             <p class="text-sm text-[#5C6157]">يمكنك إلغاء الطلب طالما لم يقبله البائع بعد.</p>
             <%-- Confirmation box without JavaScript: «إلغاء الطلب» opens it, «لا، أبقِ الطلب» closes it. --%>
             <details class="group">
