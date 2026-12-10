@@ -18,8 +18,9 @@ import jakarta.servlet.http.HttpSession;
 
 /**
  * Runs after a successful login.
- * 1. Saves the user's name and role in the session, ONLY so the header can show them
- *    (site-header.jsp reads sessionScope.userName / userRole). Security never uses these values.
+ * 1. Saves the user's name in the session, ONLY so the header can show it
+ *    (site-header.jsp reads sessionScope.userName). Security never uses this value;
+ *    the role comes from Spring Security (isUserInRole).
  * 2. Sends the user back to the page that needed a login (Spring remembers it), otherwise to "/".
  */
 @Component
@@ -41,7 +42,6 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
         if (user.isPresent()) {
             HttpSession session = request.getSession();
             session.setAttribute("userName", user.get().getFullName());
-            session.setAttribute("userRole", user.get().getRole());
         }
 
         super.onAuthenticationSuccess(request, response, authentication);

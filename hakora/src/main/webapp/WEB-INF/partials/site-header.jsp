@@ -7,13 +7,14 @@
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
 
-  Reads (userName / userRole are saved by LoginSuccessHandler after login, for display only):
+  Reads (userName is saved by LoginSuccessHandler after login, for display only):
     pageContext.request.userPrincipal – not null when signed in (Spring Security)
+    pageContext.request.isUserInRole('SELLER') – true for seller accounts (sets isSeller)
     sessionScope.userName   – shown in the account button
     sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
 --%>
 <c:set var="signedIn" value="${pageContext.request.userPrincipal != null}" />
-<c:set var="isSeller" value="${signedIn and sessionScope.userRole == 'SELLER'}" />
+<c:set var="isSeller" value="${pageContext.request.isUserInRole('SELLER')}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 <c:set var="navLink" value="py-1.5 border-b-2 transition hover:text-brand-700" />
 <c:set var="navOn" value="border-brand-700 text-brand-700" />
