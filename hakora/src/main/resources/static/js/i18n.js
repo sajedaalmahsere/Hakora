@@ -113,6 +113,7 @@
       'nav.login': 'تسجيل الدخول',
       'nav.register': 'إنشاء حساب',
       'nav.menu': 'القائمة',
+      'nav.currency': 'العملة',
       'nav.myAccount': 'حسابي',
       'nav.dashboard': 'لوحة التحكم',
       'nav.logout': 'تسجيل الخروج',
@@ -124,6 +125,7 @@
       'site.footer.phone': 'الهاتف',
       'site.footer.location': 'فلسطين',
       'site.footer.copy': '© 2026 حاكورة. جميع الحقوق محفوظة.',
+      'site.footer.ratesNote': 'الأسعار بالدينار والدولار واليورو تقريبية، والدفع بالشيكل',
     },
     en: {
       'brand.name': 'حاكورة',
@@ -219,6 +221,7 @@
       'nav.login': 'Login',
       'nav.register': 'Register',
       'nav.menu': 'Menu',
+      'nav.currency': 'Currency',
       'nav.myAccount': 'My account',
       'nav.dashboard': 'Dashboard',
       'nav.logout': 'Logout',
@@ -230,6 +233,7 @@
       'site.footer.phone': 'Phone',
       'site.footer.location': 'Palestine',
       'site.footer.copy': '© 2026 Hakoura. All rights reserved.',
+      'site.footer.ratesNote': 'Prices in JOD, $ and € are approximate; payment is in ₪',
     },
   };
 

@@ -12,8 +12,11 @@
     pageContext.request.isUserInRole('SELLER') – true for seller accounts (sets isSeller)
     sessionScope.userName   – shown in the account button
     sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
+    jodRate, usdRate, eurRate – today's rates (1 ₪ = ?), only on home / products / product page
+                                (ExchangeRateService); null when the API is down -> no currency list
 --%>
 <c:set var="signedIn" value="${pageContext.request.userPrincipal != null}" />
+<c:set var="showCurrency" value="${not empty jodRate and not empty usdRate and not empty eurRate}" scope="request" />
 <c:set var="isSeller" value="${pageContext.request.isUserInRole('SELLER')}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 <c:set var="navLink" value="py-1.5 border-b-2 transition hover:text-brand-700" />
@@ -48,6 +51,19 @@
               data-i18n-aria="lang.switchAria" aria-label="Switch to English">
         <span data-i18n="lang.switch">English</span>
       </button>
+
+      <%-- Currency (desktop). Only on pages whose controller put today's rates in the model
+           (home, products, product page) and only when the rates are known. Display only: see currency.js --%>
+      <c:if test="${showCurrency}">
+        <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
+                class="hidden h-10 cursor-pointer rounded-full border border-brand-200 bg-white px-3 text-sm font-medium transition hover:bg-brand-50 lg:block"
+                data-i18n-aria="nav.currency" aria-label="العملة">
+          <option value="ILS">₪</option>
+          <option value="JOD">JOD</option>
+          <option value="USD">$</option>
+          <option value="EUR">€</option>
+        </select>
+      </c:if>
 
       <!-- Cart -->
       <a href="${ctx}/cart" class="relative grid h-11 w-11 place-items-center rounded-full text-brand-900 transition hover:bg-brand-50">
@@ -117,5 +133,16 @@
     <button type="button" data-lang-toggle class="mt-1.5 h-11 rounded-xl border border-brand-200 bg-white text-[15px]">
       <span data-i18n="lang.switch">English</span>
     </button>
+    <%-- Currency (mobile): same list as on desktop, currency.js keeps both in sync --%>
+    <c:if test="${showCurrency}">
+      <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
+              class="mt-1.5 h-11 cursor-pointer rounded-xl border border-brand-200 bg-white px-3 text-center text-[15px]"
+              data-i18n-aria="nav.currency" aria-label="العملة">
+        <option value="ILS">₪</option>
+        <option value="JOD">JOD</option>
+        <option value="USD">$</option>
+        <option value="EUR">€</option>
+      </select>
+    </c:if>
   </nav>
 </header>
