@@ -29,6 +29,15 @@ public class CartSellerGroup {
         }
     }
 
+    /** All quantities of this seller's lines added together – the «N قطع» on the checkout pages. */
+    public int getPieceCount() {
+        int pieces = 0;
+        for (CartLine line : lines) {
+            pieces = pieces + line.getQuantity();
+        }
+        return pieces;
+    }
+
     public SellerProfile getSeller() { return seller; }
     public List<CartLine> getLines() { return lines; }
     public BigDecimal getSubtotal() { return subtotal; }
