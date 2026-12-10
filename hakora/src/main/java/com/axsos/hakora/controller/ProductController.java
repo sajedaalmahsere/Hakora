@@ -34,15 +34,12 @@ public class ProductController {
 
     private final CatalogService catalogService;
     private final ExchangeRateService exchangeRateService;
-
-    public ProductController(CatalogService catalogService, ExchangeRateService exchangeRateService) {
-        this.catalogService = catalogService;
-        this.exchangeRateService = exchangeRateService;
-       private final CatalogService catalogService;
     private final AiPhotoService aiPhotoService;
 
-    public ProductController(CatalogService catalogService, AiPhotoService aiPhotoService) {
+    public ProductController(CatalogService catalogService, ExchangeRateService exchangeRateService,
+                             AiPhotoService aiPhotoService) {
         this.catalogService = catalogService;
+        this.exchangeRateService = exchangeRateService;
         this.aiPhotoService = aiPhotoService;
     }
 
@@ -84,7 +81,9 @@ public class ProductController {
         model.addAttribute("jodRate", exchangeRateService.getJodRate());
         model.addAttribute("usdRate", exchangeRateService.getUsdRate());
         model.addAttribute("eurRate", exchangeRateService.getEurRate());
-        /**
+    }
+
+    /**
      * AJAX: the AI's opinion about the product's photo, e.g. GET /products/5/ai-review?lang=ar
      * It returns JSON, not a page. product-ai.js calls it when the buyer clicks "Ask the AI".
      */
