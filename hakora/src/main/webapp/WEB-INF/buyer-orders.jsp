@@ -19,7 +19,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="طلباتي | حاكورة" />
 <c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
-<c:set var="headingCls" value="font-display font-bold text-[#285943]" />
+<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
 <c:set var="btnPrimary" value="grid h-12 place-items-center rounded-[10px] bg-[#285943] px-6 text-base font-semibold text-white transition hover:bg-[#1E4433]" />
 <c:set var="btnOutline" value="grid h-11 place-items-center rounded-[10px] border border-[#285943] bg-white px-4 text-sm font-semibold text-[#285943] transition hover:bg-[#EEF6F1]" />
 <c:set var="linkCls" value="whitespace-nowrap text-sm font-semibold text-[#285943] underline-offset-4 hover:underline" />
@@ -31,7 +31,7 @@
 <script src="${ctx}/js/order-live.js" data-url="${ctx}/buyer/orders/live" defer></script>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
-<%@ include file="/WEB-INF/partials/header.jsp" %>
+<%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">
 <%@ include file="/WEB-INF/partials/buyer-menu.jsp" %>
@@ -138,6 +138,6 @@
   </main>
 </div>
 
-<%@ include file="/WEB-INF/partials/footer.jsp" %>
+<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
 </body>
 </html>
