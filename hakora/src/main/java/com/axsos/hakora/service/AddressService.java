@@ -68,7 +68,12 @@ public class AddressService {
         return addressRepository.save(address);
     }
 
-    /** @return the saved address, or null if it isn't this user's */
+    /**
+     * Editing is safe for old orders: an order copied the address when it was placed,
+     * so changing the saved address only affects future orders.
+     *
+     * @return the saved address, or null if it isn't this user's
+     */
     @Transactional
     public Address update(Long addressId, AddressForm form, Long userId) {
         Address address = getAddress(addressId, userId);
@@ -82,8 +87,15 @@ public class AddressService {
     }
 
     /**
-     * Deletes the address. Old orders keep their own copy of the address,
-     * so we only unlink them (address_id = null) before deleting.
+     * Deletes the address.
+     *
+     * Problem: orders.address_id points to the address the order used, and the database refuses
+     * to delete a row that another row still points to (foreign key), so a plain delete fails.
+     *
+     * Chosen solution (no ERD change): first unlink those orders (address_id = null), then delete.
+     * Nothing is lost, because every order keeps its own copy of the delivery details
+     * (recipient, city, street, details, instructions) – the order page shows that copy.
+     * Both steps are in one @Transactional method: if the delete fails, the unlinking is undone too.
      *
      * @return true if deleted, false if it isn't this user's
      */
