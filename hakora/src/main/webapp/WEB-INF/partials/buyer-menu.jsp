@@ -14,7 +14,7 @@
 --%>
 <c:set var="menuOn" value="bg-[#285943] text-white" />
 <c:set var="menuOff" value="text-[#292D27] hover:bg-[#EEF6F1]" />
-<aside class="w-full shrink-0 lg:sticky lg:top-[88px] lg:w-64" aria-labelledby="buyerMenuTitle">
+<aside id="buyerMenu" class="w-full shrink-0 lg:sticky lg:top-[88px] lg:w-64" aria-labelledby="buyerMenuTitle">
   <div class="rounded-2xl border border-[#D5E6DC] bg-white p-2 lg:p-3">
     <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 font-['El_Messiri'] text-lg font-bold text-[#285943] lg:not-sr-only lg:block">لوحة المشتري</h2>
 
@@ -35,4 +35,14 @@
       </li>
     </ul>
   </div>
+  <script>
+    // Mobile: the menu is a horizontal scroll bar – make sure the active item is visible.
+    // ("nearest" does nothing when it is already visible, e.g. on desktop.)
+    (function () {
+      var active = document.querySelector('#buyerMenu [aria-current="page"]');
+      if (active) {
+        active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    })();
+  </script>
 </aside>
