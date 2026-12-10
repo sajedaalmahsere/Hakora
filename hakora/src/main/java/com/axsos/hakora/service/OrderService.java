@@ -39,22 +39,34 @@ public class OrderService {
         return orderRepository.findByCustomerIdOrderByCreatedAtDesc(buyerId);
     }
 
-    /** Keeps only the orders of one group: "active", "done" or "cancelled" ("all" keeps everything). */
-    public List<Order> filterByGroup(List<Order> orders, String group) {
-        if (group == null || group.equals("all")) {
+    /**
+     * The status chosen in the «الحالة:» filter, e.g. "PENDING".
+     * Returns null for «كل الحالات» (empty value) or for a value that is not a status.
+     */
+    public OrderStatus parseStatus(String value) {
+        if (value == null) {
+            return null;
+        }
+        for (OrderStatus status : OrderStatus.values()) {
+            if (status.name().equals(value)) {
+                return status;
+            }
+        }
+        return null;
+    }
+
+    /** Keeps only the orders with this status (null keeps everything). The order of the list stays the same. */
+    public List<Order> filterByStatus(List<Order> orders, OrderStatus status) {
+        if (status == null) {
             return orders;
         }
         List<Order> result = new ArrayList<>();
         for (Order order : orders) {
-            if (order.getStatusGroup().equals(group)) {
+            if (order.getStatus() == status) {
                 result.add(order);
             }
         }
         return result;
-    }
-
-    public int countByGroup(List<Order> orders, String group) {
-        return filterByGroup(orders, group).size();
     }
 
     /** The order if it exists AND belongs to this buyer, otherwise null. */
