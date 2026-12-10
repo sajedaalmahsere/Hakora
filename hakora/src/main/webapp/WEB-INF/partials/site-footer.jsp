@@ -48,5 +48,13 @@
     </div>
 
     <div class="border-t border-brand-700 pt-5 text-center text-[13px] text-brand-200" data-i18n="site.footer.copy"></div>
+    <%-- Only on pages with the currency list (showCurrency is set in site-header.jsp).
+         The attribution link is required by the free exchange rate API. --%>
+    <c:if test="${showCurrency}">
+      <p class="-mt-6 text-center text-[13px] text-brand-200">
+        <span data-i18n="site.footer.ratesNote"></span> ·
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" dir="ltr" class="underline underline-offset-4 hover:text-white">Rates By Exchange Rate API</a>
+      </p>
+    </c:if>
   </div>
 </footer>
