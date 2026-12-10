@@ -122,9 +122,6 @@
       'site.footer.phone': 'الهاتف',
       'site.footer.location': 'فلسطين',
       'site.footer.copy': '© 2026 حاكورة. جميع الحقوق محفوظة.',
-      'site.footer.browse': 'تصفّح',
-      'site.footer.account': 'حسابك',
-      'nav.search': 'بحث',
     },
     en: {
       'brand.name': 'حاكورة',
@@ -229,9 +226,6 @@
       'site.footer.phone': 'Phone',
       'site.footer.location': 'Palestine',
       'site.footer.copy': '© 2026 Hakoura. All rights reserved.',
-      'site.footer.browse': 'Browse',
-      'site.footer.account': 'Your account',
-      'nav.search': 'Search',
     },
   };
 
