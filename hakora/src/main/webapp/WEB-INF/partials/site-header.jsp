@@ -10,7 +10,7 @@
   Reads from the session (set by the backend after login):
     sessionScope.userId     – present when signed in
     sessionScope.userName   – shown in the account button
-    sessionScope.cartCount  – number on the cart badge (0 if missing)
+    sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
 --%>
 <c:set var="signedIn" value="${not empty sessionScope.userId}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
