@@ -1,0 +1,143 @@
+package com.axsos.hakora.controller;
+
+import java.util.List;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.axsos.hakora.dto.CartSellerGroup;
+import com.axsos.hakora.model.Category;
+import com.axsos.hakora.model.User;
+import com.axsos.hakora.service.CartService;
+import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * The shopping cart page (WEB-INF/cart.jsp) and its three actions: add, update quantity, remove.
+ *
+ * Only buyers can use the cart. Every method loads the signed-in user from the database and checks
+ * the BUYER role (the session only holds the user id). All POST methods end with a redirect
+ * ("Post/Redirect/Get"), so refreshing the page never sends the form twice.
+ */
+@Controller
+public class CartController {
+
+    private final UserService userService;
+    private final CartService cartService;
+    private final CatalogService catalogService;
+
+    public CartController(UserService userService, CartService cartService, CatalogService catalogService) {
+        this.userService = userService;
+        this.cartService = cartService;
+        this.catalogService = catalogService;
+    }
+
+    /** Categories for the shared footer's «الفئات» column, added to every page of this controller. */
+    @ModelAttribute("categories")
+    public List<Category> categories() {
+        return catalogService.getCategories();
+    }
+
+    /** The signed-in buyer, or null (not signed in, or not a buyer). */
+    private User currentBuyer(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return null;
+        }
+        return userService.getBuyer(userId);
+    }
+
+    /** Where to send someone who may not use the cart. */
+    private String notBuyer(HttpSession session) {
+        if (session.getAttribute("userId") == null) {
+            return "redirect:/login";
+        }
+        return "redirect:/"; // signed in, but a seller
+    }
+
+    /** "3" -> 3. Anything that is not a whole number -> null. */
+    private Integer parseQuantity(String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /* ======================= Cart page ======================= */
+
+    @GetMapping("/cart")
+    public String cart(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<CartSellerGroup> groups = cartService.groupBySeller(session);
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("groups", groups);
+        model.addAttribute("cartTotal", cartService.cartTotal(groups));
+        model.addAttribute("hasProblems", cartService.hasProblems(groups));
+        return "cart.jsp";
+    }
+
+    /* ======================= Actions ======================= */
+
+    /**
+     * From the product card and the product details page (fields: productId, quantity).
+     * Success -> the cart page. Problem -> back to the product page with the message.
+     */
+    @PostMapping("/cart/add")
+    public String add(@RequestParam("productId") Long productId,
+                      @RequestParam(value = "quantity", defaultValue = "1") String quantity,
+                      HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(session) == null) {
+            return notBuyer(session);
+        }
+        Integer qty = parseQuantity(quantity);
+        String error = qty == null ? "أدخل كمية صحيحة." : cartService.addItem(session, productId, qty);
+        if (error != null) {
+            flash.addFlashAttribute("error", error);
+            return "redirect:/products/" + productId;
+        }
+        flash.addFlashAttribute("success", "تمت إضافة المنتج إلى السلة.");
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/cart/update")
+    public String update(@RequestParam("productId") Long productId,
+                         @RequestParam("quantity") String quantity,
+                         HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(session) == null) {
+            return notBuyer(session);
+        }
+        Integer qty = parseQuantity(quantity);
+        String error = qty == null ? "أدخل كمية صحيحة." : cartService.updateQuantity(session, productId, qty);
+        if (error != null) {
+            flash.addFlashAttribute("error", error);
+        } else {
+            flash.addFlashAttribute("success", "تم تحديث الكمية.");
+        }
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/cart/remove")
+    public String remove(@RequestParam("productId") Long productId,
+                         HttpSession session, RedirectAttributes flash) {
+        if (currentBuyer(session) == null) {
+            return notBuyer(session);
+        }
+        cartService.removeItem(session, productId);
+        flash.addFlashAttribute("success", "تم حذف المنتج من السلة.");
+        return "redirect:/cart";
+    }
+}
