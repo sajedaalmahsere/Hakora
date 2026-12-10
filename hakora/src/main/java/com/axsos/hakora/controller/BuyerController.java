@@ -124,7 +124,7 @@ public class BuyerController {
         }
         model.addAttribute("buyer", buyer);
         model.addAttribute("order", order);
-        model.addAttribute("steps", orderService.getTimeline(order));
+        model.addAttribute("steps", orderService.getBuyerTimeline(order));
         model.addAttribute("buyerTab", "orders");
         return "buyer-order.jsp";
     }
@@ -135,7 +135,10 @@ public class BuyerController {
         if (buyer == null) {
             return notBuyer(session);
         }
-        String error = orderService.cancelByBuyer(id, buyer.getId());
+        if (orderService.getBuyerOrder(id, buyer.getId()) == null) {
+            return "redirect:/buyer/orders"; // not found, or another buyer's order: change nothing
+        }
+        String error = orderService.cancelByBuyer(id, buyer.getId()); // checks owner + PENDING again
         if (error == null) {
             flash.addFlashAttribute("success", "تم إلغاء الطلب #" + id + ".");
         } else {
