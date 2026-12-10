@@ -13,9 +13,10 @@
     buyerTab      – "overview" (active menu item)
     categories    – for the footer
 
-  TODO (needs ERD changes that are not approved yet):
-    - notifications bell / page
+  TODO (not part of this task):
+    - notifications bell / page (needs a new table – not in the approved ERD)
     - "default address" badge and «تعيين كافتراضي» button on the address card
+      (addresses.is_default exists, but the feature is not built yet)
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="لوحة المشتري | حاكورة" />
@@ -97,7 +98,7 @@
             <a href="${ctx}/buyer/addresses/new" class="${btnOutline}">إضافة عنوان</a>
           </c:when>
           <c:otherwise>
-            <%-- TODO: "default address" badge – needs an ERD change (not approved yet). --%>
+            <%-- TODO: "default address" badge – addresses.is_default exists, the feature is not built yet. --%>
             <address class="flex flex-col gap-0.5 rounded-[10px] bg-[#EEF6F1] px-4 py-3 not-italic">
               <span class="font-bold"><c:out value="${firstAddress.city}" /><c:if test="${not empty firstAddress.street}"> · <c:out value="${firstAddress.street}" /></c:if></span>
               <span class="text-sm text-[#5C6157]"><c:out value="${firstAddress.details}" /></span>
