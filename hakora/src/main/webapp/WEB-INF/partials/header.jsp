@@ -17,6 +17,8 @@
 --%>
 <%@ include file="/WEB-INF/partials/motifs.jsp" %>
 <c:set var="signedIn" value="${not empty sessionScope.userId}" />
+<%-- isSeller is also used by home.jsp (hides «ابدأ البيع معنا» for sellers) --%>
+<c:set var="isSeller" value="${signedIn and sessionScope.userRole == 'SELLER'}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 
 <header class="hk-header">
