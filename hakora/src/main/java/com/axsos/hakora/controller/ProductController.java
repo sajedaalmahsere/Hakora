@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.axsos.hakora.model.Product;
 import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.ExchangeRateService;
 
 /**
  * Products listing (WEB-INF/products.jsp) and product details (WEB-INF/product-details.jsp).
@@ -28,9 +29,11 @@ public class ProductController {
     static final int RELATED_COUNT = 4;
 
     private final CatalogService catalogService;
+    private final ExchangeRateService exchangeRateService;
 
-    public ProductController(CatalogService catalogService) {
+    public ProductController(CatalogService catalogService, ExchangeRateService exchangeRateService) {
         this.catalogService = catalogService;
+        this.exchangeRateService = exchangeRateService;
     }
 
     @GetMapping("/products")
@@ -43,6 +46,7 @@ public class ProductController {
             model.addAttribute("products", new ArrayList<>());
             model.addAttribute("categories", new ArrayList<>());
         }
+        addRates(model);
         return "products.jsp";
     }
 
@@ -61,6 +65,13 @@ public class ProductController {
             log.error("Could not load product {}", id, e);
             return "redirect:/products";
         }
+        addRates(model);
         return "product-details.jsp";
+    }
+
+    /** Approximate JOD / USD under the ₪ prices (display only; null = show ₪ only). */
+    private void addRates(Model model) {
+        model.addAttribute("jodRate", exchangeRateService.getJodRate());
+        model.addAttribute("usdRate", exchangeRateService.getUsdRate());
     }
 }

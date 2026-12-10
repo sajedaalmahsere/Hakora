@@ -93,6 +93,10 @@
         <span class="text-[34px] font-bold"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
         <c:if test="${not empty p.unit}"><span class="text-base text-brand-600/80">/ <c:out value="${p.unit}" /></span></c:if>
       </p>
+      <%-- Approximate price in JOD and USD: display only, the real price is ₪. Hidden when the rates are unknown. --%>
+      <c:if test="${not empty jodRate and not empty usdRate}">
+        <p class="-mt-3 text-sm text-brand-600/80"><span dir="ltr">≈ <fmt:formatNumber value="${p.price * jodRate}" minFractionDigits="2" maxFractionDigits="2" /> JOD · ≈ <fmt:formatNumber value="${p.price * usdRate}" minFractionDigits="2" maxFractionDigits="2" /> $</span></p>
+      </c:if>
 
       <%-- Text is filled by product-details.js (it contains the number and the unit) --%>
       <p class="flex items-center gap-2 text-sm font-semibold ${stock == 'out' ? 'text-red-700' : stock == 'low' ? 'text-amber-900' : 'text-brand-700'}">

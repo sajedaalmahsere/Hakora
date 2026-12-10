@@ -48,5 +48,13 @@
     </div>
 
     <div class="border-t border-brand-700 pt-5 text-center text-[13px] text-brand-200" data-i18n="site.footer.copy"></div>
+    <%-- Only on pages that show ≈ JOD / $ prices (the controller put both rates in the model).
+         The attribution link is required by the free exchange rate API. --%>
+    <c:if test="${not empty jodRate and not empty usdRate}">
+      <p class="-mt-6 text-center text-[13px] text-brand-200">
+        الأسعار بالدينار والدولار تقريبية، والدفع بالشيكل ·
+        <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" dir="ltr" class="underline underline-offset-4 hover:text-white">Rates By Exchange Rate API</a>
+      </p>
+    </c:if>
   </div>
 </footer>

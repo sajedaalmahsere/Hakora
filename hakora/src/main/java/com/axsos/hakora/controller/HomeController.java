@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.ExchangeRateService;
 
 /** Public landing page (WEB-INF/home.jsp) – works for signed-in and signed-out visitors. */
 @Controller
@@ -19,9 +20,11 @@ public class HomeController {
     static final int FEATURED_COUNT = 4;
 
     private final CatalogService catalogService;
+    private final ExchangeRateService exchangeRateService;
 
-    public HomeController(CatalogService catalogService) {
+    public HomeController(CatalogService catalogService, ExchangeRateService exchangeRateService) {
         this.catalogService = catalogService;
+        this.exchangeRateService = exchangeRateService;
     }
 
     @GetMapping("/")
@@ -35,6 +38,9 @@ public class HomeController {
             model.addAttribute("categories", List.of());
             model.addAttribute("featuredProducts", List.of());
         }
+        // Approximate JOD / USD under the ₪ prices (display only; null = show ₪ only)
+        model.addAttribute("jodRate", exchangeRateService.getJodRate());
+        model.addAttribute("usdRate", exchangeRateService.getUsdRate());
         return "home.jsp";
     }
 
