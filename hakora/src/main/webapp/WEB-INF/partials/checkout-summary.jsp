@@ -11,12 +11,12 @@
     ${hasProblems}   – (cart step) true when an item must be fixed before checkout
     ${methods}         – (checkout steps) Map sellerId -> DELIVERY | PICKUP, the method chosen per order
     ${deliveryAddress} – (checkout steps) the chosen Address when delivery is used, otherwise empty
+    ${payments}        – (step ٣ on) Map sellerId -> CASH_ON_DELIVERY | CASH_ON_PICKUP
 
   Rows: one per seller order «[seller] · توصيل/استلام» (the method once it is chosen) with its subtotal,
-  «التوصيل إلى [city، street]» when delivery is used, then «المجموع الكلي», the delivery-fee note and,
-  for more than one seller, the "separate orders" note.
+  «التوصيل إلى [city، street]» when delivery is used, «الدفع» from step ٣ on, then «المجموع الكلي»,
+  the delivery-fee note and, for more than one seller, the "separate orders" note.
   Cart step only: the «متابعة إلى الدفع» button and the «متابعة التسوق» link.
-  (The «الدفع» row comes with step ٣.)
 --%>
 <aside class="flex flex-col gap-4 rounded-2xl border border-[#D5E6DC] bg-white p-5 md:sticky md:top-[88px]" aria-labelledby="summaryTitle">
   <h2 id="summaryTitle" class="font-['El_Messiri'] text-xl font-bold text-[#285943]">ملخص الطلب</h2>
@@ -36,6 +36,26 @@
     <div class="flex items-start justify-between gap-3 border-t border-[#D5E6DC] pt-3 text-[15px]">
       <span class="shrink-0 text-[#5C6157]">التوصيل إلى</span>
       <span class="text-end font-semibold text-[#292D27]"><c:out value="${deliveryAddress.city}" /><c:if test="${not empty deliveryAddress.street}">، <c:out value="${deliveryAddress.street}" /></c:if></span>
+    </div>
+  </c:if>
+
+  <%-- «الدفع»: from step ٣ on (cash on delivery and/or cash on pickup, from the payment per order). --%>
+  <c:if test="${checkoutStep ge 3 and not empty payments}">
+    <c:set var="payOnDelivery" value="false" />
+    <c:set var="payOnPickup" value="false" />
+    <c:forEach var="summaryGroup" items="${groups}">
+      <c:if test="${payments[summaryGroup.seller.id] == 'CASH_ON_DELIVERY'}"><c:set var="payOnDelivery" value="true" /></c:if>
+      <c:if test="${payments[summaryGroup.seller.id] == 'CASH_ON_PICKUP'}"><c:set var="payOnPickup" value="true" /></c:if>
+    </c:forEach>
+    <div class="flex items-start justify-between gap-3 border-t border-[#D5E6DC] pt-3 text-[15px]">
+      <span class="shrink-0 text-[#5C6157]">الدفع</span>
+      <span class="text-end font-semibold text-[#292D27]">
+        <c:choose>
+          <c:when test="${payOnDelivery and payOnPickup}">نقداً عند التوصيل أو الاستلام</c:when>
+          <c:when test="${payOnPickup}">نقداً عند الاستلام</c:when>
+          <c:otherwise>نقداً عند التوصيل</c:otherwise>
+        </c:choose>
+      </span>
     </div>
   </c:if>
 
