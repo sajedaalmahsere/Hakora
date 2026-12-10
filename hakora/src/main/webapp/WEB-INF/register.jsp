@@ -47,6 +47,7 @@
       <hk:alert key="${registerError}" />
 
       <form id="registerForm" action="${ctx}/register" method="post" novalidate class="mt-8 space-y-5">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
         <!-- ========== Account type: Buyer / Seller ========== -->
         <fieldset>

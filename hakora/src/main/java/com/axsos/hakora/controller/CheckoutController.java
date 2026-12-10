@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,7 +40,7 @@ import jakarta.validation.Valid;
  * Checkout steps ٢–٤ of "Cart & checkout · Desktop".
  *
  * Every route:
- *   - not signed in            -> /login (AuthInterceptor brings the buyer back afterwards)
+ *   - not signed in            -> /login (Spring Security brings the buyer back afterwards)
  *   - signed in, not a buyer   -> home page
  *   - empty cart, or a cart item that must be fixed -> /cart with a message
  * The role is read from the database; every amount comes from CartService (PRODUCT.price).
@@ -78,20 +79,16 @@ public class CheckoutController {
     }
 
     /** The signed-in buyer, or null (not signed in, or not a buyer). */
-    private User currentBuyer(HttpSession session) {
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId == null) {
+    private User currentBuyer(Principal principal) {
+        if (principal == null) {
             return null;
         }
-        return userService.getBuyer(userId);
+        return userService.getBuyer(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not check out. */
-    private String notBuyer(HttpSession session) {
-        if (session.getAttribute("userId") == null) {
-            return "redirect:/login";
-        }
-        return "redirect:/"; // signed in, but a seller
+    private String notBuyer() {
+        return "redirect:/"; // signed in, but a seller (signed-out visitors never get here: SecurityConfig sends them to /login)
     }
 
     /** method_<sellerId> fields of the form -> sellerId -> value (only the sellers in the cart). */
@@ -113,10 +110,10 @@ public class CheckoutController {
      */
     @GetMapping("/checkout/delivery")
     public String delivery(@RequestParam(value = "edit", required = false) String edit,
-                           HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                           Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String problem = checkoutService.cartProblem(groups);
@@ -151,10 +148,10 @@ public class CheckoutController {
      */
     @PostMapping("/checkout/delivery")
     public String saveDelivery(@RequestParam Map<String, String> params,
-                               HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                               Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String problem = checkoutService.cartProblem(groups);
@@ -200,10 +197,10 @@ public class CheckoutController {
     @PostMapping("/checkout/address")
     public String saveCheckoutAddress(@Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
                                       @RequestParam Map<String, String> params,
-                                      HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                                      Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String problem = checkoutService.cartProblem(groups);
@@ -251,10 +248,10 @@ public class CheckoutController {
 
     /** Step ٣. Opens only when step ٢ is complete (otherwise back to step ٢ with a message). */
     @GetMapping("/checkout/payment")
-    public String payment(HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+    public String payment(Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String problem = checkoutService.cartProblem(groups);
@@ -279,10 +276,10 @@ public class CheckoutController {
      */
     @PostMapping("/checkout/payment")
     public String savePayment(@RequestParam Map<String, String> params,
-                              HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                              Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String problem = checkoutService.cartProblem(groups);
@@ -339,10 +336,10 @@ public class CheckoutController {
      * Every opening gets a new one-time code for the «تأكيد الطلب» form.
      */
     @GetMapping("/checkout/review")
-    public String review(HttpSession session, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+    public String review(Principal principal, HttpSession session, Model model, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         String redirect = stepRedirect(session, groups, buyer, flash);
@@ -378,10 +375,10 @@ public class CheckoutController {
      */
     @PostMapping("/checkout/place")
     public String place(@RequestParam(value = "placeToken", required = false) String placeToken,
-                        HttpSession session, RedirectAttributes flash) {
-        User buyer = currentBuyer(session);
+                        Principal principal, HttpSession session, RedirectAttributes flash) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         synchronized (WebUtils.getSessionMutex(session)) {
             if (!checkoutService.usePlaceToken(session, placeToken)) {
@@ -404,9 +401,9 @@ public class CheckoutController {
                 orderIds = orderService.placeOrders(buyer, cartService.getCart(session),
                         checkoutService.getForm(session));
             } catch (OrderPlacementException e) {
-                return placeFailed(e.getMessage(), session, flash);
+                return placeFailed(e.getMessage(), buyer, session, flash);
             } catch (DataAccessException e) {
-                return placeFailed("تعذّر إرسال الطلب بسبب خطأ غير متوقع.", session, flash);
+                return placeFailed("تعذّر إرسال الطلب بسبب خطأ غير متوقع.", buyer, session, flash);
             }
 
             // Only now, after the orders were saved: empty the cart and forget the checkout choices.
@@ -430,10 +427,10 @@ public class CheckoutController {
      * -> «طلباتي». The ids stay in the session, so reloading the page shows it again.
      */
     @GetMapping("/orders/confirmation")
-    public String confirmation(HttpSession session, Model model) {
-        User buyer = currentBuyer(session);
+    public String confirmation(Principal principal, HttpSession session, Model model) {
+        User buyer = currentBuyer(principal);
         if (buyer == null) {
-            return notBuyer(session);
+            return notBuyer();
         }
         List<Long> orderIds = placedOrderIds(session);
         List<Order> orders = orderService.getPlacedOrders(orderIds, buyer.getId());
@@ -465,9 +462,8 @@ public class CheckoutController {
      * earlier step (less stock -> the cart; a method the seller stopped offering or a deleted address ->
      * step ٢), the review page can't open, so the buyer goes straight to that step with the same message.
      */
-    private String placeFailed(String message, HttpSession session, RedirectAttributes flash) {
+    private String placeFailed(String message, User buyer, HttpSession session, RedirectAttributes flash) {
         String keptCart = message + " لم تُفرَّغ سلتك، يمكنك المحاولة مرة أخرى.";
-        User buyer = currentBuyer(session);
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
         if (checkoutService.cartProblem(groups) != null) {
             flash.addFlashAttribute("error", keptCart);

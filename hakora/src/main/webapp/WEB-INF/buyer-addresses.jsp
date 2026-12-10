@@ -79,6 +79,7 @@
                   <p id="del${a.id}" class="font-bold text-[#A63A2E]">هل تريد حذف هذا العنوان؟</p>
                   <div class="flex gap-2">
                     <form action="${ctx}/buyer/addresses/${a.id}/delete" method="post" class="flex-1">
+                      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                       <button type="submit" class="h-11 w-full rounded-[10px] bg-[#A63A2E] px-4 text-sm font-semibold text-white transition hover:bg-[#8C3026]">نعم، احذف</button>
                     </form>
                     <a href="${ctx}/buyer/addresses" onclick="this.closest('details').open = false; return false;" class="${btnOutline} flex-1">إلغاء</a>

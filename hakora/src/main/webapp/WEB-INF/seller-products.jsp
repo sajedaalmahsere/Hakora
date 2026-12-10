@@ -97,6 +97,7 @@
 
                 <div class="flex flex-wrap gap-2">
                   <form action="${ctx}/seller/products/${p.id}/toggle" method="post">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                     <button type="submit" class="h-10 rounded-lg border border-brand-200 bg-white px-3 text-sm font-semibold text-brand-900 transition hover:bg-brand-50">${p.availability ? 'إخفاء من المتجر' : 'إظهار في المتجر'}</button>
                   </form>
                   <a href="${ctx}/seller/products/${p.id}/edit" class="grid h-10 place-items-center rounded-lg border border-brand-700 px-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">تعديل</a>
@@ -111,6 +112,7 @@
                   <p class="text-sm">إذا كان المنتج موجوداً في طلبات سابقة فلن يُحذف، وبإمكانك إخفاؤه من المتجر.</p>
                   <div class="flex flex-wrap gap-2">
                     <form action="${ctx}/seller/products/${p.id}/delete" method="post">
+                      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                       <button type="submit" class="h-10 rounded-lg bg-red-700 px-4 text-sm font-semibold text-white transition hover:bg-red-800">نعم، احذف</button>
                     </form>
                     <a href="${ctx}/seller/products" class="grid h-10 place-items-center rounded-lg border border-brand-700 bg-white px-4 text-sm font-semibold text-brand-700">تراجع</a>

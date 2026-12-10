@@ -30,6 +30,7 @@
 
       <li class="shrink-0 lg:mt-2 lg:border-t lg:border-[#D5E6DC] lg:pt-2">
         <form action="${ctx}/logout" method="post">
+          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
           <button type="submit" class="flex h-11 w-full items-center whitespace-nowrap rounded-[10px] px-4 text-[15px] font-semibold text-[#A63A2E] transition hover:bg-[#A63A2E]/10">تسجيل الخروج</button>
         </form>
       </li>

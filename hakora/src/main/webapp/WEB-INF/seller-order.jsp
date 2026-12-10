@@ -64,6 +64,7 @@
                     </p>
                     <p class="text-sm">سيرى المشتري ذلك فوراً، ولا يمكن التراجع عنه.</p>
                     <form action="${ctx}/seller/orders/${order.id}/status" method="post">
+                      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                       <input type="hidden" name="from" value="${order.orderStatus}">
                       <input type="hidden" name="to" value="${a.name}">
                       <button type="submit" class="h-11 w-full rounded-xl bg-red-700 font-semibold text-white transition hover:bg-red-800">
@@ -76,6 +77,7 @@
               </c:when>
               <c:otherwise>
                 <form action="${ctx}/seller/orders/${order.id}/status" method="post">
+                  <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                   <input type="hidden" name="from" value="${order.orderStatus}">
                   <input type="hidden" name="to" value="${a.name}">
                   <button type="submit" class="h-12 w-full rounded-xl bg-brand-700 px-6 font-semibold text-white transition hover:bg-brand-800 sm:w-auto">${a.label}</button>
