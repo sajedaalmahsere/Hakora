@@ -34,7 +34,7 @@ Hakora.add({
     'pd.related': 'قد يعجبك أيضاً',
 
     /* the product card (related products) – same words as the products page */
-    'products.details': 'التفاصيل',
+    'products.details': 'عرض التفاصيل',
     'products.add': 'أضف',
     'products.unavailable': 'غير متوفر',
     'products.stock.ok': 'متوفر',
