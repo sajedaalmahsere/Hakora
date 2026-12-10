@@ -37,4 +37,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             ORDER BY p.id DESC
             """)
     List<Product> findListed();
+
+      /** One seller's products, newest first (seller dashboard). */
+    List<Product> findBySellerIdOrderByIdDesc(Long sellerId);
 }

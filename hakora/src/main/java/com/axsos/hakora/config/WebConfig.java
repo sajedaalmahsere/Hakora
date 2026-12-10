@@ -23,4 +23,6 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**");
     }
+
+    .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**", "/seller/**");
 }
