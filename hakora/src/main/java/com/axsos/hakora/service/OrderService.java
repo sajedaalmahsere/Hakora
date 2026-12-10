@@ -139,6 +139,22 @@ public class OrderService {
     }
 
     /**
+     * The confirmation page's orders: the ids saved in the session after placing, but ONLY the
+     * orders that belong to this buyer (any other id is skipped). Same order as the ids.
+     */
+    @Transactional(readOnly = true)
+    public List<Order> getPlacedOrders(List<Long> orderIds, Long buyerId) {
+        List<Order> orders = new ArrayList<>();
+        for (Long orderId : orderIds) {
+            Order order = getBuyerOrder(orderId, buyerId);
+            if (order != null) {
+                orders.add(order);
+            }
+        }
+        return orders;
+    }
+
+    /**
      * A new, empty order for this seller, after checking the seller's method and payment again.
      * Delivery: the address must still be the buyer's own; its city / street / details are COPIED
      * into the order, so editing or deleting the address later never changes this order.

@@ -30,7 +30,8 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**", "/checkout/**");
+                .addPathPatterns("/dashboard", "/dashboard/**", "/cart", "/cart/**", "/buyer/**", "/checkout/**",
+                        "/orders/confirmation");
 
         // Extra safety headers for uploaded images (see addResourceHandlers below).
         registry.addInterceptor(new HandlerInterceptor() {

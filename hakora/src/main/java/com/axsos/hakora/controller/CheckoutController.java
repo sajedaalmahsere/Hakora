@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,7 @@ import com.axsos.hakora.dto.CartSellerGroup;
 import com.axsos.hakora.dto.CheckoutForm;
 import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Category;
+import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.User;
 import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CartService;
@@ -411,16 +413,50 @@ public class CheckoutController {
             cartService.clearCart(session);
             checkoutService.clear(session);
             session.setAttribute(CheckoutService.PLACED_KEY, orderIds);
-            flash.addFlashAttribute("success", "تم إرسال طلبك!");
             return placedRedirect();
         }
     }
 
     /** Where the buyer goes after the orders were placed. */
     private String placedRedirect() {
-        // TODO (feature/order-confirmation): return "redirect:/orders/confirmation";
-        // Until the confirmation page exists, show the new orders in «طلباتي».
-        return "redirect:/buyer/orders";
+        return "redirect:/orders/confirmation";
+    }
+
+    /* ======================= Confirmation ======================= */
+
+    /**
+     * «تم إرسال طلبك!» – the orders just placed (ids saved in the session by POST /checkout/place).
+     * Only the signed-in buyer's own orders are shown; no ids (or none of them is this buyer's)
+     * -> «طلباتي». The ids stay in the session, so reloading the page shows it again.
+     */
+    @GetMapping("/orders/confirmation")
+    public String confirmation(HttpSession session, Model model) {
+        User buyer = currentBuyer(session);
+        if (buyer == null) {
+            return notBuyer(session);
+        }
+        List<Long> orderIds = placedOrderIds(session);
+        List<Order> orders = orderService.getPlacedOrders(orderIds, buyer.getId());
+        if (orders.isEmpty()) {
+            return "redirect:/buyer/orders";
+        }
+        model.addAttribute("buyer", buyer);
+        model.addAttribute("orders", orders);
+        return "order-confirmation.jsp";
+    }
+
+    /** The ids saved after placing (an empty list when there are none). */
+    private List<Long> placedOrderIds(HttpSession session) {
+        List<Long> ids = new ArrayList<>();
+        Object saved = session.getAttribute(CheckoutService.PLACED_KEY);
+        if (saved instanceof List) {
+            for (Object id : (List<?>) saved) {
+                if (id instanceof Long) {
+                    ids.add((Long) id);
+                }
+            }
+        }
+        return ids;
     }
 
     /**
