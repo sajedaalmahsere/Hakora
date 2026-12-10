@@ -123,7 +123,7 @@
                 <li class="flex items-center gap-3 border-t border-brand-100 py-3 first:border-t-0">
                   <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-50 text-brand-200">
                     <c:choose>
-                      <c:when test="${not empty p.imageUrl}"><img src="<c:out value='${p.imageUrl}'/>" alt="" class="h-full w-full object-cover"></c:when>
+                      <c:when test="${not empty p.imageUrl}"><img src="<c:out value='${p.imageUrl}'/>" alt="" onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'" class="h-full w-full object-cover"></c:when>
                       <c:otherwise><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg></c:otherwise>
                     </c:choose>
                   </span>
