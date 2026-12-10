@@ -3,6 +3,7 @@ package com.axsos.hakora.service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,10 @@ public class CheckoutService {
 
     /** Session key of the CheckoutForm. */
     public static final String FORM_KEY = "checkout";
+    /** Session key of the one-time code of the «تأكيد الطلب» form (against a double submit). */
+    public static final String PLACE_TOKEN_KEY = "checkoutPlaceToken";
+    /** Session key of the ids of the orders just placed (List<Long>), read by the confirmation page. */
+    public static final String PLACED_KEY = "placedOrderIds";
 
     private final CartService cartService;
     private final AddressService addressService;
@@ -296,6 +301,48 @@ public class CheckoutService {
             payments.put(sellerId, paymentFor(form.getMethod(sellerId)));
         }
         form.setPayments(payments);
+    }
+
+    /* ======================= Step ٤: review and place ======================= */
+
+    /**
+     * Step ٤ may only open when step ٣ is complete too: every seller in the cart has a saved payment
+     * that fits its saved method. (Changing step ٢ clears the payments, so step ٣ must be confirmed again.)
+     *
+     * @return null when step ٣ is complete, otherwise the message shown on step ٣
+     */
+    public String paymentStepProblem(HttpSession session, List<CartSellerGroup> groups) {
+        CheckoutForm form = getForm(session);
+        for (CartSellerGroup group : groups) {
+            Long sellerId = group.getSeller().getId();
+            String saved = form.getPayments().get(sellerId);
+            if (saved == null || !saved.equals(paymentFor(form.getMethod(sellerId)))) {
+                return "أكمل خطوة الدفع أولاً.";
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A new one-time code for the «تأكيد الطلب» form, kept in the session (PLACE_TOKEN_KEY).
+     * Every opening of the review page gets a new one.
+     */
+    public String newPlaceToken(HttpSession session) {
+        String token = UUID.randomUUID().toString();
+        session.setAttribute(PLACE_TOKEN_KEY, token);
+        return token;
+    }
+
+    /**
+     * true only for the FIRST «تأكيد الطلب» with the code of the last review page; the code is used up.
+     * A second click on the same button, or an old review page sent again (browser «back»), gets false,
+     * so the same cart can never be placed twice.
+     * Call it inside synchronized (session mutex), so two clicks at the same moment can't both get true.
+     */
+    public boolean usePlaceToken(HttpSession session, String token) {
+        Object saved = session.getAttribute(PLACE_TOKEN_KEY);
+        session.removeAttribute(PLACE_TOKEN_KEY);
+        return saved != null && saved.equals(token);
     }
 
     /** "12" -> 12, anything else (empty, letters) -> null. */
