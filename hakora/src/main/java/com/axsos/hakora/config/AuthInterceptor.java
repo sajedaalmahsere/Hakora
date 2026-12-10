@@ -22,7 +22,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             String query = request.getQueryString();
             request.getSession(true).setAttribute(AuthSession.REDIRECT_AFTER_LOGIN, query == null ? path : path + "?" + query);
         } else {
-            request.getSession(true).setAttribute(AuthSession.REDIRECT_AFTER_LOGIN, "/");
+            // A signed-out visitor clicked «أضف إلى السلة»: after login, go back to that product
+            // (the click itself can't be repeated automatically – it was a POST).
+            String path = request.getRequestURI().substring(request.getContextPath().length());
+            String productId = request.getParameter("productId");
+            String target = "/";
+            if (path.equals("/cart/add") && productId != null && productId.matches("\\d{1,18}")) {
+                target = "/products/" + productId; // digits only, so it is always a local path
+            }
+            request.getSession(true).setAttribute(AuthSession.REDIRECT_AFTER_LOGIN, target);
         }
 
         response.sendRedirect(request.getContextPath() + "/login");
