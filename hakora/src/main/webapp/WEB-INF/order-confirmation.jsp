@@ -25,7 +25,7 @@
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 </head>
 <body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
-<%@ include file="/WEB-INF/partials/site-header.jsp" %>
+<%@ include file="/WEB-INF/partials/header.jsp" %>
 
 <main class="mx-auto flex max-w-[820px] flex-col gap-6 px-5 pb-16 pt-8 md:px-10 lg:pt-12">
 
@@ -109,6 +109,6 @@
   </div>
 </main>
 
-<%@ include file="/WEB-INF/partials/site-footer.jsp" %>
+<%@ include file="/WEB-INF/partials/footer.jsp" %>
 </body>
 </html>
