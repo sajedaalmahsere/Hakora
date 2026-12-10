@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Hakoura "warm heritage" design – shared tokens and building blocks.
+   Loaded on every page by WEB-INF/partials/head.jsp (before Tailwind's own styles).
+   The same colours are in js/tailwind-config.js, so both "var(--hk-green)"
+   and Tailwind classes like "bg-green" / "text-ink" can be used.
+   ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* Greens */
+  --hk-green: #285943;      /* primary buttons, deep bands */
+  --hk-green-ink: #1E4433;  /* hover of green */
+  --hk-mint: #72A98F;       /* use sparingly */
+  --hk-pale: #C8E0D2;       /* use sparingly */
+
+  /* Accents – honey only on dark backgrounds, amber for text on light ones */
+  --hk-honey: #F2C078;
+  --hk-amber: #8A4F10;
+
+  /* Surfaces */
+  --hk-sand: #F3EBDC;       /* page background */
+  --hk-sand-2: #EDE4D3;     /* image frames */
+  --hk-panel: #F7F0E3;      /* cream cards */
+
+  /* Text and charcoal (no pure black anywhere) */
+  --hk-stone: #D9CDB9;      /* text on charcoal */
+  --hk-ink: #2E2A26;        /* text + charcoal surfaces */
+  --hk-ink-2: #5F5648;      /* secondary text */
+
+  /* Lines and states */
+  --hk-line: rgba(46, 42, 38, .14);
+  --hk-line-strong: rgba(46, 42, 38, .28);
+  --hk-danger: #A63A2E;
+
+  /* Fonts (Latin first, the Arabic font is the fallback for Arabic letters) */
+  --hk-display: 'Cormorant Garamond', 'Amiri', Georgia, serif;
+  --hk-body: 'Jost', 'Tajawal', system-ui, sans-serif;
+
+  /* Layout */
+  --hk-container: 1240px;
+  --hk-gutter: clamp(20px, 5vw, 72px);
+  --hk-section-y: clamp(64px, 9vw, 112px);
+
+  /* Radii */
+  --hk-r-pill: 999px;
+  --hk-r-card: 22px;
+  --hk-r-frame: 16px;
+  --hk-r-feature: 32px;
+  --hk-r-input: 12px;
+}
+
+/* ---------- 2. Base ----------
+   "html body" is used on purpose: Tailwind's reset (added after this file)
+   sets body line-height, and a higher specificity keeps ours.
+   Tailwind classes on <body> (bg-*, text-*) still win over these defaults. */
+html body {
+  font-family: var(--hk-body);
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--hk-ink);
+  background-color: var(--hk-sand);
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--hk-green);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Type scale ---------- */
+.hk-display {
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: clamp(46px, 7vw, 92px);
+  line-height: 1.28;
+  color: var(--hk-ink);
+}
+.hk-h2 {
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: clamp(32px, 4.2vw, 50px);
+  line-height: 1.35;
+}
+.hk-h3 {
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.35;
+}
+.hk-eyebrow {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hk-amber);
+}
+.hk-lead {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.9;
+  color: var(--hk-ink-2);
+}
+.hk-small {
+  font-size: 14px;
+  color: var(--hk-ink-2);
+}
+.hk-price {
+  font-family: var(--hk-body);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--hk-ink);
+  font-variant-numeric: tabular-nums;
+}
+.hk-price-unit {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--hk-ink-2);
+}
+
+/* Section header: eyebrow, then H2, centred */
+.hk-section-head {
+  max-width: 760px;
+  margin-inline: auto;
+  margin-bottom: clamp(36px, 4vw, 56px);
+  text-align: center;
+}
+
+/* ---------- 4. Layout ---------- */
+.hk-container {
+  max-width: var(--hk-container);
+  margin-inline: auto;
+  padding-inline: var(--hk-gutter);
+}
+.hk-section {
+  padding-block: var(--hk-section-y);
+}
+.hk-hairline {
+  border: 0;
+  border-top: 1px solid var(--hk-line);
+}
+
+/* Dark surfaces: charcoal and deep green */
+.hk-on-ink   { background-color: var(--hk-ink);   color: var(--hk-stone); }
+.hk-on-green { background-color: var(--hk-green); color: var(--hk-panel); }
+.hk-on-ink .hk-eyebrow,
+.hk-on-green .hk-eyebrow { color: var(--hk-honey); }
+.hk-on-ink .hk-display, .hk-on-ink .hk-h2, .hk-on-ink .hk-h3,
+.hk-on-green .hk-display, .hk-on-green .hk-h2, .hk-on-green .hk-h3 { color: var(--hk-panel); }
+
+/* ---------- 5. Buttons and links ---------- */
+.hk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 30px;
+  border: 1px solid transparent;
+  border-radius: var(--hk-r-pill);
+  font-family: var(--hk-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.hk-btn:disabled,
+.hk-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+.hk-btn-primary { background-color: var(--hk-green); color: #fff; }
+.hk-btn-primary:hover { background-color: var(--hk-green-ink); }
+
+.hk-btn-secondary { background-color: transparent; color: var(--hk-ink); border-color: var(--hk-line-strong); }
+.hk-btn-secondary:hover { border-color: var(--hk-ink); }
+
+/* For dark sections */
+.hk-btn-light { background-color: var(--hk-panel); color: var(--hk-ink); }
+.hk-btn-light:hover { background-color: var(--hk-sand-2); }
+
+.hk-btn-outline-light { background-color: transparent; color: var(--hk-panel); border-color: rgba(247, 240, 227, .45); }
+.hk-btn-outline-light:hover { border-color: var(--hk-panel); }
+
+.hk-btn-sm { min-height: 42px; padding: 0 20px; font-size: 15px; }
+
+/* Text link with an arrow that follows the reading direction */
+.hk-link {
+  color: var(--hk-amber);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color .15s ease;
+}
+.hk-link:hover { text-decoration: underline; }
+.hk-link-arrow::after { content: " \2190"; }               /* ← in Arabic */
+html[dir="ltr"] .hk-link-arrow::after { content: " \2192"; } /* → in English */
+
+/* ---------- 6. Badges ---------- */
+.hk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: var(--hk-r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* ---------- 7. Forms ---------- */
+.hk-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--hk-ink);
+}
+.hk-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  background-color: #fff;
+  border: 1px solid var(--hk-line-strong);
+  border-radius: var(--hk-r-input);
+  font-family: var(--hk-body);
+  font-size: 16px;
+  color: var(--hk-ink);
+  transition: border-color .15s ease;
+}
+.hk-input::placeholder { color: var(--hk-ink-2); opacity: .7; }
+.hk-input:focus,
+.hk-input:focus-visible {
+  outline: 2px solid var(--hk-green);
+  outline-offset: 0;
+  border-color: var(--hk-green);
+}
+.hk-input.is-invalid,
+.hk-input[aria-invalid="true"] { border-color: var(--hk-danger); }
+.hk-error { margin-top: 6px; font-size: 14px; color: var(--hk-danger); }
+.hk-help  { margin-top: 6px; font-size: 14px; color: var(--hk-ink-2); }
+
+/* ---------- 8. Cards and image frames ---------- */
+.hk-panel {
+  background-color: var(--hk-panel);
+  border-radius: var(--hk-r-card);
+}
+
+/* Image frame: sand-2 background shows when a photo is missing or still loading */
+.hk-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--hk-sand-2);
+  border-radius: var(--hk-r-frame);
+}
+.hk-frame > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Text shown inside an empty frame (e.g. the product name when there is no photo) */
+.hk-frame-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-family: var(--hk-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--hk-ink-2);
+}
+
+.hk-product-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  background-color: var(--hk-panel);
+  border-radius: var(--hk-r-card);
+}
+.hk-product-card .hk-frame { aspect-ratio: 1 / 1; }
+
+.hk-feature-card {
+  border-radius: var(--hk-r-feature);
+  padding: clamp(28px, 5vw, 64px);
+}
+.hk-feature-card.is-dark  { background-color: var(--hk-ink); color: var(--hk-stone); }
+.hk-feature-card.is-light { background-color: var(--hk-panel); color: var(--hk-ink); }
+.hk-feature-card.is-dark .hk-h2,
+.hk-feature-card.is-dark .hk-h3 { color: var(--hk-panel); }
+.hk-feature-card.is-dark .hk-eyebrow { color: var(--hk-honey); }
+
+/* ---------- 9. Tatreez motif (always decorative: aria-hidden="true") ---------- */
+.hk-cross { display: inline-block; width: 12px; height: 12px; flex: none; }
+
+/* Row of 7 small crosses, alternating amber and green */
+.hk-cross-row { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.hk-cross-row .hk-cross { width: 12px; height: 12px; }
+.hk-cross-row .hk-cross:nth-child(odd)  { color: var(--hk-amber); }
+.hk-cross-row .hk-cross:nth-child(even) { color: var(--hk-green); }
+
+/* Ornament divider: line – cross – line */
+.hk-ornament { display: flex; justify-content: center; align-items: center; gap: 12px; color: var(--hk-amber); }
+.hk-ornament::before,
+.hk-ornament::after { content: ""; width: 56px; height: 1px; background-color: currentColor; }
+.hk-ornament .hk-cross { width: 16px; height: 16px; }
+
+/* Trio: small – large – small */
+.hk-trio { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--hk-amber); }
+.hk-trio .hk-cross { width: 10px; height: 10px; }
+.hk-trio .hk-cross:nth-child(2) { width: 18px; height: 18px; }
+
+/* On dark sections the accents switch to honey */
+.hk-on-ink .hk-ornament, .hk-on-green .hk-ornament,
+.hk-on-ink .hk-trio, .hk-on-green .hk-trio,
+.hk-feature-card.is-dark .hk-ornament,
+.hk-feature-card.is-dark .hk-trio { color: var(--hk-honey); }
+
+/* Large faint crosses at section edges (the section needs position: relative) */
+.hk-motif-bg {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  opacity: .09;
+  pointer-events: none;
+  color: var(--hk-green);
+}
+
+/* Full-width tatreez bands */
+.hk-band-green,
+.hk-band-ink {
+  height: 30px;
+  background-repeat: repeat-x;
+  background-size: 30px 30px;
+  background-position: center;
+}
+.hk-band-green { background-color: var(--hk-green); background-image: url("../img/band-green.svg"); }
+.hk-band-ink   { background-color: var(--hk-ink);   background-image: url("../img/band-ink.svg"); }
+
+/* ---------- 10. Breakpoints ----------
+   desktop >= 1080px, tablet 768–1079px, mobile < 760px */
+@media (max-width: 759.98px) {
+  .hk-motif-bg { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-btn, .hk-link, .hk-input { transition: none; }
+}
