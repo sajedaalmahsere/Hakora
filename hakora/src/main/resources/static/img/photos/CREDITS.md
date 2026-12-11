@@ -2,10 +2,8 @@
 
 Real photos taken in Palestine, from Wikimedia Commons. They are used under Creative Commons licenses,
 which REQUIRE a visible credit (title/link, author, license) and a note that they were changed
-(cropped and resized). The credits are shown on the pages themselves:
-
-- homepage: the line under the hero photo (home.jsp)
-- «رؤيتنا»: the «مصادر الصور» section at the end of the page (vision.jsp)
+(cropped and resized). All the credits (also the one for the homepage photo) are shown in one place:
+the «مصادر الصور» section at the end of «رؤيتنا» (vision.jsp).
 
 Keep those credits as long as the photos are used. CC BY-SA also means that our cropped versions of
 these photos are shared under the same license.

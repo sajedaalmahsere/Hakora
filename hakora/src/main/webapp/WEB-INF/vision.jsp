@@ -149,6 +149,7 @@
     <div class="${container} flex flex-col gap-1.5 py-6 text-[13px] leading-relaxed text-brand-900/70">
       <h2 id="photoCredits" class="font-semibold text-brand-900" data-i18n="vision.credits.title"></h2>
       <ul class="flex flex-wrap gap-x-4 gap-y-1">
+        <li><a href="${wiki}2010-08_Ramallah_57.jpg" class="${creditLink}" data-i18n="vision.credits.home"></a> – Ralf Lotys (Sicherlich)، <a href="https://creativecommons.org/licenses/by/3.0/" class="${creditLink}">CC BY 3.0</a></li>
         <li><a href="${wiki}سوق_في_نابلس.jpg" class="${creditLink}" data-i18n="vision.credits.hero"></a> – Moataz1997، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
         <li><a href="${wiki}Sora_men_al3amal_alta3awnee.jpg" class="${creditLink}" data-i18n="vision.credits.farmer"></a> – Ih5901san، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
         <li><a href="${wiki}Nablus_souq_vegetables_113_-_Aug_2011.jpg" class="${creditLink}" data-i18n="vision.credits.stall"></a> – Guillaume Paumier، <a href="https://creativecommons.org/licenses/by/3.0/" class="${creditLink}">CC BY 3.0</a></li>

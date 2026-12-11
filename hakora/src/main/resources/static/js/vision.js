@@ -47,6 +47,7 @@ Hakora.add({
 
     /* Photo credits (end of the page) */
     'vision.credits.title': 'مصادر الصور',
+    'vision.credits.home': 'سوق رام الله (صورة الصفحة الرئيسية)',
     'vision.credits.hero': 'سوق في نابلس',
     'vision.credits.farmer': 'قطف الزيتون مع طلاب جامعة بيرزيت',
     'vision.credits.stall': 'خضار في سوق نابلس القديمة',
@@ -97,6 +98,7 @@ Hakora.add({
     'vision.alt.hands': 'Planting an olive sapling south of Hebron',
 
     'vision.credits.title': 'Photo credits',
+    'vision.credits.home': 'Ramallah market (home page photo)',
     'vision.credits.hero': 'A market in Nablus',
     'vision.credits.farmer': 'Olive picking with Birzeit University students',
     'vision.credits.stall': 'Vegetables at the Nablus old city souq',
