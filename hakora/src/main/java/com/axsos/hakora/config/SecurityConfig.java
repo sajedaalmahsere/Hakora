@@ -54,8 +54,13 @@ public class SecurityConfig {
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/uploads/products/**").permitAll()
                 // Seller pages: only SELLER accounts
                 .requestMatchers("/seller/**").hasRole("SELLER")
-                // Buyer pages: cart, checkout, the order confirmation and the buyer dashboard
-                .requestMatchers("/cart", "/cart/**", "/checkout/**", "/orders/confirmation", "/buyer/**").hasRole("BUYER")
+                // Buyer dashboard and profile: only BUYER accounts (a seller has their own dashboard and store profile).
+                // These two must come BEFORE "/buyer/**" below, because the first matching rule wins.
+                .requestMatchers("/buyer/dashboard", "/buyer/profile").hasRole("BUYER")
+                // Shopping: cart, checkout, the order confirmation, my orders and my addresses.
+                // A seller can buy from other sellers too, so both roles are allowed here.
+                .requestMatchers("/cart", "/cart/**", "/checkout/**", "/orders/confirmation", "/buyer/**")
+                        .hasAnyRole("BUYER", "SELLER")
                 // Everything else (for example /dashboard) needs a login, any role
                 .anyRequest().authenticated());
 

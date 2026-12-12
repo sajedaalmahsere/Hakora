@@ -41,7 +41,7 @@ import jakarta.validation.Valid;
  *
  * Every route:
  *   - not signed in            -> /login (Spring Security brings the buyer back afterwards)
- *   - signed in, not a buyer   -> home page
+ *   - signed in, not a buyer or seller -> home page (a seller can buy, but never their own products)
  *   - empty cart, or a cart item that must be fixed -> /cart with a message
  * The role is read from the database; every amount comes from CartService (PRODUCT.price).
  * Each POST checks the data, saves it in the session (CheckoutForm) and redirects.
@@ -78,12 +78,12 @@ public class CheckoutController {
         return catalogService.getCategories();
     }
 
-    /** The signed-in buyer, or null (not signed in, or not a buyer). */
+    /** The signed-in shopper (a buyer, or a seller buying from other sellers), or null. */
     private User currentBuyer(Principal principal) {
         if (principal == null) {
             return null;
         }
-        return userService.getBuyer(principal.getName()); // principal.getName() is the email
+        return userService.getShopper(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not check out. */
@@ -116,7 +116,7 @@ public class CheckoutController {
             return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
@@ -154,7 +154,7 @@ public class CheckoutController {
             return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
@@ -203,7 +203,7 @@ public class CheckoutController {
             return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
@@ -254,7 +254,7 @@ public class CheckoutController {
             return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
@@ -282,7 +282,7 @@ public class CheckoutController {
             return notBuyer();
         }
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";
@@ -465,7 +465,7 @@ public class CheckoutController {
     private String placeFailed(String message, User buyer, HttpSession session, RedirectAttributes flash) {
         String keptCart = message + " لم تُفرَّغ سلتك، يمكنك المحاولة مرة أخرى.";
         List<CartSellerGroup> groups = cartService.groupBySeller(session);
-        if (checkoutService.cartProblem(groups) != null) {
+        if (checkoutService.cartProblem(groups, buyer) != null) {
             flash.addFlashAttribute("error", keptCart);
             return "redirect:/cart";
         }
@@ -487,7 +487,7 @@ public class CheckoutController {
      * @return null when step ٤ may open, otherwise the redirect (with its message)
      */
     private String stepRedirect(HttpSession session, List<CartSellerGroup> groups, User buyer, RedirectAttributes flash) {
-        String problem = checkoutService.cartProblem(groups);
+        String problem = checkoutService.cartProblem(groups, buyer);
         if (problem != null) {
             flash.addFlashAttribute("error", problem);
             return "redirect:/cart";

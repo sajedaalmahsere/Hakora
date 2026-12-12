@@ -9,7 +9,7 @@
 
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
-                    (sellers: sellerOverview | sellerProducts | sellerOrders | sellerStore | products)
+                    (sellers: sellerOverview | sellerProducts | sellerOrders | sellerStore | products | purchases)
 
   Reads (userName is saved by LoginSuccessHandler after login, for display only):
     pageContext.request.userPrincipal – not null when signed in (Spring Security)
@@ -28,10 +28,12 @@
 <c:set var="navOn" value="border-hk-green font-semibold text-hk-green" />
 <c:set var="navOff" value="border-transparent font-normal text-hk-text hover:text-hk-green" />
 <c:set var="iconBtn" value="grid h-11 w-11 place-items-center rounded-full border border-hk-strong bg-white text-hk-ink transition hover:bg-hk-soft" />
-<%-- Nav links as activeNav:path:i18n key. Sellers get their own links (and no cart); everyone else the store links. --%>
+<%-- Nav links as activeNav:path:i18n key. Sellers get their own links; everyone else the store links.
+     «الطلبات» (sellerOrders) = orders the seller's STORE received; «مشترياتي» (purchases) = what the seller
+     BOUGHT from other sellers (the buyer orders page /buyer/orders). Both roles see the cart. --%>
 <c:choose>
   <c:when test="${isSeller}">
-    <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.products" />
+    <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.products,purchases:/buyer/orders:nav.myPurchases" />
   </c:when>
   <c:otherwise>
     <c:set var="navItems" value="home:/:nav.home,products:/products:nav.products,vision:/vision:nav.vision" />
@@ -48,7 +50,8 @@
           <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>
         </svg>
       </span>
-      <span class="text-[22px] font-semibold text-hk-ink" data-i18n="brand.name">حاكورة</span>
+      <%-- Sellers have 6 nav links: between 1080 and 1280px only the round logo is shown, so everything fits --%>
+      <span class="text-[22px] font-semibold text-hk-ink ${isSeller ? 'nav:max-xl:sr-only' : ''}" data-i18n="brand.name">حاكورة</span>
     </a>
 
     <!-- Desktop links (the same list is used by the mobile menu) -->
@@ -85,8 +88,7 @@
         </div>
       </c:if>
 
-      <!-- Cart: round icon only, the count sits on its top corner (desktop and mobile). Not for sellers. -->
-      <c:if test="${not isSeller}">
+      <!-- Cart: round icon only, the count sits on its top corner (desktop and mobile). Buyers and sellers. -->
       <a href="${ctx}/cart" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-hk-ink text-white transition hover:bg-hk-green"
          data-i18n-aria="nav.cart" aria-label="السلة">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,7 +96,6 @@
         </svg>
         <span id="cartCount" class="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hk-honey px-1 text-[11px] font-bold leading-none text-hk-ink">${cartCount}</span>
       </a>
-      </c:if>
 
       <c:choose>
         <c:when test="${signedIn}">

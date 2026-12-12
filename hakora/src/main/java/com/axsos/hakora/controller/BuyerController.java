@@ -32,7 +32,8 @@ import jakarta.validation.Valid;
 
 /**
  * Buyer dashboard: overview, orders (+ details, cancel), addresses (CRUD) and profile.
- * Every method first loads the signed-in user from the database and checks the BUYER role.
+ * Every method first loads the signed-in user from the database and checks the role:
+ *   dashboard + profile -> BUYER only; orders + addresses -> BUYER or SELLER (a seller's own purchases).
  * Every order / address is loaded together with the buyer's id, so nobody can open someone else's.
  */
 @Controller
@@ -65,6 +66,17 @@ public class BuyerController {
         return userService.getBuyer(principal.getName()); // principal.getName() is the email
     }
 
+    /**
+     * The signed-in shopper for my orders and my addresses: a buyer, or a seller (sellers buy from
+     * other sellers too), or null. The dashboard and profile stay buyer-only (currentBuyer).
+     */
+    private User currentShopper(Principal principal) {
+        if (principal == null) {
+            return null;
+        }
+        return userService.getShopper(principal.getName()); // principal.getName() is the email
+    }
+
     /** Where to send someone who may not see buyer pages. */
     private String notBuyer() {
         return "redirect:/"; // only a second safety net: SecurityConfig already sends signed-out users to /login and shows the 403 page to the other role
@@ -95,7 +107,7 @@ public class BuyerController {
     @GetMapping("/buyer/orders")
     public String orders(@RequestParam(value = "status", required = false) String status,
                          Principal principal, Model model) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -114,7 +126,7 @@ public class BuyerController {
 
     @GetMapping("/buyer/orders/{id}")
     public String orderDetails(@PathVariable("id") Long id, Principal principal, Model model) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -136,7 +148,7 @@ public class BuyerController {
      */
     @GetMapping("/buyer/orders/live")
     public ResponseEntity<List<OrderLive>> liveOrders(@RequestParam("ids") List<Long> ids, Principal principal) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -145,7 +157,7 @@ public class BuyerController {
 
     @PostMapping("/buyer/orders/{id}/cancel")
     public String cancelOrder(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -165,7 +177,7 @@ public class BuyerController {
 
     @GetMapping("/buyer/addresses")
     public String addresses(Principal principal, Model model) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -177,7 +189,7 @@ public class BuyerController {
 
     @GetMapping("/buyer/addresses/new")
     public String newAddress(Principal principal, Model model) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -189,7 +201,7 @@ public class BuyerController {
     @PostMapping("/buyer/addresses")
     public String createAddress(@Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
                                 Principal principal, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -206,7 +218,7 @@ public class BuyerController {
 
     @GetMapping("/buyer/addresses/{id}/edit")
     public String editAddress(@PathVariable("id") Long id, Principal principal, Model model) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -221,7 +233,7 @@ public class BuyerController {
     public String updateAddress(@PathVariable("id") Long id,
                                 @Valid @ModelAttribute("addressForm") AddressForm form, BindingResult result,
                                 Principal principal, Model model, RedirectAttributes flash) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }
@@ -241,7 +253,7 @@ public class BuyerController {
 
     @PostMapping("/buyer/addresses/{id}/delete")
     public String deleteAddress(@PathVariable("id") Long id, Principal principal, RedirectAttributes flash) {
-        User buyer = currentBuyer(principal);
+        User buyer = currentShopper(principal);
         if (buyer == null) {
             return notBuyer();
         }

@@ -1,5 +1,6 @@
 package com.axsos.hakora.controller;
 
+import java.security.Principal;
 import java.util.ArrayList;
 
 import org.slf4j.Logger;
@@ -59,13 +60,16 @@ public class ProductController {
 
     /** A product that doesn't exist, or is hidden by its seller, sends the visitor back to the list. */
     @GetMapping("/products/{id}")
-    public String productDetails(@PathVariable("id") Long id, Model model) {
+    public String productDetails(@PathVariable("id") Long id, Principal principal, Model model) {
         try {
             Product product = catalogService.getListedProduct(id);
             if (product == null) {
                 return "redirect:/products";
             }
             model.addAttribute("product", product);
+            // true when a seller opens a product of their own store: the page hides «أضف إلى السلة».
+            // Display only – CartService and OrderService refuse it on the server anyway.
+            model.addAttribute("ownProduct", isOwnProduct(product, principal));
             model.addAttribute("relatedProducts", catalogService.getRelatedProducts(product, RELATED_COUNT));
             model.addAttribute("categories", catalogService.getCategories());
         } catch (DataAccessException e) {
@@ -74,6 +78,15 @@ public class ProductController {
         }
         addRates(model);
         return "product-details.jsp";
+    }
+
+    /** true when the signed-in user (principal.getName() is the email) is the seller of this product. */
+    private boolean isOwnProduct(Product product, Principal principal) {
+        if (principal == null || product.getSeller() == null || product.getSeller().getUser() == null) {
+            return false;
+        }
+        String sellerEmail = product.getSeller().getUser().getEmail();
+        return sellerEmail != null && sellerEmail.equalsIgnoreCase(principal.getName());
     }
 
     /** For the currency list in the header (display only; null = the page shows ₪ only). */

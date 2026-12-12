@@ -135,6 +135,23 @@ public class UserService {
     }
 
     /**
+     * The signed-in user who may SHOP (cart, checkout, my orders, my addresses):
+     * role BUYER or SELLER, read from the database. Otherwise null.
+     * A seller buys like a buyer, but never their own products (see CartService.isOwnProduct).
+     */
+    @Transactional(readOnly = true)
+    public User getShopper(String email) {
+        User user = findByEmail(email);
+        if (user == null) {
+            return null;
+        }
+        if (ROLE_BUYER.equals(user.getRole()) || ROLE_SELLER.equals(user.getRole())) {
+            return user;
+        }
+        return null;
+    }
+
+    /**
      * The signed-in user (found by their email = principal.getName()) if their role,
      * read from the database, is SELLER and they have a store profile. Otherwise null.
      */
