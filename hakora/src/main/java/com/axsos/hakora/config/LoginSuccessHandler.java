@@ -3,7 +3,7 @@ package com.axsos.hakora.config;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Optional;
-
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -45,5 +45,20 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
         }
 
         super.onAuthenticationSuccess(request, response, authentication);
+    }
+
+        /**
+     * Used when there is no saved page to go back to: a seller lands on the seller dashboard,
+     * everyone else on "/". (If the user was sent to the login page from another page, Spring still returns there.)
+     */
+    @Override
+    protected String determineTargetUrl(HttpServletRequest request, HttpServletResponse response,
+            Authentication authentication) {
+        for (GrantedAuthority authority : authentication.getAuthorities()) {
+            if ("ROLE_SELLER".equals(authority.getAuthority())) {
+                return "/seller/dashboard";
+            }
+        }
+        return super.determineTargetUrl(request, response, authentication);
     }
 }
