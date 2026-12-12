@@ -14,15 +14,14 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="isEdit" value="${not empty addressId}" />
 <c:set var="pageTitle" value="${isEdit ? 'تعديل العنوان' : 'إضافة عنوان'} | حاكورة" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
-<c:set var="fieldCls" value="w-full rounded-[10px] border border-[#D5E6DC] bg-white px-3.5 text-base text-[#292D27] placeholder:text-[#5C6157]/60 transition focus:border-[#285943] focus:outline-none focus:ring-2 focus:ring-[#72A98F]" />
-<c:set var="errorCls" value="w-full rounded-[10px] border border-[#A63A2E] bg-white px-3.5 text-base text-[#292D27] placeholder:text-[#5C6157]/60 focus:outline-none focus:ring-2 focus:ring-[#A63A2E]/30" />
-<c:set var="errorTextCls" value="text-sm font-medium text-[#A63A2E]" />
+<c:set var="headingCls" value="font-semibold text-hk-ink" />
+<c:set var="fieldCls" value="w-full rounded-xl border border-hk-divider bg-white px-3.5 text-base text-hk-text placeholder:text-hk-muted/60 transition focus:border-hk-green focus:outline-none focus:ring-2 focus:ring-hk-mint" />
+<c:set var="errorCls" value="w-full rounded-xl border border-hk-danger bg-white px-3.5 text-base text-hk-text placeholder:text-hk-muted/60 focus:outline-none focus:ring-2 focus:ring-hk-danger/30" />
+<c:set var="errorTextCls" value="text-sm font-medium text-hk-danger" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -37,7 +36,7 @@
 
     <c:set var="formAction">${ctx}/buyer/addresses<c:if test="${isEdit}">/${addressId}</c:if></c:set>
     <form:form modelAttribute="addressForm" action="${formAction}" method="post" novalidate="novalidate"
-               cssClass="flex max-w-2xl flex-col gap-5 rounded-2xl border border-[#D5E6DC] bg-white p-5 sm:p-6">
+               cssClass="flex max-w-2xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="flex flex-col gap-2">
@@ -63,13 +62,13 @@
         <form:errors path="details" cssClass="${errorTextCls}" />
       </div>
 
-      <p class="rounded-[10px] bg-[#EEF6F1] px-3.5 py-2.5 text-sm">
+      <p class="rounded-xl bg-hk-soft px-3.5 py-2.5 text-sm">
         المستلم: <strong><c:out value="${buyer.fullName}" /> · <span dir="ltr"><c:out value="${buyer.phone}" /></span></strong>
       </p>
 
       <div class="flex flex-wrap gap-3">
-        <button type="submit" class="h-12 rounded-[10px] bg-[#285943] px-6 text-base font-semibold text-white transition hover:bg-[#1E4433]">حفظ العنوان</button>
-        <a href="${ctx}/buyer/addresses" class="grid h-12 place-items-center rounded-[10px] border border-[#285943] bg-white px-6 text-base font-semibold text-[#285943] transition hover:bg-[#EEF6F1]">إلغاء</a>
+        <button type="submit" class="min-h-[52px] rounded-full bg-hk-green px-6 text-base font-semibold text-white transition hover:bg-hk-ink">حفظ العنوان</button>
+        <a href="${ctx}/buyer/addresses" class="grid min-h-[52px] place-items-center rounded-full border border-hk-strong bg-white px-6 text-base font-semibold text-hk-ink transition hover:bg-hk-soft">إلغاء</a>
       </div>
     </form:form>
   </main>

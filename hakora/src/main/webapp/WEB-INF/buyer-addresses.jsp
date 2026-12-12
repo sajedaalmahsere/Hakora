@@ -17,15 +17,14 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="عناويني | حاكورة" />
-<c:set var="cardCls" value="rounded-2xl border border-[#D5E6DC] bg-white" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
-<c:set var="btnPrimary" value="grid h-12 place-items-center rounded-[10px] bg-[#285943] px-6 text-base font-semibold text-white transition hover:bg-[#1E4433]" />
-<c:set var="btnOutline" value="grid h-11 place-items-center rounded-[10px] border border-[#285943] bg-white px-4 text-sm font-semibold text-[#285943] transition hover:bg-[#EEF6F1]" />
+<c:set var="cardCls" value="rounded-[24px] bg-white shadow-card" />
+<c:set var="headingCls" value="font-semibold text-hk-ink" />
+<c:set var="btnPrimary" value="grid min-h-[52px] place-items-center rounded-full bg-hk-green px-6 text-base font-semibold text-white transition hover:bg-hk-ink" />
+<c:set var="btnOutline" value="grid min-h-[42px] place-items-center rounded-full border border-hk-strong bg-white px-4 text-sm font-semibold text-hk-ink transition hover:bg-hk-soft" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -39,7 +38,7 @@
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="${headingCls} text-3xl leading-tight">عناويني</h1>
-        <p class="mt-1.5 text-[#5C6157]">العناوين التي تختار منها عند إتمام الطلب.</p>
+        <p class="mt-1.5 text-hk-muted">العناوين التي تختار منها عند إتمام الطلب.</p>
       </div>
       <a href="${ctx}/buyer/addresses/new" class="${btnPrimary}">إضافة عنوان</a>
     </header>
@@ -48,11 +47,11 @@
       <%-- ===================== Empty state ===================== --%>
       <c:when test="${empty addresses}">
         <div class="${cardCls} flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <span class="grid h-14 w-14 place-items-center rounded-full bg-[#EEF6F1] text-[#285943]" aria-hidden="true">
+          <span class="grid h-14 w-14 place-items-center rounded-full bg-hk-soft text-hk-green" aria-hidden="true">
             <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
           </span>
           <p class="font-semibold">لا توجد عناوين محفوظة بعد.</p>
-          <p class="max-w-sm text-sm text-[#5C6157]">أضف عنواناً لتستخدمه عند الطلب.</p>
+          <p class="max-w-sm text-sm text-hk-muted">أضف عنواناً لتستخدمه عند الطلب.</p>
           <a href="${ctx}/buyer/addresses/new" class="${btnOutline}">إضافة عنوان</a>
         </div>
       </c:when>
@@ -63,10 +62,10 @@
           <c:forEach var="a" items="${addresses}">
             <li class="${cardCls} flex flex-col gap-4 p-5">
               <address class="flex flex-col gap-1 not-italic">
-                <span class="text-lg font-bold"><c:out value="${a.city}" /></span>
+                <span class="text-lg font-semibold"><c:out value="${a.city}" /></span>
                 <span><c:out value="${a.street}" /></span>
-                <span class="text-[#5C6157]"><c:out value="${a.details}" /></span>
-                <span class="mt-1 text-sm text-[#5C6157]">المستلم: <c:out value="${buyer.fullName}" /> · <span dir="ltr"><c:out value="${buyer.phone}" /></span></span>
+                <span class="text-hk-muted"><c:out value="${a.details}" /></span>
+                <span class="mt-1 text-sm text-hk-muted">المستلم: <c:out value="${buyer.fullName}" /> · <span dir="ltr"><c:out value="${buyer.phone}" /></span></span>
               </address>
 
               <%-- Delete confirmation without JavaScript: «حذف» opens the box, «إلغاء» closes it.
@@ -74,13 +73,13 @@
               <div class="mt-auto flex gap-2">
                 <a href="${ctx}/buyer/addresses/${a.id}/edit" class="${btnOutline} flex-1 [div:has(details[open])>&]:hidden">تعديل</a>
                 <details class="group flex-1">
-                <summary class="grid h-11 cursor-pointer list-none place-items-center rounded-[10px] border border-[#A63A2E] bg-white px-4 text-sm font-semibold text-[#A63A2E] transition hover:bg-[#A63A2E]/5 group-open:hidden [&::-webkit-details-marker]:hidden">حذف</summary>
-                <div role="alertdialog" aria-labelledby="del${a.id}" class="flex flex-col gap-3 rounded-[10px] border border-[#A63A2E]/30 bg-[#A63A2E]/5 p-4">
-                  <p id="del${a.id}" class="font-bold text-[#A63A2E]">هل تريد حذف هذا العنوان؟</p>
+                <summary class="grid min-h-[42px] cursor-pointer list-none place-items-center rounded-full border border-hk-danger bg-white px-4 text-sm font-semibold text-hk-danger transition hover:bg-hk-danger/5 group-open:hidden [&::-webkit-details-marker]:hidden">حذف</summary>
+                <div role="alertdialog" aria-labelledby="del${a.id}" class="flex flex-col gap-3 rounded-xl border border-hk-danger/30 bg-hk-danger/5 p-4">
+                  <p id="del${a.id}" class="font-semibold text-hk-danger">هل تريد حذف هذا العنوان؟</p>
                   <div class="flex gap-2">
                     <form action="${ctx}/buyer/addresses/${a.id}/delete" method="post" class="flex-1">
                       <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                      <button type="submit" class="h-11 w-full rounded-[10px] bg-[#A63A2E] px-4 text-sm font-semibold text-white transition hover:bg-[#8C3026]">نعم، احذف</button>
+                      <button type="submit" class="min-h-[42px] w-full rounded-full bg-hk-danger px-4 text-sm font-semibold text-white transition hover:bg-hk-danger/90">نعم، احذف</button>
                     </form>
                     <a href="${ctx}/buyer/addresses" onclick="this.closest('details').open = false; return false;" class="${btnOutline} flex-1">إلغاء</a>
                   </div>

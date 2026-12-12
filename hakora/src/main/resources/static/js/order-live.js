@@ -31,31 +31,31 @@
   const CHECK = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const CROSS = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  /** One <li> of the timeline – the same markup and classes as in buyer-order.jsp (the labels are fixed texts from OrderStatus.java). */
-  function stepHtml(st, isLast) {
+  /** One <li> of the horizontal «تتبع الطلب» track – the same markup and classes as in buyer-order.jsp
+   *  (the labels are fixed texts from OrderStatus.java). The line before a step joins it to the step before. */
+  function stepHtml(st, isFirst) {
     let dot;
     let inside;
     if (st.stopped) {
-      dot = 'bg-[#A63A2E] text-white';
+      dot = 'bg-hk-danger text-white';
       inside = CROSS;
     } else if (st.done) {
-      dot = 'bg-[#285943] text-white';
+      dot = 'bg-hk-green text-white';
       inside = CHECK + '<span class="sr-only">تمّت:</span>';
     } else if (st.current) {
-      dot = 'bg-[#F2C078] text-[#292D27] ring-4 ring-[#F2C078]/30';
+      dot = 'bg-white text-hk-ink ring-4 ring-hk-honey';
       inside = st.number;
     } else {
-      dot = 'border-2 border-[#D5E6DC] bg-white text-[#5C6157]';
+      dot = 'bg-white text-hk-muted ring-1 ring-hk-strong';
       inside = st.number;
     }
-    const text = st.stopped ? 'font-bold text-[#A63A2E]' : st.current ? 'font-bold' : st.done ? '' : 'text-[#5C6157]';
-    const line = isLast ? '' : '<span class="min-h-6 w-0.5 flex-1 ' + (st.done ? 'bg-[#285943]' : 'bg-[#D5E6DC]') + '" aria-hidden="true"></span>';
-    return '<li class="flex gap-3"' + (st.current ? ' aria-current="step"' : '') + '>'
-      + '<span class="flex flex-col items-center">'
-      + '<span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ' + dot + '">' + inside + '</span>'
+    const text = st.stopped ? 'font-semibold text-hk-danger' : st.current ? 'font-semibold text-hk-ink' : st.done ? 'text-hk-text' : 'text-hk-muted';
+    const line = isFirst ? '' : '<span class="absolute -start-1/2 top-[17px] h-0.5 w-full '
+      + (st.done || st.current || st.stopped ? 'bg-hk-green' : 'bg-hk-divider') + '" aria-hidden="true"></span>';
+    return '<li class="relative flex min-w-[68px] flex-1 flex-col items-center gap-2 text-center"' + (st.current ? ' aria-current="step"' : '') + '>'
       + line
-      + '</span>'
-      + '<span class="pb-5 pt-1 leading-snug ' + text + '">' + st.label + '</span>'
+      + '<span class="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ' + dot + '">' + inside + '</span>'
+      + '<span class="px-1 text-xs leading-snug sm:text-[13px] ' + text + '">' + st.label + '</span>'
       + '</li>';
   }
 
@@ -75,7 +75,7 @@
     // Only on the order page:
     const steps = document.querySelector('[data-live-steps="' + order.id + '"]');
     if (steps) {
-      steps.innerHTML = order.steps.map((st, i) => stepHtml(st, i === order.steps.length - 1)).join('');
+      steps.innerHTML = order.steps.map((st, i) => stepHtml(st, i === 0)).join('');
     }
     if (!order.cancellable) {                                // the seller answered: the buyer can't cancel any more
       const box = document.querySelector('[data-live-cancel="' + order.id + '"]');
