@@ -46,8 +46,8 @@
     <a href="${ctx}/products" class="${btnPrimary}" data-i18n="home.hero.browse"></a>
 
     <c:if test="${not isSeller}">
-        <a href="${ctx}/register" class="${btnSecondary}" data-i18n="home.hero.sell"></a>
-    </c:if>
+          <a href="${ctx}/register?role=seller" class="${btnPrimary}" data-i18n="home.cta.join"></a>
+        </c:if>
 </div>
       </div>
 
@@ -206,7 +206,7 @@
       <p class="max-w-2xl text-[17px] leading-relaxed text-brand-200" data-i18n="home.cta.text"></p>
       <div class="mt-2 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
         <a href="${ctx}/products" class="inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 text-[15px] font-semibold text-brand-800 transition hover:bg-brand-50" data-i18n="home.cta.shop"></a>
-        <a href="${ctx}/register" class="inline-flex h-12 items-center justify-center rounded-xl border border-white px-6 text-[15px] font-semibold text-white transition hover:bg-brand-700" data-i18n="home.cta.join"></a>
+        <a href="${ctx}/register?role=seller" class="inline-flex h-12 items-center justify-center rounded-xl border border-white px-6 text-[15px] font-semibold text-white transition hover:bg-brand-700" data-i18n="home.hero.sell"></a>
       </div>
     </div>
   </section>
