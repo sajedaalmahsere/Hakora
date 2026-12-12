@@ -104,7 +104,8 @@ public class BuyerController {
 
         model.addAttribute("buyer", buyer);
         model.addAttribute("orders", orderService.filterByStatus(orders, selected));
-        model.addAttribute("statuses", OrderStatus.values());
+        model.addAttribute("statuses", new OrderStatus[] { OrderStatus.PREPARING, OrderStatus.READY,
+                OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED, OrderStatus.PICKED_UP, OrderStatus.CANCELLED });
         model.addAttribute("selectedStatus", selected == null ? "" : selected.name());
         model.addAttribute("hasOrders", !orders.isEmpty());
         model.addAttribute("buyerTab", "orders");

@@ -26,10 +26,10 @@ import com.axsos.hakora.repository.ProductRepository;
 @Service
 public class OrderService {
 
-    private static final OrderStatus[] DELIVERY_STEPS = { OrderStatus.PENDING, OrderStatus.ACCEPTED, OrderStatus.PREPARING,
-            OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED };
-    private static final OrderStatus[] PICKUP_STEPS = { OrderStatus.PENDING, OrderStatus.ACCEPTED, OrderStatus.PREPARING,
-            OrderStatus.READY, OrderStatus.PICKED_UP };
+   private static final OrderStatus[] DELIVERY_STEPS = { OrderStatus.PREPARING, OrderStatus.READY,
+            OrderStatus.OUT_FOR_DELIVERY, OrderStatus.DELIVERED };
+    private static final OrderStatus[] PICKUP_STEPS = { OrderStatus.PREPARING, OrderStatus.READY,
+            OrderStatus.PICKED_UP };
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -175,8 +175,7 @@ public class OrderService {
 
         Order order = new Order();
         order.setCustomer(buyer);
-        order.setOrderStatus(OrderStatus.PENDING.name());
-        order.setFulfillmentMethod(method);
+        order.setOrderStatus(OrderStatus.PREPARING.name());   // no accept / reject: the seller starts preparing at once        order.setFulfillmentMethod(method);
         order.setPaymentMethod(payment);
         order.setTotalPrice(BigDecimal.ZERO);
         order.setRecipientName(buyer.getFullName());
@@ -330,7 +329,7 @@ public class OrderService {
             return getTimeline(order);
         }
         List<OrderStep> steps = new ArrayList<>();
-        steps.add(new OrderStep(1, OrderStatus.PENDING.label(order.isPickup()), true, false));
+        steps.add(new OrderStep(1, OrderStatus.PREPARING.label(order.isPickup()), true, false));
         steps.add(new OrderStep(2, order.getStatusLabel(), false, true, true));
         return steps;
     }
@@ -354,10 +353,10 @@ public class OrderService {
         return null;
     }
 
-    /** Orders waiting for the seller to accept or reject (the menu badge). */
+   /** Orders being prepared, which the seller still has to finish (the menu badge). */
     @Transactional(readOnly = true)
     public long countPending(Long sellerId) {
-        return orderRepository.countBySellerAndStatus(sellerId, OrderStatus.PENDING.name());
+        return orderRepository.countBySellerAndStatus(sellerId, OrderStatus.PREPARING.name());
     }
 
     /** Keeps one group of the seller's orders: "new", "progress", "done" or "closed" ("all" keeps everything). */
@@ -370,12 +369,11 @@ public class OrderService {
             OrderStatus s = order.getStatus();
             boolean keep;
             switch (filter) {
-                case "new":
-                    keep = s == OrderStatus.PENDING;
+                case "new":        // being prepared: the seller's work to do
+                    keep = s == OrderStatus.PREPARING;
                     break;
-                case "progress":
-                    keep = s == OrderStatus.ACCEPTED || s == OrderStatus.PREPARING
-                            || s == OrderStatus.READY || s == OrderStatus.OUT_FOR_DELIVERY;
+                case "progress":   // ready, or on the way
+                    keep = s == OrderStatus.READY || s == OrderStatus.OUT_FOR_DELIVERY;
                     break;
                 case "done":
                     keep = order.getStatusGroup().equals("done");
@@ -394,21 +392,13 @@ public class OrderService {
         return filterForSeller(orders, filter).size();
     }
 
-    /** The buttons the seller sees for this order (empty when the status is final). */
+        /** The button the seller sees for this order (empty when there is nothing more to do). */
     public List<OrderAction> getSellerActions(Order order) {
         List<OrderAction> actions = new ArrayList<>();
         boolean pickup = order.isPickup();
         switch (order.getStatus()) {
-            case PENDING:
-                actions.add(new OrderAction(OrderStatus.ACCEPTED, "قبول الطلب", false));
-                actions.add(new OrderAction(OrderStatus.REJECTED, "رفض الطلب", true));
-                break;
-            case ACCEPTED:
-                actions.add(new OrderAction(OrderStatus.PREPARING, "بدء التحضير", false));
-               break;
             case PREPARING:
                 actions.add(new OrderAction(OrderStatus.READY, pickup ? "جاهز للاستلام" : "جاهز للتوصيل", false));
-               
                 break;
             case READY:
                 if (pickup) {
@@ -421,7 +411,7 @@ public class OrderService {
                 actions.add(new OrderAction(OrderStatus.DELIVERED, "تم التسليم", false));
                 break;
             default:
-                break; // DELIVERED, PICKED_UP, REJECTED, CANCELLED: nothing more to do
+                break; // DELIVERED, PICKED_UP, CANCELLED (and the old PENDING / ACCEPTED / REJECTED): nothing to do
         }
         return actions;
     }

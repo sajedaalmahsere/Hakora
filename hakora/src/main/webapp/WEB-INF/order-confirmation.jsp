@@ -40,11 +40,10 @@
     <p class="max-w-[620px] text-[#5C6157]">
       <c:choose>
         <c:when test="${orders.size() gt 1}">
-          أُرسلت ${orders.size()} طلبات إلى البائعين. سيقبل كل بائع طلبه ويبدأ بتحضيره، وتستطيع متابعة الحالة من لوحة المشتري.
+         أُرسلت ${orders.size()} طلبات إلى البائعين، وبدأ كل بائع بتحضير طلبه. تستطيع متابعة الحالة من لوحة المشتري.
         </c:when>
         <c:otherwise>
-          أُرسل طلبك إلى البائع. سيقبل البائع طلبك ويبدأ بتحضيره، وتستطيع متابعة الحالة من لوحة المشتري.
-        </c:otherwise>
+أُرسل طلبك إلى البائع وبدأ تحضيره. تستطيع متابعة الحالة من لوحة المشتري.        </c:otherwise>
       </c:choose>
     </p>
   </header>
@@ -58,12 +57,7 @@
           <h2 id="order-${order.id}" class="text-lg font-bold text-[#292D27]">طلب #${order.id}</h2>
           <p class="text-[#5C6157]"><c:out value="${seller.businessName}" /></p>
         </div>
-        <c:choose>
-          <c:when test="${order.orderStatus == 'PENDING'}">
-            <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#F2C078] px-3 text-[13px] font-semibold leading-7 text-[#292D27]">بانتظار موافقة البائع</span>
-          </c:when>
-          <c:otherwise><hk:status-badge order="${order}" /></c:otherwise>
-        </c:choose>
+              <hk:status-badge order="${order}" />
       </div>
 
       <dl class="flex flex-col gap-2 border-t border-[#D5E6DC] pt-4 text-[15px]">

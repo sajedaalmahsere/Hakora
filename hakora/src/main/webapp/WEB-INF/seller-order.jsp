@@ -43,8 +43,7 @@
       <section aria-labelledby="actionsTitle" class="flex flex-col gap-4 rounded-2xl border border-brand-100 bg-brand-50 p-4 sm:p-5">
         <h2 id="actionsTitle" class="font-bold text-brand-800">
           <c:choose>
-            <c:when test="${order.orderStatus == 'PENDING'}">راجع الطلب ثم اقبله أو ارفضه.</c:when>
-            <c:when test="${order.orderStatus == 'ACCEPTED'}">ابدأ التحضير عندما تكون جاهزاً.</c:when>
+           
             <c:when test="${order.orderStatus == 'PREPARING'}">عند الانتهاء، علّم الطلب جاهزاً.</c:when>
             <c:when test="${order.orderStatus == 'READY' and order.pickup}">عندما يستلم المشتري الطلب منك، أكّد الاستلام.</c:when>
             <c:when test="${order.orderStatus == 'READY'}">عند خروج الطلب للتوصيل، حدّث الحالة.</c:when>
