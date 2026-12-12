@@ -17,6 +17,8 @@
   Desktop (md and up): a table. Mobile: one card per order. Both show the same data.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
+<%-- Header: highlights «مشترياتي» for a seller (buyers have no such link, so nothing changes for them) --%>
+<c:set var="activeNav" value="purchases" />
 <c:set var="pageTitle" value="طلباتي | حاكورة" />
 <c:set var="cardCls" value="rounded-[24px] bg-white shadow-card" />
 <c:set var="headingCls" value="font-semibold text-hk-ink" />

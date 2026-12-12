@@ -18,6 +18,8 @@
   order-live.js redraws [data-live-steps] with the same markup as the <li> below.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
+<%-- Header: highlights «مشترياتي» for a seller (buyers have no such link, so nothing changes for them) --%>
+<c:set var="activeNav" value="purchases" />
 <c:set var="pageTitle" value="الطلب #${order.id} | حاكورة" />
 <c:set var="seller" value="${order.seller}" />
 <c:set var="labelCls" value="text-[13px] text-hk-muted" />

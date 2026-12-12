@@ -12,6 +12,7 @@ import com.axsos.hakora.dto.CheckoutForm;
 import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.SellerProfile;
+import com.axsos.hakora.model.User;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -68,9 +69,17 @@ public class CheckoutService {
      *
      * @return null when the cart can be checked out, otherwise the message for the cart page
      */
-    public String cartProblem(List<CartSellerGroup> groups) {
+    public String cartProblem(List<CartSellerGroup> groups, User shopper) {
         if (groups.isEmpty()) {
             return "سلتك فارغة. أضف منتجات قبل إتمام الشراء.";
+        }
+        // A seller can't buy from their own store (the cart is grouped by seller, so check each group).
+        for (CartSellerGroup group : groups) {
+            SellerProfile seller = group.getSeller();
+            if (seller != null && seller.getUser() != null && shopper != null
+                    && seller.getUser().getId().equals(shopper.getId())) {
+                return CartService.OWN_PRODUCT_ERROR;
+            }
         }
         if (cartService.hasProblems(groups)) {
             return "بعض المنتجات في سلتك تحتاج إلى تعديل قبل إتمام الشراء.";

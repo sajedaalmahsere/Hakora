@@ -12,6 +12,8 @@ import com.axsos.hakora.dto.CartItem;
 import com.axsos.hakora.dto.CartLine;
 import com.axsos.hakora.dto.CartSellerGroup;
 import com.axsos.hakora.model.Product;
+import com.axsos.hakora.model.SellerProfile;
+import com.axsos.hakora.model.User;
 import com.axsos.hakora.repository.ProductRepository;
 
 import jakarta.servlet.http.HttpSession;
@@ -65,18 +67,41 @@ public class CartService {
 
     /* ======================= Changing the cart ======================= */
 
+    /** Message when a seller tries to buy a product of their own store (i18n-auto.js has the English). */
+    public static final String OWN_PRODUCT_ERROR = "ما بتقدر تشتري منتجك.";
+
+    /**
+     * true when this product belongs to this user's own store
+     * (the product's seller profile belongs to the same user account).
+     * A buyer has no store, so for a buyer this is always false.
+     */
+    public boolean isOwnProduct(Product product, User shopper) {
+        if (product == null || shopper == null) {
+            return false;
+        }
+        SellerProfile seller = product.getSeller();
+        if (seller == null || seller.getUser() == null) {
+            return false;
+        }
+        return seller.getUser().getId().equals(shopper.getId());
+    }
+
     /**
      * Adds a product. If it is already in the cart, the quantities are added together.
+     * shopper = the signed-in user (buyer or seller); a seller can't add their own product.
      *
      * @return null when it worked, otherwise an Arabic error message (the cart is then unchanged)
      */
-    public String addItem(HttpSession session, Long productId, int quantity) {
+    public String addItem(HttpSession session, Long productId, int quantity, User shopper) {
         if (quantity < 1) {
             return "الكمية يجب أن تكون 1 على الأقل.";
         }
         Product product = findProduct(productId);
         if (product == null || !isListed(product)) {
             return "هذا المنتج غير متوفر.";
+        }
+        if (isOwnProduct(product, shopper)) {
+            return OWN_PRODUCT_ERROR;
         }
         if (isOutOfStock(product)) {
             return "نفدت كمية «" + product.getName() + "» حالياً.";
