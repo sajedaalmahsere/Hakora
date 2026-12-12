@@ -2,21 +2,21 @@
 <%-- Logo + language switch (top of the form column). --%>
     <header class="flex items-center justify-between">
       <a href="${ctx}/" class="flex items-center gap-3">
-        <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-700 text-white shadow-sm">
+        <span class="grid h-11 w-11 place-items-center rounded-full bg-hk-green text-white">
           <!-- leaf icon -->
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/>
             <path d="M5 19 13 11"/>
           </svg>
         </span>
         <span class="leading-tight">
-          <span class="block text-xl font-bold text-brand-800" data-i18n="brand.name">حاكورة</span>
-          <span class="block text-xs text-brand-500" data-i18n="brand.tagline">سوق المنتجات البلدية</span>
+          <span class="block text-[22px] font-semibold text-hk-ink" data-i18n="brand.name">حاكورة</span>
+          <span class="block text-xs text-hk-muted" data-i18n="brand.tagline">سوق المنتجات البلدية</span>
         </span>
       </a>
 
       <button id="langToggle" type="button"
-              class="flex items-center gap-2 rounded-full border border-cream-200 bg-white px-4 py-2 text-sm font-medium text-brand-800 shadow-sm transition hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-brand-200"
+              class="flex h-[42px] items-center gap-2 rounded-full border border-hk-strong bg-white px-4 text-sm font-medium text-hk-ink transition hover:bg-hk-soft"
               data-i18n-aria="lang.switchAria" aria-label="Switch to English">
         <span data-i18n="lang.switch">English</span>
         <!-- globe icon -->
