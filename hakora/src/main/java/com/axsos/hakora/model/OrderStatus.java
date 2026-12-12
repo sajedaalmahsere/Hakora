@@ -3,13 +3,12 @@ package com.axsos.hakora.model;
 /**
  * All statuses an order can have. The database stores the name as text (e.g. "PENDING").
  *
- * Flow (the seller moves it forward, page 6):
- *   PENDING -> ACCEPTED | REJECTED
- *   ACCEPTED -> PREPARING | CANCELLED
- *   PREPARING -> READY | CANCELLED
- *   READY -> OUT_FOR_DELIVERY (delivery) or PICKED_UP (pickup)
+ * Flow (the seller moves it forward):
+ *   PREPARING (the starting status: there is no accept / reject)
+ *   PREPARING -> READY -> OUT_FOR_DELIVERY (delivery) or PICKED_UP (pickup)
  *   OUT_FOR_DELIVERY -> DELIVERED
- * The buyer may cancel only while PENDING.
+ * The buyer may cancel only while PREPARING.
+ * PENDING, ACCEPTED and REJECTED are no longer used; they stay only so that old orders can still be read.
  */
 public enum OrderStatus {
     PENDING, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY, DELIVERED, PICKED_UP, REJECTED, CANCELLED;

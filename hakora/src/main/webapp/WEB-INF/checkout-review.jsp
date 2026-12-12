@@ -44,7 +44,7 @@
         <c:if test="${groups.size() gt 1}">
           <p class="rounded-[10px] bg-[#EEF6F1] px-3 py-2.5 text-sm text-[#292D27]">
             سلتك فيها منتجات من ${groups.size()} بائعين، لذلك سيُنشأ ${groups.size()} طلبات منفصلة، طلب لكل بائع.
-            كل بائع يقبل طلبه ويحضّره بنفسه.
+          كل بائع يحضّر طلبه بنفسه.
           </p>
         </c:if>
       </header>

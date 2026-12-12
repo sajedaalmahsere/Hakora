@@ -146,7 +146,7 @@
 
         <c:if test="${order.cancellableByBuyer}">
            <div class="mt-1 flex flex-col gap-3 border-t border-[#D5E6DC] pt-4" data-live-cancel="${order.id}">
-            <p class="text-sm text-[#5C6157]">يمكنك إلغاء الطلب طالما لم يقبله البائع بعد.</p>
+           <p class="text-sm text-[#5C6157]">يمكنك إلغاء الطلب ما دام قيد التحضير ولم يصبح جاهزاً.</p>
             <%-- Confirmation box without JavaScript: «إلغاء الطلب» opens it, «لا، أبقِ الطلب» closes it. --%>
             <details class="group">
               <summary class="grid h-12 cursor-pointer list-none place-items-center rounded-[10px] border border-[#A63A2E] font-semibold text-[#A63A2E] transition hover:bg-[#A63A2E]/5 group-open:hidden [&::-webkit-details-marker]:hidden">إلغاء الطلب</summary>

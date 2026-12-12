@@ -60,7 +60,7 @@
       <c:otherwise>
         <ul class="flex flex-col gap-4">
           <c:forEach var="o" items="${orders}">
-            <li class="flex flex-col gap-3 rounded-2xl border bg-white p-4 sm:p-5 ${o.orderStatus == 'PENDING' ? 'border-amber-300' : 'border-brand-100'}">
+            <li class="flex flex-col gap-3 rounded-2xl border bg-white p-4 sm:p-5 ${o.orderStatus == 'PREPARING' ? 'border-amber-300' : 'border-brand-100'}">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <span class="text-[17px] font-bold">طلب #${o.id}</span>
                 <hk:order-status order="${o}" />
