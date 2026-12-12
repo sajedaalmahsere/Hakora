@@ -405,11 +405,10 @@ public class OrderService {
                 break;
             case ACCEPTED:
                 actions.add(new OrderAction(OrderStatus.PREPARING, "بدء التحضير", false));
-                actions.add(new OrderAction(OrderStatus.CANCELLED, "إلغاء الطلب", true));
-                break;
+               break;
             case PREPARING:
                 actions.add(new OrderAction(OrderStatus.READY, pickup ? "جاهز للاستلام" : "جاهز للتوصيل", false));
-                actions.add(new OrderAction(OrderStatus.CANCELLED, "إلغاء الطلب", true));
+               
                 break;
             case READY:
                 if (pickup) {
