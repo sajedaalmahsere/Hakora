@@ -30,10 +30,12 @@
 <c:set var="iconBtn" value="grid h-11 w-11 place-items-center rounded-full border border-hk-strong bg-white text-hk-ink transition hover:bg-hk-soft" />
 <%-- Nav links as activeNav:path:i18n key. Sellers get their own links; everyone else the store links.
      «الطلبات» (sellerOrders) = orders the seller's STORE received; «مشترياتي» (purchases) = what the seller
-     BOUGHT from other sellers (the buyer orders page /buyer/orders). Both roles see the cart. --%>
+     BOUGHT from other sellers (the buyer orders page /buyer/orders). Both roles see the cart.
+     Sellers: «السوق» (nav.market) is /products; «مشترياتي» comes last, after a thin divider; «الطلبات» shows
+     the new-orders badge when the page has ${newOrderCount} (SellerController adds it to every seller page). --%>
 <c:choose>
   <c:when test="${isSeller}">
-    <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.products,purchases:/buyer/orders:nav.myPurchases" />
+    <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.market,purchases:/buyer/orders:nav.myPurchases" />
   </c:when>
   <c:otherwise>
     <c:set var="navItems" value="home:/:nav.home,products:/products:nav.products,vision:/vision:nav.vision" />
@@ -58,7 +60,11 @@
     <nav class="hidden items-center gap-4 text-[15px] nav:flex xl:gap-6" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
       <c:forTokens var="navItem" delims="," items="${navItems}">
         <c:set var="navParts" value="${fn:split(navItem, ':')}" />
-        <a href="${ctx}${navParts[1]}" class="${navLink} ${activeNav == navParts[0] ? navOn : navOff}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''} data-i18n="${navParts[2]}"></a>
+        <c:if test="${navParts[0] == 'purchases'}"><span class="h-5 w-px shrink-0 bg-hk-line" aria-hidden="true"></span></c:if>
+        <a href="${ctx}${navParts[1]}" class="${navLink} inline-flex items-center gap-1.5 ${activeNav == navParts[0] ? navOn : navOff}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''}>
+          <span data-i18n="${navParts[2]}"></span>
+          <c:if test="${navParts[0] == 'sellerOrders' and newOrderCount > 0}"><span class="min-w-5 rounded-full bg-hk-honey px-1.5 text-center text-xs font-semibold leading-5 text-hk-ink">${newOrderCount}</span></c:if>
+        </a>
       </c:forTokens>
     </nav>
 
@@ -138,7 +144,11 @@
   <nav id="mobileMenu" class="hidden flex-col gap-1 border-t border-hk-line px-5 pb-5 pt-2 text-[15px] nav:hidden" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
     <c:forTokens var="navItem" delims="," items="${navItems}">
       <c:set var="navParts" value="${fn:split(navItem, ':')}" />
-      <a href="${ctx}${navParts[1]}" class="rounded-full px-4 py-2.5 ${activeNav == navParts[0] ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''} data-i18n="${navParts[2]}"></a>
+      <c:if test="${navParts[0] == 'purchases'}"><span class="mx-4 my-1 h-px bg-hk-line" aria-hidden="true"></span></c:if>
+      <a href="${ctx}${navParts[1]}" class="flex items-center gap-2 rounded-full px-4 py-2.5 ${activeNav == navParts[0] ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''}>
+        <span data-i18n="${navParts[2]}"></span>
+        <c:if test="${navParts[0] == 'sellerOrders' and newOrderCount > 0}"><span class="min-w-5 rounded-full bg-hk-honey px-1.5 text-center text-xs font-semibold leading-5 text-hk-ink">${newOrderCount}</span></c:if>
+      </a>
     </c:forTokens>
 
     <div class="mt-2 grid grid-cols-2 gap-2.5">
