@@ -11,8 +11,8 @@
     categories – List<Category>  used only for the footer links
 
   Photos: /img/photos/vision-*.jpg – real photos from Palestine, from Wikimedia Commons
-  (CC BY / CC BY-SA, see /img/photos/CREDITS.md). Their licenses require the visible
-  «مصادر الصور» credits at the end of the page: keep them when a photo stays.
+  (CC BY / CC BY-SA, see /img/photos/CREDITS.md). Their licenses require a credit: it is the
+  «مصادر الصور» link in the footer (site-footer.jsp). Keep it as long as a photo stays.
   Each photo's alt text is translated through data-i18n-alt (keys vision.alt.* in vision.js).
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
@@ -138,28 +138,6 @@
         <img src="${ctx}/img/photos/vision-hands.jpg" alt="" data-i18n-alt="vision.alt.hands"
              width="1200" height="960" loading="lazy" decoding="async" class="${photo}">
       </div>
-    </div>
-  </section>
-
-  <!-- ===================== Photo credits (required by the photos' Creative Commons licenses) ===================== -->
-  <c:set var="wiki" value="https://commons.wikimedia.org/wiki/File:" />
-  <c:set var="bySa4" value="https://creativecommons.org/licenses/by-sa/4.0/" />
-  <c:set var="creditLink" value="underline underline-offset-2 hover:text-brand-700" />
-  <section class="border-t border-brand-100" aria-labelledby="photoCredits">
-    <div class="${container} flex flex-col gap-1.5 py-6 text-[13px] leading-relaxed text-brand-900/70">
-      <h2 id="photoCredits" class="font-semibold text-brand-900" data-i18n="vision.credits.title"></h2>
-      <ul class="flex flex-wrap gap-x-4 gap-y-1">
-        <li><a href="${wiki}2010-08_Ramallah_57.jpg" class="${creditLink}" data-i18n="vision.credits.home"></a> – Ralf Lotys (Sicherlich)، <a href="https://creativecommons.org/licenses/by/3.0/" class="${creditLink}">CC BY 3.0</a></li>
-        <li><a href="${wiki}سوق_في_نابلس.jpg" class="${creditLink}" data-i18n="vision.credits.hero"></a> – Moataz1997، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}Sora_men_al3amal_alta3awnee.jpg" class="${creditLink}" data-i18n="vision.credits.farmer"></a> – Ih5901san، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}Nablus_souq_vegetables_113_-_Aug_2011.jpg" class="${creditLink}" data-i18n="vision.credits.stall"></a> – Guillaume Paumier، <a href="https://creativecommons.org/licenses/by/3.0/" class="${creditLink}">CC BY 3.0</a></li>
-        <li><a href="${wiki}Hebron_grapes.jpg" class="${creditLink}" data-i18n="vision.credits.veg"></a> – Suhaib Sarabta، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}زيت_زيتون_فلسطيني_في_المعصرة.jpg" class="${creditLink}" data-i18n="vision.credits.oil"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}زيتون_نبالي_بلدي_أو_رومي_معد_للكبيس_أو_رصيص.jpg" class="${creditLink}" data-i18n="vision.credits.makdous"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}زعتر_مجفف.jpg" class="${creditLink}" data-i18n="vision.credits.mouneh"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-        <li><a href="${wiki}زراعة_أشجار_زيتون.jpg" class="${creditLink}" data-i18n="vision.credits.hands"></a> – M sh شراونة محمد، <a href="${bySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
-      </ul>
-      <p data-i18n="vision.credits.note"></p>
     </div>
   </section>
 

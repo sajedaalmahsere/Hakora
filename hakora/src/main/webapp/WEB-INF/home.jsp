@@ -52,7 +52,7 @@
       </div>
 
       <%-- Hero photo: a market in Ramallah (Wikimedia Commons, CC BY 3.0). The license requires a credit:
-           it is in the «مصادر الصور» list at the end of vision.jsp (see /img/photos/CREDITS.md).
+           it is the «مصادر الصور» link in the footer (site-footer.jsp, see /img/photos/CREDITS.md).
            Login/register keep the illustration. --%>
       <figure>
         <div class="overflow-hidden rounded-3xl border border-brand-100 bg-cream-100">
