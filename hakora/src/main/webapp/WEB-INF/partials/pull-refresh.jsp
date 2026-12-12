@@ -1,7 +1,8 @@
 <%@ page pageEncoding="UTF-8" %>
 <%-- Hakoura pull-to-refresh hand (new design). Include right under the site header on the products page:
      <jsp:include page="/WEB-INF/partials/pull-refresh.jsp"/>
-     Text comes from i18n.js keys ptr.hint / ptr.hintDesktop / ptr.done. Behaviour lives in /js/pull-refresh.js. --%>
+     The hand plays only when the page was opened by a browser refresh (F5, reload button, the phone's own
+     pull-to-refresh) – see /js/pull-refresh.js. Text: i18n.js key ptr.done. --%>
 <div class="hk-ptr" id="hkPtr" aria-live="polite">
   <svg class="hk-ptr__folds" viewBox="0 0 390 250" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
       <g fill="none" stroke-linecap="round">
@@ -33,10 +34,4 @@
       </g>
     </svg>
   <p class="hk-ptr__done" data-i18n="ptr.done"></p>
-</div>
-<div class="flex justify-center px-5 pt-2">
-  <button type="button" class="hk-ptr__btn" id="hkPtrBtn">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
-    <span class="lg:hidden" data-i18n="ptr.hint"></span><span class="hidden lg:inline" data-i18n="ptr.hintDesktop"></span>
-  </button>
 </div>
