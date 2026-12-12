@@ -45,18 +45,6 @@ Hakora.add({
     'vision.alt.mouneh': 'زعتر فلسطيني مجفف مع السماق والسمسم',
     'vision.alt.hands': 'زراعة شتلة زيتون جنوب الخليل',
 
-    /* Photo credits (end of the page) */
-    'vision.credits.title': 'مصادر الصور',
-    'vision.credits.home': 'سوق رام الله (صورة الصفحة الرئيسية)',
-    'vision.credits.hero': 'سوق في نابلس',
-    'vision.credits.farmer': 'قطف الزيتون مع طلاب جامعة بيرزيت',
-    'vision.credits.stall': 'خضار في سوق نابلس القديمة',
-    'vision.credits.veg': 'عنب الخليل',
-    'vision.credits.oil': 'زيت زيتون فلسطيني في المعصرة',
-    'vision.credits.makdous': 'زيتون نبالي معدّ للكبيس',
-    'vision.credits.mouneh': 'زعتر مجفف',
-    'vision.credits.hands': 'زراعة الزيتون جنوب الخليل',
-    'vision.credits.note': 'جميع الصور من ويكيميديا كومنز، وقد قُصّت وصُغّر حجمها لتناسب الصفحة.',
   },
   en: {
     'vision.pageTitle': 'Our Vision | Hakoura',
@@ -97,16 +85,5 @@ Hakora.add({
     'vision.alt.mouneh': 'Dried Palestinian za\'atar with sumac and sesame',
     'vision.alt.hands': 'Planting an olive sapling south of Hebron',
 
-    'vision.credits.title': 'Photo credits',
-    'vision.credits.home': 'Ramallah market (home page photo)',
-    'vision.credits.hero': 'A market in Nablus',
-    'vision.credits.farmer': 'Olive picking with Birzeit University students',
-    'vision.credits.stall': 'Vegetables at the Nablus old city souq',
-    'vision.credits.veg': 'Hebron grapes',
-    'vision.credits.oil': 'Palestinian olive oil at the press',
-    'vision.credits.makdous': 'Nabali olives ready for pickling',
-    'vision.credits.mouneh': 'Dried za\'atar',
-    'vision.credits.hands': 'Planting olive trees south of Hebron',
-    'vision.credits.note': 'All photos are from Wikimedia Commons; they were cropped and resized to fit the page.',
   },
 });

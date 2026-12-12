@@ -130,6 +130,18 @@
       'site.footer.location': 'فلسطين',
       'site.footer.copy': '© 2026 حاكورة. جميع الحقوق محفوظة.',
       'site.footer.ratesNote': 'الأسعار بالدينار والدولار واليورو تقريبية، والدفع بالشيكل',
+      /* ---- photo credits (footer link «مصادر الصور») ---- */
+      'credits.title': 'مصادر الصور',
+      'credits.home': 'سوق رام الله (صورة الصفحة الرئيسية)',
+      'credits.hero': 'سوق في نابلس',
+      'credits.farmer': 'قطف الزيتون مع طلاب جامعة بيرزيت',
+      'credits.stall': 'خضار في سوق نابلس القديمة',
+      'credits.veg': 'عنب الخليل',
+      'credits.oil': 'زيت زيتون فلسطيني في المعصرة',
+      'credits.makdous': 'زيتون نبالي معدّ للكبيس',
+      'credits.mouneh': 'زعتر مجفف',
+      'credits.hands': 'زراعة الزيتون جنوب الخليل',
+      'credits.note': 'جميع الصور من ويكيميديا كومنز، وقد قُصّت وصُغّر حجمها لتناسب الصفحة.',
     },
     en: {
       'brand.name': 'حاكورة',
@@ -242,6 +254,18 @@
       'site.footer.location': 'Palestine',
       'site.footer.copy': '© 2026 Hakoura. All rights reserved.',
       'site.footer.ratesNote': 'Prices in JOD, $ and € are approximate; payment is in ₪',
+      /* ---- photo credits (footer link) ---- */
+      'credits.title': 'Photo credits',
+      'credits.home': 'Ramallah market (home page photo)',
+      'credits.hero': 'A market in Nablus',
+      'credits.farmer': 'Olive picking with Birzeit University students',
+      'credits.stall': 'Vegetables at the Nablus old city souq',
+      'credits.veg': 'Hebron grapes',
+      'credits.oil': 'Palestinian olive oil at the press',
+      'credits.makdous': 'Nabali olives ready for pickling',
+      'credits.mouneh': 'Dried za\'atar',
+      'credits.hands': 'Planting olive trees south of Hebron',
+      'credits.note': 'All photos are from Wikimedia Commons; they were cropped and resized to fit the page.',
     },
   };
 

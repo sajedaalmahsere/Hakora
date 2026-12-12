@@ -89,13 +89,12 @@
 
         <!-- Online payment: shown, but not available (no payment gateway in the project). -->
         <div class="flex cursor-not-allowed gap-3 rounded-xl border border-[#D5E6DC] bg-white p-4 opacity-55" aria-disabled="true">
-          <input type="radio" disabled class="mt-1 h-5 w-5 shrink-0" aria-labelledby="onlinePayTitle" aria-describedby="onlinePayDesc">
+          <input type="radio" disabled class="mt-1 h-5 w-5 shrink-0" aria-labelledby="onlinePayTitle">
           <span class="flex flex-col gap-1">
             <span class="flex flex-wrap items-center gap-2">
               <span id="onlinePayTitle" class="font-bold text-[#292D27]">الدفع الإلكتروني</span>
               <span class="rounded-full bg-[#E3F0E8] px-2.5 py-0.5 text-xs font-semibold text-[#5C6157]">غير متاح حالياً</span>
             </span>
-            <span id="onlinePayDesc" class="text-sm text-[#5C6157]">لا توجد بوابة دفع مرتبطة بالمشروع، لذلك لا يمكن الدفع بالبطاقة الآن.</span>
           </span>
         </div>
       </fieldset>

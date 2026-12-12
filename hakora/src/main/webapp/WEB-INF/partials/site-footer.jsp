@@ -56,5 +56,28 @@
         <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" dir="ltr" class="underline underline-offset-4 hover:text-white">Rates By Exchange Rate API</a>
       </p>
     </c:if>
+
+    <%-- Photo credits for the Wikimedia Commons photos on «الرئيسية» and «رؤيتنا» (see /img/photos/CREDITS.md).
+         Their Creative Commons licenses require a credit while the photos are used: keep this list.
+         Closed by default; <details> opens it on click without JavaScript. --%>
+    <c:set var="creditWiki" value="https://commons.wikimedia.org/wiki/File:" />
+    <c:set var="creditBy3" value="https://creativecommons.org/licenses/by/3.0/" />
+    <c:set var="creditBySa4" value="https://creativecommons.org/licenses/by-sa/4.0/" />
+    <c:set var="creditLink" value="underline underline-offset-2 hover:text-white" />
+    <details class="-mt-6 text-center text-[13px] text-brand-200">
+      <summary class="mx-auto w-fit cursor-pointer list-none underline underline-offset-4 hover:text-white [&::-webkit-details-marker]:hidden" data-i18n="credits.title"></summary>
+      <ul class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <li><a href="${creditWiki}2010-08_Ramallah_57.jpg" class="${creditLink}" data-i18n="credits.home"></a> – Ralf Lotys (Sicherlich)، <a href="${creditBy3}" class="${creditLink}">CC BY 3.0</a></li>
+        <li><a href="${creditWiki}سوق_في_نابلس.jpg" class="${creditLink}" data-i18n="credits.hero"></a> – Moataz1997، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}Sora_men_al3amal_alta3awnee.jpg" class="${creditLink}" data-i18n="credits.farmer"></a> – Ih5901san، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}Nablus_souq_vegetables_113_-_Aug_2011.jpg" class="${creditLink}" data-i18n="credits.stall"></a> – Guillaume Paumier، <a href="${creditBy3}" class="${creditLink}">CC BY 3.0</a></li>
+        <li><a href="${creditWiki}Hebron_grapes.jpg" class="${creditLink}" data-i18n="credits.veg"></a> – Suhaib Sarabta، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}زيت_زيتون_فلسطيني_في_المعصرة.jpg" class="${creditLink}" data-i18n="credits.oil"></a> – M sh شراونة محمد، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}زيتون_نبالي_بلدي_أو_رومي_معد_للكبيس_أو_رصيص.jpg" class="${creditLink}" data-i18n="credits.makdous"></a> – M sh شراونة محمد، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}زعتر_مجفف.jpg" class="${creditLink}" data-i18n="credits.mouneh"></a> – M sh شراونة محمد، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+        <li><a href="${creditWiki}زراعة_أشجار_زيتون.jpg" class="${creditLink}" data-i18n="credits.hands"></a> – M sh شراونة محمد، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
+      </ul>
+      <p class="mt-2" data-i18n="credits.note"></p>
+    </details>
   </div>
 </footer>
