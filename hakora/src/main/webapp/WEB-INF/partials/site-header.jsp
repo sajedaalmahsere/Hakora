@@ -99,7 +99,7 @@
 
       <c:choose>
         <c:when test="${signedIn}">
-          <!-- Account menu (desktop): opens «لوحة التحكم» + «تسجيل الخروج». <details> works without JavaScript. -->
+          <!-- Account menu (desktop): opens «ملفي الشخصي» + «تسجيل الخروج». <details> works without JavaScript. -->
           <details class="relative hidden nav:block">
             <summary class="flex h-10 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-hk-strong bg-white pe-3 ps-[5px] text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
               <span class="grid h-[30px] w-[30px] place-items-center rounded-full bg-hk-pale text-[13px] font-semibold text-hk-ink" aria-hidden="true"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
@@ -107,7 +107,8 @@
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="hk-card absolute end-0 top-[48px] z-40 flex min-w-[210px] flex-col p-2">
-              <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="nav.dashboard"></a>
+              <%-- «ملفي الشخصي»: each role has its own profile page (BuyerController / SellerController) --%>
+              <a href="${ctx}${isSeller ? '/seller/profile' : '/buyer/profile'}" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="nav.myProfile"></a>
               <form action="${ctx}/logout" method="post">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 <button type="submit" class="flex h-11 w-full items-center rounded-full px-4 text-[15px] font-medium text-hk-danger hover:bg-hk-pink" data-i18n="nav.logout"></button>
