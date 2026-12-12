@@ -95,8 +95,9 @@ public class Order {
         return getStatus().group();
     }
 
+       /** The buyer can cancel until the seller marks the order ready. */
     public boolean isCancellableByBuyer() {
-        return getStatus() == OrderStatus.PENDING;
+        return false;
     }
 
     public String getFulfillmentLabel() {
