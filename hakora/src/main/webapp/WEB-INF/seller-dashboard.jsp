@@ -36,7 +36,7 @@
     <!-- New orders alert -->
     <c:if test="${newOrderCount > 0}">
       <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300 bg-cream-100 px-4 py-3.5">
-        <span class="min-w-0 flex-1 basis-52 font-semibold text-amber-900">لديك ${newOrderCount} طلبات جديدة بانتظار القبول أو الرفض.</span>
+        <span class="min-w-0 flex-1 basis-52 font-semibold text-amber-900">لديك ${newOrderCount} طلبات جديدة قيد التحضير.</span>
         <a href="${ctx}/seller/orders?filter=new" class="grid h-10 place-items-center rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white transition hover:bg-brand-800">راجع الطلبات</a>
       </div>
     </c:if>
