@@ -120,8 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const emptyText   = $('emptyText');
   const emptyClear  = $('emptyClearSearch');
 
-  const CHIP_ON  = ['border-brand-700', 'bg-brand-700', 'text-white'];
-  const CHIP_OFF = ['border-brand-200', 'bg-white', 'text-brand-900'];
+  const CHIP_ON  = ['border-hk-green', 'bg-hk-green', 'text-white'];
+  const CHIP_OFF = ['border-hk-line', 'bg-white', 'text-hk-ink'];
 
   /* ---------- Read each card once ---------- */
   const items = cards.map((el) => ({
