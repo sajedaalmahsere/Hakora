@@ -8,6 +8,7 @@
 
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
+                    (sellers: sellerOverview | sellerProducts | sellerOrders | sellerStore | products)
 
   Reads (userName is saved by LoginSuccessHandler after login, for display only):
     pageContext.request.userPrincipal – not null when signed in (Spring Security)
@@ -27,6 +28,15 @@
 <c:set var="navOn" value="border-hk-green font-semibold text-hk-green" />
 <c:set var="navOff" value="border-transparent font-normal text-hk-text hover:text-hk-green" />
 <c:set var="iconBtn" value="grid h-11 w-11 place-items-center rounded-full border border-hk-strong bg-white text-hk-ink transition hover:bg-hk-soft" />
+<%-- Nav links as activeNav:path:i18n key. Sellers get their own links (and no cart); everyone else the store links. --%>
+<c:choose>
+  <c:when test="${isSeller}">
+    <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.products" />
+  </c:when>
+  <c:otherwise>
+    <c:set var="navItems" value="home:/:nav.home,products:/products:nav.products,vision:/vision:nav.vision" />
+  </c:otherwise>
+</c:choose>
 
 <header class="sticky top-0 z-30 border-b border-hk-line bg-[rgba(245,250,246,.9)] backdrop-blur">
   <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-5 lg:px-10">
@@ -41,11 +51,12 @@
       <span class="text-[22px] font-semibold text-hk-ink" data-i18n="brand.name">حاكورة</span>
     </a>
 
-    <!-- Desktop links -->
+    <!-- Desktop links (the same list is used by the mobile menu) -->
     <nav class="hidden items-center gap-4 text-[15px] nav:flex xl:gap-6" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
-      <a href="${ctx}/" class="${navLink} ${activeNav == 'home' ? navOn : navOff}" ${activeNav == 'home' ? 'aria-current="page"' : ''} data-i18n="nav.home"></a>
-      <a href="${ctx}/products" class="${navLink} ${activeNav == 'products' ? navOn : navOff}" ${activeNav == 'products' ? 'aria-current="page"' : ''} data-i18n="nav.products"></a>
-      <a href="${ctx}/vision" class="${navLink} ${activeNav == 'vision' ? navOn : navOff}" ${activeNav == 'vision' ? 'aria-current="page"' : ''} data-i18n="nav.vision"></a>
+      <c:forTokens var="navItem" delims="," items="${navItems}">
+        <c:set var="navParts" value="${fn:split(navItem, ':')}" />
+        <a href="${ctx}${navParts[1]}" class="${navLink} ${activeNav == navParts[0] ? navOn : navOff}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''} data-i18n="${navParts[2]}"></a>
+      </c:forTokens>
     </nav>
 
     <div class="ms-auto flex items-center gap-2">
@@ -87,7 +98,8 @@
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </a>
 
-      <!-- Cart pill: bag icon + «السلة» + count (desktop); icon + count (mobile) -->
+      <!-- Cart pill: bag icon + «السلة» + count (desktop); icon + count (mobile). Not for sellers. -->
+      <c:if test="${not isSeller}">
       <a href="${ctx}/cart" class="hidden h-[46px] items-center gap-2 rounded-full bg-hk-ink pe-2 ps-4 text-sm font-medium text-white transition hover:bg-hk-green nav:inline-flex">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
@@ -102,14 +114,15 @@
         <span class="sr-only" data-i18n="nav.cart"></span>
         <span class="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-hk-honey px-1 text-[11px] font-semibold text-hk-ink">${cartCount}</span>
       </a>
+      </c:if>
 
       <c:choose>
         <c:when test="${signedIn}">
           <!-- Account menu (desktop): opens «لوحة التحكم» + «تسجيل الخروج». <details> works without JavaScript. -->
           <details class="relative hidden nav:block">
-            <summary class="flex h-[46px] cursor-pointer list-none items-center gap-2 rounded-full border border-hk-strong bg-white pe-3 ps-1.5 text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
+            <summary class="flex h-[46px] cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-hk-strong bg-white pe-3 ps-1.5 text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
               <span class="grid h-8 w-8 place-items-center rounded-full bg-hk-pale text-[13px] font-semibold text-hk-ink" aria-hidden="true"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
-              <c:out value="${sessionScope.userName}" />
+              <span class="hidden max-w-[9rem] truncate xl:inline"><c:out value="${sessionScope.userName}" /></span>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="hk-card absolute end-0 top-[54px] z-40 flex min-w-[210px] flex-col p-2">
@@ -141,9 +154,10 @@
 
   <!-- Mobile menu (site.js shows / hides it) -->
   <nav id="mobileMenu" class="hidden flex-col gap-1 border-t border-hk-line px-5 pb-5 pt-2 text-[15px] nav:hidden" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
-    <a href="${ctx}/" class="rounded-full px-4 py-2.5 ${activeNav == 'home' ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" data-i18n="nav.home"></a>
-    <a href="${ctx}/products" class="rounded-full px-4 py-2.5 ${activeNav == 'products' ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" data-i18n="nav.products"></a>
-    <a href="${ctx}/vision" class="rounded-full px-4 py-2.5 ${activeNav == 'vision' ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" data-i18n="nav.vision"></a>
+    <c:forTokens var="navItem" delims="," items="${navItems}">
+      <c:set var="navParts" value="${fn:split(navItem, ':')}" />
+      <a href="${ctx}${navParts[1]}" class="rounded-full px-4 py-2.5 ${activeNav == navParts[0] ? 'bg-hk-soft font-semibold text-hk-green' : 'text-hk-text'}" ${activeNav == navParts[0] ? 'aria-current="page"' : ''} data-i18n="${navParts[2]}"></a>
+    </c:forTokens>
 
     <div class="mt-2 grid grid-cols-2 gap-2.5">
       <c:choose>
