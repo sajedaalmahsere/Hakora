@@ -23,8 +23,8 @@ import jakarta.servlet.http.HttpSession;
 /**
  * The shopping cart page (WEB-INF/cart.jsp) and its three actions: add, update quantity, remove.
  *
- * Only buyers can use the cart. Every method loads the signed-in user from the database and checks
- * the BUYER role (the session only holds the user id). All POST methods end with a redirect
+ * Buyers and sellers can use the cart (a seller buys from OTHER sellers). Every method loads the signed-in user
+ * from the database and checks the role (the session only holds the user id). All POST methods end with a redirect
  * ("Post/Redirect/Get"), so refreshing the page never sends the form twice.
  */
 @Controller
@@ -46,12 +46,12 @@ public class CartController {
         return catalogService.getCategories();
     }
 
-    /** The signed-in buyer, or null (not signed in, or not a buyer). */
+    /** The signed-in shopper (a buyer, or a seller buying from other sellers), or null. */
     private User currentBuyer(Principal principal) {
         if (principal == null) {
             return null;
         }
-        return userService.getBuyer(principal.getName()); // principal.getName() is the email
+        return userService.getShopper(principal.getName()); // principal.getName() is the email
     }
 
     /** Where to send someone who may not use the cart. */
@@ -99,11 +99,13 @@ public class CartController {
     public String add(@RequestParam("productId") Long productId,
                       @RequestParam(value = "quantity", defaultValue = "1") String quantity,
                       Principal principal, HttpSession session, RedirectAttributes flash) {
-        if (currentBuyer(principal) == null) {
+        User shopper = currentBuyer(principal);
+        if (shopper == null) {
             return notBuyer();
         }
         Integer qty = parseQuantity(quantity);
-        String error = qty == null ? "أدخل كمية صحيحة." : cartService.addItem(session, productId, qty);
+        // addItem also refuses a seller's own product (checked here on the server, not only hidden in the page)
+        String error = qty == null ? "أدخل كمية صحيحة." : cartService.addItem(session, productId, qty, shopper);
         if (error != null) {
             flash.addFlashAttribute("error", error);
             // Back to the product page – unless the product can't be shown (deleted / hidden): that page

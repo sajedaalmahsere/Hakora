@@ -74,6 +74,8 @@
     'لوحة تحكم المشتري': 'Buyer dashboard', 'حساب مشترٍ': 'Buyer account', 'أقسام لوحة التحكم': 'Dashboard sections',
     'نظرة عامة': 'Overview', 'طلباتي': 'My orders', 'عناويني': 'My addresses', 'حسابي': 'My account',
     'تسجيل الخروج': 'Logout',
+    /* seller buying from other sellers: menu title + the server's refusal (CartService.OWN_PRODUCT_ERROR) */
+    'مشترياتي': 'My purchases', 'ما بتقدر تشتري منتجك.': "You can't buy your own product.",
 
     /* ---- buyer: overview ---- */
     'من هنا تتابع طلباتك وعناوينك وبيانات حسابك.': 'Follow your orders, addresses and account details from here.',

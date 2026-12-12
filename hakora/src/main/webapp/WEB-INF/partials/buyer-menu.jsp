@@ -12,15 +12,21 @@
   «تسجيل الخروج» is a POST form (logging out changes data, so it is not a plain link).
   TODO (needs an ERD change that is not approved yet): notifications page / bell – not in the menu.
 --%>
+<%-- A seller who buys from other sellers sees only «مشترياتي» and «عناويني»: the buyer overview and
+     profile are buyer-only (SecurityConfig), a seller has their own dashboard and store profile. --%>
+<c:set var="menuIsSeller" value="${pageContext.request.isUserInRole('SELLER')}" />
+<c:set var="menuItems" value="${menuIsSeller
+    ? 'orders:orders:مشترياتي,addresses:addresses:عناويني'
+    : 'overview:dashboard:نظرة عامة,orders:orders:طلباتي,addresses:addresses:عناويني,profile:profile:ملفي الشخصي'}" />
 <c:set var="menuOn" value="bg-hk-green text-white" />
 <c:set var="menuOff" value="text-hk-text hover:bg-hk-soft" />
 <aside id="buyerMenu" class="w-full shrink-0 lg:sticky lg:top-[88px] lg:w-64" aria-labelledby="buyerMenuTitle">
   <div class="rounded-[24px] bg-white shadow-card p-2 lg:p-3">
-    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 text-lg font-semibold text-hk-green lg:not-sr-only lg:block">لوحة المشتري</h2>
+    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 text-lg font-semibold text-hk-green lg:not-sr-only lg:block">${menuIsSeller ? 'مشترياتي' : 'لوحة المشتري'}</h2>
 
     <ul class="flex gap-1.5 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible">
       <%-- tab:url:label --%>
-      <c:forTokens var="entry" delims="," items="overview:dashboard:نظرة عامة,orders:orders:طلباتي,addresses:addresses:عناويني,profile:profile:ملفي الشخصي">
+      <c:forTokens var="entry" delims="," items="${menuItems}">
         <c:set var="parts" value="${fn:split(entry, ':')}" />
         <li class="shrink-0">
           <a href="${ctx}/buyer/${parts[1]}" ${buyerTab == parts[0] ? 'aria-current="page"' : ''}
