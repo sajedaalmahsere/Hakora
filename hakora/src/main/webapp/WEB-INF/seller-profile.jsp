@@ -7,8 +7,8 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="ملفي الشخصي | حاكورة" />
-<c:set var="fieldCls" value="h-12 w-full rounded-xl border border-brand-200 bg-brand-50 px-3.5 text-base text-brand-900 transition hover:border-brand-500/60 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-200" />
-<c:set var="errorCls" value="h-12 w-full rounded-xl border border-red-400 bg-red-50 px-3.5 text-base text-brand-900 focus:outline-none focus:ring-4 focus:ring-red-200" />
+<c:set var="fieldCls" value="h-12 w-full rounded-xl border border-hk-strong bg-white px-3.5 text-base text-hk-ink transition hover:border-hk-mint focus:border-hk-green2 focus:bg-white focus:outline-none focus:ring-4 focus:ring-hk-pale" />
+<c:set var="errorCls" value="h-12 w-full rounded-xl border border-hk-danger bg-hk-pink px-3.5 text-base text-hk-ink focus:outline-none focus:ring-4 focus:ring-hk-danger/20" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -25,34 +25,34 @@
 
     <header>
       <div class="flex flex-wrap items-center gap-3">
-        <h1 class="heading text-3xl font-bold leading-tight text-brand-700">ملفي الشخصي</h1>
-        <span class="rounded-md bg-amber-300 px-2.5 text-xs font-bold leading-6 text-brand-900">بائع</span>
+        <h1 class="heading text-3xl font-semibold leading-tight text-hk-green">ملفي الشخصي</h1>
+        <span class="rounded-full bg-hk-honey px-3 text-xs font-semibold leading-6 text-hk-ink">بائع</span>
       </div>
-      <p class="mt-1.5 text-brand-600/80">يظهر اسمك ورقم هاتفك للمشتري مع كل طلب.</p>
+      <p class="mt-1.5 text-hk-muted">يظهر اسمك ورقم هاتفك للمشتري مع كل طلب.</p>
     </header>
 
     <form:form modelAttribute="profileForm" action="${ctx}/seller/profile" method="post" novalidate="novalidate"
-               cssClass="flex max-w-xl flex-col gap-5 rounded-2xl border border-brand-100 bg-white p-4 sm:p-6">
+               cssClass="flex max-w-xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-4 sm:p-6">
       <div class="flex flex-col gap-2">
         <form:label path="fullName" cssClass="text-sm font-semibold">الاسم الكامل</form:label>
         <form:input path="fullName" autocomplete="name" dir="auto" maxlength="100" cssClass="${fieldCls}" cssErrorClass="${errorCls}" aria-describedby="fullName.errors" />
-        <form:errors path="fullName" cssClass="text-sm text-red-700" />
+        <form:errors path="fullName" cssClass="text-sm text-hk-danger" />
       </div>
 
       <div class="flex flex-col gap-2">
         <label for="email" class="text-sm font-semibold">البريد الإلكتروني</label>
         <input id="email" type="email" value="<c:out value='${seller.email}'/>" readonly dir="ltr" aria-describedby="emailHelp"
-               class="h-12 w-full cursor-not-allowed rounded-xl border border-brand-100 bg-brand-100/50 px-3.5 text-start text-brand-600">
-        <span id="emailHelp" class="text-sm text-brand-600/80">لا يمكن تغيير البريد الإلكتروني.</span>
+               class="h-12 w-full cursor-not-allowed rounded-xl border border-hk-divider bg-hk-pale/50 px-3.5 text-start text-hk-green2">
+        <span id="emailHelp" class="text-sm text-hk-muted">لا يمكن تغيير البريد الإلكتروني.</span>
       </div>
 
       <div class="flex flex-col gap-2">
         <form:label path="phone" cssClass="text-sm font-semibold">رقم الهاتف</form:label>
         <form:input path="phone" type="tel" autocomplete="tel" dir="ltr" cssClass="${fieldCls} text-start" cssErrorClass="${errorCls} text-start" aria-describedby="phone.errors" />
-        <form:errors path="phone" cssClass="text-sm text-red-700" />
+        <form:errors path="phone" cssClass="text-sm text-hk-danger" />
       </div>
 
-      <button type="submit" class="h-12 self-start rounded-xl bg-brand-700 px-6 text-[15px] font-semibold text-white transition hover:bg-brand-800">حفظ التغييرات</button>
+      <button type="submit" class="min-h-[52px] self-start rounded-full bg-hk-green px-6 text-[15px] font-semibold text-white transition hover:bg-hk-ink">حفظ التغييرات</button>
     </form:form>
   </main>
 </div>

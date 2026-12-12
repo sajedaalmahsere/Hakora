@@ -10,6 +10,7 @@
          latestProducts (max 3), sellerTab = overview, categories (footer)
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="activeNav" value="sellerOverview" />
 <c:set var="pageTitle" value="لوحة البائع | حاكورة" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -27,74 +28,74 @@
 
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="heading text-3xl font-bold leading-tight text-brand-700">أهلاً، <c:out value="${seller.fullName}" /></h1>
-        <p class="mt-1.5 text-brand-600/80">هذا ملخص متجرك اليوم.</p>
+        <h1 class="heading text-3xl font-semibold leading-tight text-hk-green">أهلاً، <c:out value="${seller.fullName}" /></h1>
+        <p class="mt-1.5 text-hk-muted">هذا ملخص متجرك اليوم.</p>
       </div>
-      <a href="${ctx}/seller/products/new" class="grid h-12 place-items-center rounded-xl bg-brand-700 px-5 text-[15px] font-semibold text-white transition hover:bg-brand-800">+ إضافة منتج</a>
+      <a href="${ctx}/seller/products/new" class="grid min-h-[52px] place-items-center rounded-full bg-hk-green px-5 text-[15px] font-semibold text-white transition hover:bg-hk-ink">+ إضافة منتج</a>
     </header>
 
     <!-- New orders alert -->
     <c:if test="${newOrderCount > 0}">
-      <div class="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-300 bg-cream-100 px-4 py-3.5">
-        <span class="min-w-0 flex-1 basis-52 font-semibold text-amber-900">لديك ${newOrderCount} طلبات جديدة قيد التحضير.</span>
-        <a href="${ctx}/seller/orders?filter=new" class="grid h-10 place-items-center rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white transition hover:bg-brand-800">راجع الطلبات</a>
+      <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-hk-cream px-4 py-3.5">
+        <span class="min-w-0 flex-1 basis-52 font-semibold text-hk-amber">لديك ${newOrderCount} طلبات جديدة قيد التحضير.</span>
+        <a href="${ctx}/seller/orders?filter=new" class="grid min-h-[42px] place-items-center rounded-full bg-hk-green px-4 text-sm font-semibold text-white transition hover:bg-hk-ink">راجع الطلبات</a>
       </div>
     </c:if>
 
     <!-- Counts -->
     <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       <%-- url:label:count --%>
-      <a href="${ctx}/seller/products" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">إجمالي المنتجات</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${productCount}</span>
+      <a href="${ctx}/seller/products" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">إجمالي المنتجات</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-green">${productCount}</span>
       </a>
-      <a href="${ctx}/seller/products?status=active" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">منتجات نشطة</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${activeCount}</span>
+      <a href="${ctx}/seller/products?status=active" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">منتجات نشطة</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-green">${activeCount}</span>
       </a>
-      <a href="${ctx}/seller/products?status=out" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">نفدت كميتها</span>
-        <span class="mt-1 block text-3xl font-bold text-red-700">${outCount}</span>
+      <a href="${ctx}/seller/products?status=out" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">نفدت كميتها</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-danger">${outCount}</span>
       </a>
-      <a href="${ctx}/seller/orders?filter=new" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">طلبات جديدة</span>
-        <span class="mt-1 block text-3xl font-bold text-amber-900">${newOrderCount}</span>
+      <a href="${ctx}/seller/orders?filter=new" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">طلبات جديدة</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-amber">${newOrderCount}</span>
       </a>
-      <a href="${ctx}/seller/orders?filter=progress" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">قيد التنفيذ</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${progressCount}</span>
+      <a href="${ctx}/seller/orders?filter=progress" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">قيد التنفيذ</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-green">${progressCount}</span>
       </a>
-      <a href="${ctx}/seller/orders?filter=done" class="rounded-2xl border border-brand-100 bg-white p-4 transition hover:border-brand-500/60 sm:p-5">
-        <span class="block text-sm text-brand-600/80">طلبات مكتملة</span>
-        <span class="mt-1 block text-3xl font-bold text-brand-700">${doneCount}</span>
+      <a href="${ctx}/seller/orders?filter=done" class="rounded-[24px] bg-white p-4 shadow-card transition hover:-translate-y-0.5 sm:p-5">
+        <span class="block text-sm text-hk-muted">طلبات مكتملة</span>
+        <span class="mt-1 block text-3xl font-semibold text-hk-green">${doneCount}</span>
       </a>
     </div>
 
     <div class="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start">
 
       <!-- Latest orders -->
-      <section aria-labelledby="latestOrdersTitle" class="flex flex-col rounded-2xl border border-brand-100 bg-white p-4 sm:p-5">
+      <section aria-labelledby="latestOrdersTitle" class="flex flex-col rounded-[24px] bg-white shadow-card p-4 sm:p-5">
         <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="latestOrdersTitle" class="text-lg font-bold text-brand-700">أحدث الطلبات</h2>
+          <h2 id="latestOrdersTitle" class="text-lg font-semibold text-hk-green">أحدث الطلبات</h2>
           <c:if test="${not empty latestOrders}">
-            <a href="${ctx}/seller/orders?filter=all" class="text-[15px] font-semibold text-brand-700 underline-offset-4 hover:underline">كل الطلبات</a>
+            <a href="${ctx}/seller/orders?filter=all" class="text-[15px] font-semibold text-hk-green underline-offset-4 hover:underline">كل الطلبات</a>
           </c:if>
         </div>
         <c:choose>
           <c:when test="${empty latestOrders}">
-            <p class="py-6 text-center text-brand-600/80">لم يصلك أي طلب بعد. عندما يطلب أحد منتجاتك ستظهر هنا.</p>
+            <p class="py-6 text-center text-hk-muted">لم يصلك أي طلب بعد. عندما يطلب أحد منتجاتك ستظهر هنا.</p>
           </c:when>
           <c:otherwise>
             <ul>
               <c:forEach var="o" items="${latestOrders}">
-                <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-brand-100 py-3 first:border-t-0">
+                <li class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hk-divider py-3 first:border-t-0">
                   <div class="flex min-w-0 flex-1 basis-40 flex-col">
-                    <span class="truncate font-bold">#${o.id} · <c:out value="${o.customer.fullName}" /></span>
-                    <span class="text-[13px] text-brand-600/80"><c:out value="${o.createdAtText}" /> · ${o.fulfillmentLabel}</span>
+                    <span class="truncate font-semibold">#${o.id} · <c:out value="${o.customer.fullName}" /></span>
+                    <span class="text-[13px] text-hk-muted"><c:out value="${o.createdAtText}" /> · ${o.fulfillmentLabel}</span>
                   </div>
-                  <span class="whitespace-nowrap font-bold"><fmt:formatNumber value="${o.totalPrice}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
+                  <span class="whitespace-nowrap font-semibold"><fmt:formatNumber value="${o.totalPrice}" minFractionDigits="0" maxFractionDigits="2" /> ₪</span>
                   <hk:order-status order="${o}" />
-                  <a href="${ctx}/seller/orders/${o.id}" class="grid h-10 place-items-center rounded-lg border border-brand-700 px-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">التفاصيل</a>
+                  <a href="${ctx}/seller/orders/${o.id}" class="grid min-h-[42px] place-items-center rounded-full border border-hk-strong px-3 text-sm font-semibold text-hk-ink transition hover:bg-hk-soft">التفاصيل</a>
                 </li>
               </c:forEach>
             </ul>
@@ -103,25 +104,25 @@
       </section>
 
       <!-- Latest products -->
-      <section aria-labelledby="latestProductsTitle" class="flex flex-col rounded-2xl border border-brand-100 bg-white p-4 sm:p-5">
+      <section aria-labelledby="latestProductsTitle" class="flex flex-col rounded-[24px] bg-white shadow-card p-4 sm:p-5">
         <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="latestProductsTitle" class="text-lg font-bold text-brand-700">أحدث المنتجات</h2>
+          <h2 id="latestProductsTitle" class="text-lg font-semibold text-hk-green">أحدث المنتجات</h2>
           <c:if test="${not empty latestProducts}">
-            <a href="${ctx}/seller/products" class="text-[15px] font-semibold text-brand-700 underline-offset-4 hover:underline">كل المنتجات</a>
+            <a href="${ctx}/seller/products" class="text-[15px] font-semibold text-hk-green underline-offset-4 hover:underline">كل المنتجات</a>
           </c:if>
         </div>
         <c:choose>
           <c:when test="${empty latestProducts}">
             <div class="flex flex-col items-center gap-3 py-6 text-center">
-              <p class="text-brand-600/80">لم تضف أي منتج بعد.</p>
-              <a href="${ctx}/seller/products/new" class="grid h-11 place-items-center rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800">أضف أول منتج</a>
+              <p class="text-hk-muted">لم تضف أي منتج بعد.</p>
+              <a href="${ctx}/seller/products/new" class="grid min-h-[42px] place-items-center rounded-full bg-hk-green px-5 text-sm font-semibold text-white transition hover:bg-hk-ink">أضف أول منتج</a>
             </div>
           </c:when>
           <c:otherwise>
             <ul>
               <c:forEach var="p" items="${latestProducts}">
-                <li class="flex items-center gap-3 border-t border-brand-100 py-3 first:border-t-0">
-                  <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-50 text-brand-200">
+                <li class="flex items-center gap-3 border-t border-hk-divider py-3 first:border-t-0">
+                  <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-hk-soft text-hk-pale">
                     <c:choose>
                       <c:when test="${not empty p.imageUrl}"><img src="<c:out value='${p.imageUrl}'/>" alt="" onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'" class="h-full w-full object-cover"></c:when>
                       <c:otherwise><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg></c:otherwise>
@@ -129,7 +130,7 @@
                   </span>
                   <div class="flex min-w-0 flex-1 flex-col">
                     <span class="truncate font-semibold"><c:out value="${p.name}" /></span>
-                    <span class="text-[13px] text-brand-600/80"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪<c:if test="${not empty p.unit}"> / <c:out value="${p.unit}" /></c:if></span>
+                    <span class="text-[13px] text-hk-muted"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪<c:if test="${not empty p.unit}"> / <c:out value="${p.unit}" /></c:if></span>
                   </div>
                   <hk:stock-badge product="${p}" />
                 </li>
