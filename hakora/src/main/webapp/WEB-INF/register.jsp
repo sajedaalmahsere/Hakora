@@ -41,8 +41,8 @@
     <section class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
 <%@ include file="/WEB-INF/partials/auth-banner.jsp" %>
 
-      <h1 class="heading text-3xl font-bold text-brand-900 sm:text-4xl" data-i18n="register.title"></h1>
-      <p class="mt-3 text-base leading-relaxed text-brand-600/80" data-i18n="register.subtitle"></p>
+      <h1 class="heading text-[32px] font-semibold leading-tight text-hk-ink sm:text-[40px]" data-i18n="register.title"></h1>
+      <p class="mt-3 text-base leading-relaxed text-hk-muted" data-i18n="register.subtitle"></p>
 
       <hk:alert key="${registerError}" />
 
@@ -51,21 +51,20 @@
 
         <!-- ========== Account type: Buyer / Seller ========== -->
         <fieldset>
-          <legend class="mb-3 text-sm font-semibold text-brand-800" data-i18n="register.typeQ"></legend>
+          <legend class="mb-3 text-sm font-semibold text-hk-ink" data-i18n="register.typeQ"></legend>
           <div class="grid grid-cols-2 gap-3">
 
             <label class="cursor-pointer">
               <input type="radio" name="role" value="BUYER" class="peer sr-only" ${isSeller ? '' : 'checked'}>
-              <span class="relative flex h-full flex-col items-start gap-2 rounded-2xl border-2 border-cream-200 bg-white p-4 text-start transition hover:border-brand-500/60 hover:shadow-card peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-200 peer-checked:[&_.icon-box]:bg-brand-700 peer-checked:[&_.icon-box]:text-white peer-checked:[&_.check]:grid">
-                <span class="icon-box grid h-11 w-11 place-items-center rounded-xl bg-brand-100 text-brand-700 transition">
+              <span class="relative flex h-full flex-col items-start gap-2 rounded-[22px] border-2 border-hk-divider bg-white p-4 text-start transition hover:border-hk-mint hover:shadow-card peer-checked:border-hk-green peer-checked:bg-hk-soft peer-focus-visible:ring-4 peer-focus-visible:ring-hk-pale peer-checked:[&_.icon-box]:bg-hk-green peer-checked:[&_.icon-box]:text-white peer-checked:[&_.check]:grid">
+                <span class="icon-box grid h-11 w-11 place-items-center rounded-full bg-hk-pale text-hk-green transition">
                   <!-- basket icon -->
                   <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 10h18l-2 10H5z"/><path d="m8 10 4-6 4 6"/><path d="M9 14v3M12 14v3M15 14v3"/>
                   </svg>
                 </span>
-                <span class="font-bold" data-i18n="register.buyer"></span>
-                <span class="text-sm leading-relaxed text-brand-600/80" data-i18n="register.buyerDesc"></span>
-                <span class="check absolute end-3 top-3 hidden h-6 w-6 place-items-center rounded-full bg-brand-700 text-white">
+                <span class="font-semibold text-hk-ink" data-i18n="register.buyer"></span>
+                <span class="check absolute end-3 top-3 hidden h-6 w-6 place-items-center rounded-full bg-hk-green text-white">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
                 </span>
               </span>
@@ -73,16 +72,15 @@
 
             <label class="cursor-pointer">
               <input type="radio" name="role" value="SELLER" class="peer sr-only" ${isSeller ? 'checked' : ''}>
-              <span class="relative flex h-full flex-col items-start gap-2 rounded-2xl border-2 border-cream-200 bg-white p-4 text-start transition hover:border-brand-500/60 hover:shadow-card peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-200 peer-checked:[&_.icon-box]:bg-brand-700 peer-checked:[&_.icon-box]:text-white peer-checked:[&_.check]:grid">
-                <span class="icon-box grid h-11 w-11 place-items-center rounded-xl bg-brand-100 text-brand-700 transition">
+              <span class="relative flex h-full flex-col items-start gap-2 rounded-[22px] border-2 border-hk-divider bg-white p-4 text-start transition hover:border-hk-mint hover:shadow-card peer-checked:border-hk-green peer-checked:bg-hk-soft peer-focus-visible:ring-4 peer-focus-visible:ring-hk-pale peer-checked:[&_.icon-box]:bg-hk-green peer-checked:[&_.icon-box]:text-white peer-checked:[&_.check]:grid">
+                <span class="icon-box grid h-11 w-11 place-items-center rounded-full bg-hk-pale text-hk-green transition">
                   <!-- shop icon -->
                   <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 9 5.5 4h13L20 9"/><path d="M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z"/><path d="M5 13v7h14v-7M10 20v-4h4v4"/>
                   </svg>
                 </span>
-                <span class="font-bold" data-i18n="register.seller"></span>
-                <span class="text-sm leading-relaxed text-brand-600/80" data-i18n="register.sellerDesc"></span>
-                <span class="check absolute end-3 top-3 hidden h-6 w-6 place-items-center rounded-full bg-brand-700 text-white">
+                <span class="font-semibold text-hk-ink" data-i18n="register.seller"></span>
+                <span class="check absolute end-3 top-3 hidden h-6 w-6 place-items-center rounded-full bg-hk-green text-white">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
                 </span>
               </span>
@@ -91,9 +89,9 @@
         </fieldset>
 
         <!-- ========== Seller type (only for sellers; register.js shows/hides it) ========== -->
-        <fieldset id="sellerType" class="${isSeller ? '' : 'hidden'} space-y-2.5 rounded-2xl border border-brand-200 bg-brand-50 p-4"
+        <fieldset id="sellerType" class="${isSeller ? '' : 'hidden'} space-y-2.5 rounded-[22px] border border-hk-line bg-hk-soft p-4"
                   aria-describedby="sellerTypeError">
-          <legend class="px-1.5 text-sm font-semibold text-brand-800" data-i18n="register.sellerQ"></legend>
+          <legend class="px-1.5 text-sm font-semibold text-hk-ink" data-i18n="register.sellerQ"></legend>
 
           <c:forEach var="opt" items="FARMER:farmer,HOME_PRODUCER:home">
             <c:set var="optValue" value="${opt.split(':')[0]}" />
@@ -101,19 +99,18 @@
             <label class="block cursor-pointer">
               <input type="radio" name="sellerType" value="${optValue}" class="peer sr-only"
                     ${sellerType == optValue or (empty sellerType and optValue == 'FARMER') ? 'checked' : ''}>
-              <span class="flex min-h-16 items-center gap-3 rounded-xl border-2 border-transparent bg-white px-4 py-2.5 text-start transition hover:border-brand-500/60 peer-checked:border-brand-700 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-200 peer-checked:[&_.ring-dot]:border-brand-700 peer-checked:[&_.dot]:block">
-                <span class="ring-dot grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-brand-500">
-                  <span class="dot hidden h-2.5 w-2.5 rounded-full bg-brand-700"></span>
+              <span class="flex min-h-[52px] items-center gap-3 rounded-full border-2 border-transparent bg-white px-5 py-2 text-start transition hover:border-hk-mint peer-checked:border-hk-green peer-focus-visible:ring-4 peer-focus-visible:ring-hk-pale peer-checked:[&_.ring-dot]:border-hk-green peer-checked:[&_.dot]:block">
+                <span class="ring-dot grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 border-hk-green2">
+                  <span class="dot hidden h-2.5 w-2.5 rounded-full bg-hk-green"></span>
                 </span>
                 <span class="flex flex-col gap-0.5">
                   <span class="font-semibold" data-i18n="register.${optKey}"></span>
-                  <span class="text-[13px] leading-normal text-brand-600/80" data-i18n="register.${optKey}Desc"></span>
                 </span>
               </span>
             </label>
           </c:forEach>
 
-          <p id="sellerTypeError" class="hidden items-center gap-1.5 text-sm text-red-600" aria-live="polite">
+          <p id="sellerTypeError" class="hidden items-center gap-1.5 text-sm text-hk-danger" aria-live="polite">
             <span data-msg></span>
           </p>
         </fieldset>
@@ -141,17 +138,17 @@
 
         <!-- ========== Terms ========== -->
         <div>
-          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-brand-800">
+          <label class="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-hk-ink">
             <input id="terms" type="checkbox" name="terms" aria-describedby="termsError"
-                   class="mt-1 h-4 w-4 shrink-0 accent-brand-700">
+                   class="mt-1 h-4 w-4 shrink-0 accent-hk-green">
             <span>
               <span data-i18n="register.terms1"></span>
-              <a href="${ctx}/terms" target="_blank" class="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-900" data-i18n="register.terms2"></a>
+              <a href="${ctx}/terms" target="_blank" class="font-semibold text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="register.terms2"></a>
               <span data-i18n="register.terms3"></span>
-              <a href="${ctx}/privacy" target="_blank" class="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-900" data-i18n="register.terms4"></a>
+              <a href="${ctx}/privacy" target="_blank" class="font-semibold text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="register.terms4"></a>
             </span>
           </label>
-          <p id="termsError" class="mt-1 hidden items-center gap-1.5 text-sm text-red-600" aria-live="polite">
+          <p id="termsError" class="mt-1 hidden items-center gap-1.5 text-sm text-hk-danger" aria-live="polite">
             <span data-msg></span>
           </p>
         </div>
@@ -159,9 +156,9 @@
         <hk:submit idleKey="register.submit" loadingKey="register.loading" />
       </form>
 
-      <p class="mt-8 text-center text-sm text-brand-600/80">
+      <p class="mt-8 text-center text-sm text-hk-muted">
         <span data-i18n="register.haveAccount"></span>
-        <a href="${ctx}/login" class="font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900" data-i18n="register.signIn"></a>
+        <a href="${ctx}/login" class="font-semibold text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="register.signIn"></a>
       </p>
     </section>
 
