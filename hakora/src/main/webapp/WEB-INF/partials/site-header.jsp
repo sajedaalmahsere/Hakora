@@ -54,15 +54,18 @@
 
       <%-- Currency (desktop). Only on pages whose controller put today's rates in the model
            (home, products, product page) and only when the rates are known. Display only: see currency.js --%>
-      <c:if test="${showCurrency}">
-        <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
-                class="hidden h-10 cursor-pointer rounded-full border border-brand-200 bg-white px-3 text-sm font-medium transition hover:bg-brand-50 lg:block"
-                data-i18n-aria="nav.currency" aria-label="العملة">
-          <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
-          <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
-          <option value="USD" data-i18n="currency.USD">دولار أمريكي ($)</option>
-          <option value="EUR" data-i18n="currency.EUR">يورو (€)</option>
-        </select>
+       <c:if test="${showCurrency}">
+        <div class="relative hidden lg:block">
+          <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
+                  class="h-10 cursor-pointer appearance-none rounded-full border border-brand-200 bg-white ps-4 pe-9 text-sm font-medium transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  data-i18n-aria="nav.currency" aria-label="العملة">
+            <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
+            <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
+            <option value="USD" data-i18n="currency.USD">دولار أمريكي ($)</option>
+            <option value="EUR" data-i18n="currency.EUR">يورو (€)</option>
+          </select>
+          <svg class="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </c:if>
 
       <!-- Cart -->
