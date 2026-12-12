@@ -27,7 +27,7 @@
   <script src="${ctx}/js/products.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="products.pageTitle">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-title-key="products.pageTitle">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main>

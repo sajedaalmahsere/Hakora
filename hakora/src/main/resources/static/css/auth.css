@@ -1,8 +1,26 @@
-/* Shared styles for the login / register pages (things awkward to do with Tailwind utilities). */
+/* Shared styles for the login / register pages – "fresh market" design
+   (things awkward to do with Tailwind utilities). */
 
-/* English headings use a serif font, Arabic keeps the Arabic font. */
-html[lang="en"] .heading {
-  font-family: "Noto Serif", serif;
+body {
+  background: #F5FAF6;
+  color: #1F2A24;
+}
+
+/* Headings: Readex Pro 600 (Arabic and English) */
+.heading,
+h1, h2, h3 {
+  font-weight: 600;
+}
+
+/* Focus ring: 2px green outline, only when using the keyboard */
+:focus-visible {
+  outline: 2px solid #285943;
+  outline-offset: 2px;
+}
+
+/* The olive art (static/img/olive-paper-art.svg) is drawn for RTL: mirror it on English pages. */
+[dir="ltr"] .auth-art {
+  transform: scaleX(-1);
 }
 
 /* Hide the browser's built-in password reveal button (Edge) – we have our own. */
@@ -28,4 +46,8 @@ input[type="password"]::-ms-clear {
 /* Prevent a flash of untranslated text before i18n.js runs */
 html:not(.i18n-ready) [data-i18n] {
   visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }

@@ -10,7 +10,7 @@
 <c:if test="${not empty key}">
   <c:choose>
     <c:when test="${type == 'success'}">
-      <div role="status" class="mt-6 flex items-start gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800">
+      <div role="status" class="mt-6 flex items-start gap-2 rounded-2xl bg-hk-pale px-4 py-3 text-sm text-hk-ink">
         <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
         </svg>
@@ -18,7 +18,7 @@
       </div>
     </c:when>
     <c:otherwise>
-      <div role="alert" class="mt-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      <div role="alert" class="mt-6 flex items-start gap-2 rounded-2xl bg-hk-pink px-4 py-3 text-sm text-hk-danger">
         <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>
         </svg>

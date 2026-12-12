@@ -14,7 +14,7 @@
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 </head>
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-5 py-20 text-center sm:py-28">
