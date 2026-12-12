@@ -24,7 +24,7 @@
   <script src="${ctx}/js/login.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-cream-50 font-sans text-brand-900 antialiased" data-title-key="login.pageTitle">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-title-key="login.pageTitle">
 <div class="min-h-screen lg:grid lg:grid-cols-2">
 
   <!-- ===================== FORM SIDE ===================== -->

@@ -32,7 +32,7 @@
   <script src="${ctx}/js/home.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="home.pageTitle">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-title-key="home.pageTitle">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main>

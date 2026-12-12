@@ -37,7 +37,7 @@
   <script src="${ctx}/js/product-details.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-product-name="<c:out value='${p.name}'/>">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-product-name="<c:out value='${p.name}'/>">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-7xl flex-col gap-10 px-5 pb-16 pt-5 lg:gap-16 lg:px-10 lg:pb-24">

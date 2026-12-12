@@ -24,7 +24,7 @@
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 <%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
-<body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">

@@ -13,12 +13,12 @@
   const POLL_MS = 3000;                                  // how often to ask (milliseconds)
 
   // Badge colours: the same classes as status-badge.tag
-  const BADGE = 'inline-flex items-center whitespace-nowrap rounded-full px-3 text-[13px] font-semibold leading-7 ';
+  const BADGE = 'hk-chip hk-dot ';
   const COLORS = {
-    pending: 'bg-[#F2C078] text-[#292D27]',
-    active: 'bg-[#E3F0E8] text-[#1E4433]',
-    done: 'bg-[#285943] text-white',
-    cancelled: 'bg-[#A63A2E]/10 text-[#A63A2E]',
+    pending: 'bg-hk-honey text-hk-ink',
+    active: 'bg-hk-pale text-hk-ink',
+    done: 'bg-hk-green text-white',
+    cancelled: 'bg-hk-pink text-hk-danger',
   };
 
   // The orders on this page that are still active (the others can't change any more)

@@ -31,7 +31,7 @@
   <script src="${ctx}/js/vision.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased" data-title-key="vision.pageTitle">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-title-key="vision.pageTitle">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main>
