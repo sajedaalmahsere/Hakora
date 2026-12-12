@@ -23,13 +23,13 @@
 <c:set var="showCurrency" value="${not empty jodRate and not empty usdRate and not empty eurRate}" scope="request" />
 <c:set var="isSeller" value="${pageContext.request.isUserInRole('SELLER')}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
-<c:set var="navLink" value="border-b-2 py-1.5 transition" />
+<c:set var="navLink" value="whitespace-nowrap border-b-2 py-1.5 transition" />
 <c:set var="navOn" value="border-hk-green font-semibold text-hk-green" />
 <c:set var="navOff" value="border-transparent font-normal text-hk-text hover:text-hk-green" />
 <c:set var="iconBtn" value="grid h-11 w-11 place-items-center rounded-full border border-hk-strong bg-white text-hk-ink transition hover:bg-hk-soft" />
 
 <header class="sticky top-0 z-30 border-b border-hk-line bg-[rgba(245,250,246,.9)] backdrop-blur">
-  <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-7 lg:px-10">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-5 lg:px-10">
 
     <!-- Logo -->
     <a href="${ctx}/" class="flex shrink-0 items-center gap-2.5">
@@ -42,7 +42,7 @@
     </a>
 
     <!-- Desktop links -->
-    <nav class="hidden items-center gap-6 text-[15px] nav:flex" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
+    <nav class="hidden items-center gap-4 text-[15px] nav:flex xl:gap-6" data-i18n-aria="nav.mainMenu" aria-label="Main menu">
       <a href="${ctx}/" class="${navLink} ${activeNav == 'home' ? navOn : navOff}" ${activeNav == 'home' ? 'aria-current="page"' : ''} data-i18n="nav.home"></a>
       <a href="${ctx}/products" class="${navLink} ${activeNav == 'products' ? navOn : navOff}" ${activeNav == 'products' ? 'aria-current="page"' : ''} data-i18n="nav.products"></a>
       <a href="${ctx}/vision" class="${navLink} ${activeNav == 'vision' ? navOn : navOff}" ${activeNav == 'vision' ? 'aria-current="page"' : ''} data-i18n="nav.vision"></a>
@@ -61,7 +61,7 @@
       <c:if test="${showCurrency}">
         <div class="relative hidden nav:block">
           <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
-                  class="h-[46px] cursor-pointer appearance-none rounded-full border border-hk-strong bg-white ps-4 pe-9 text-sm font-medium text-hk-ink transition hover:bg-hk-soft"
+                  class="h-[46px] max-w-[150px] cursor-pointer xl:max-w-[190px] appearance-none truncate rounded-full border border-hk-strong bg-white ps-4 pe-9 text-sm font-medium text-hk-ink transition hover:bg-hk-soft"
                   data-i18n-aria="nav.currency" aria-label="العملة">
             <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
             <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
@@ -74,7 +74,7 @@
 
       <!-- Search pill (wide screens): opens the products page with ?q= -->
       <form action="${ctx}/products" method="get" role="search"
-            class="hidden h-[46px] w-56 items-center gap-2 rounded-full border border-hk-line bg-white pe-1.5 ps-4 shadow-card xl:flex">
+            class="hidden h-[46px] w-44 items-center gap-2 rounded-full border border-hk-line bg-white pe-1.5 ps-4 shadow-card xl:flex">
         <input type="search" name="q" autocomplete="off" data-i18n-placeholder="nav.searchPh" placeholder="ابحث…"
                data-i18n-aria="nav.search" aria-label="بحث"
                class="h-full min-w-0 flex-1 bg-transparent text-sm text-hk-text placeholder:text-hk-muted focus:outline-none">
