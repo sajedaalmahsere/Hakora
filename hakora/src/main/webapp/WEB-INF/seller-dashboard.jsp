@@ -20,8 +20,8 @@
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-16 pt-6 lg:flex-row lg:items-start lg:gap-8 lg:px-10 lg:pt-10">
-<%@ include file="/WEB-INF/partials/seller-menu.jsp" %>
+<%-- Full width (no side menu): the seller links are in the header nav, profile + logout in the account menu --%>
+<div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-16 pt-6 lg:px-10 lg:pt-10">
 
   <main class="flex min-w-0 flex-1 flex-col gap-6">
 <%@ include file="/WEB-INF/partials/flash.jsp" %>
@@ -29,7 +29,15 @@
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 class="heading text-3xl font-semibold leading-tight text-hk-green">أهلاً، <c:out value="${seller.fullName}" /></h1>
-        <p class="mt-1.5 text-hk-muted">هذا ملخص متجرك اليوم.</p>
+        <%-- The store (was the card at the top of the old side menu): avatar + name · type · city --%>
+        <p class="mt-2 flex items-center gap-2.5">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-hk-pale text-[13px] font-semibold text-hk-ink" aria-hidden="true"><c:out value="${fn:substring(seller.sellerProfile.businessName, 0, 1)}" /></span>
+          <span class="min-w-0 text-sm text-hk-muted">
+            <strong class="font-semibold text-hk-ink"><c:out value="${seller.sellerProfile.businessName}" /></strong>
+            · <span><c:choose><c:when test="${seller.sellerProfile.sellerType == 'FARMER'}">مزارع</c:when><c:otherwise>منتج منزلي</c:otherwise></c:choose></span><c:if test="${not empty seller.sellerProfile.city}"> · <span><c:out value="${seller.sellerProfile.city}" /></span></c:if>
+          </span>
+        </p>
+        <p class="mt-2 text-hk-muted">هذا ملخص متجرك اليوم.</p>
       </div>
       <a href="${ctx}/seller/products/new" class="grid min-h-[52px] place-items-center rounded-full bg-hk-green px-5 text-[15px] font-semibold text-white transition hover:bg-hk-ink">+ إضافة منتج</a>
     </header>
