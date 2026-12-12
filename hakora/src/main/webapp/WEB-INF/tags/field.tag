@@ -23,7 +23,7 @@
 <%@ attribute name="passwordToggle" type="java.lang.Boolean" description="show the eye button" %>
 
 <c:set var="hasError" value="${not empty errorKey}" />
-<c:set var="inputCls">hk-input block h-12 w-full rounded-full border text-start text-hk-text placeholder:text-hk-muted/60 transition focus:border-hk-green focus:outline-none focus:ring-4 ${empty icon ? 'ps-5' : 'ps-11'} ${passwordToggle ? 'pe-12' : 'pe-5'} ${hasError ? 'border-red-400 bg-red-50 focus:ring-red-200' : 'border-hk-strong bg-white focus:ring-hk-pale'}</c:set>
+<c:set var="inputCls">hk-input block h-12 w-full rounded-full border text-start text-hk-text placeholder:text-hk-muted/60 transition focus:border-hk-green focus:outline-none focus:ring-4 ${empty icon ? 'ps-5' : 'ps-11'} ${passwordToggle ? 'pe-12' : 'pe-5'} ${hasError ? 'border-hk-danger bg-hk-pink focus:ring-hk-danger/20' : 'border-hk-strong bg-white focus:ring-hk-pale'}</c:set>
 
 <div>
   <label for="${id}" class="mb-2 block text-sm font-medium text-hk-ink" data-i18n="${labelKey}"></label>

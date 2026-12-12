@@ -4,7 +4,7 @@
      Says it in words: low -> «باقي 3 فقط», out -> «نفد» (keys stock.* in i18n.js). --%>
 <%@ attribute name="product" required="true" type="com.axsos.hakora.model.Product" %>
 <c:set var="s" value="${product.stockStatus}" />
-<span class="hk-chip ${s == 'hidden' ? 'bg-gray-100 text-gray-700' : s == 'out' ? 'bg-hk-pink text-hk-danger' : s == 'low' ? 'bg-hk-honey text-hk-ink' : 'bg-hk-pale text-hk-ink'}">
+<span class="hk-chip ${s == 'hidden' ? 'bg-hk-divider text-hk-muted' : s == 'out' ? 'bg-hk-pink text-hk-danger' : s == 'low' ? 'bg-hk-honey text-hk-ink' : 'bg-hk-pale text-hk-ink'}">
   <c:choose>
     <c:when test="${s == 'hidden'}">مخفي</c:when>
     <c:when test="${s == 'out'}"><span data-i18n="stock.out"></span></c:when>

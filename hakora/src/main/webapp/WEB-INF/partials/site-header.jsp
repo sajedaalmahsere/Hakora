@@ -129,7 +129,7 @@
               <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="nav.dashboard"></a>
               <form action="${ctx}/logout" method="post">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                <button type="submit" class="flex h-11 w-full items-center rounded-full px-4 text-[15px] font-medium text-hk-danger hover:bg-red-50" data-i18n="nav.logout"></button>
+                <button type="submit" class="flex h-11 w-full items-center rounded-full px-4 text-[15px] font-medium text-hk-danger hover:bg-hk-pink" data-i18n="nav.logout"></button>
               </form>
             </div>
           </details>
