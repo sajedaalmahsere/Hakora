@@ -160,3 +160,22 @@ input[type="search"]::-webkit-search-cancel-button {
 
 @media (prefers-reduced-motion: reduce){.hk-ptr,.hk-ptr *{transition:none!important}}
 
+
+/* ---------- Header currency box: short label ("€ EUR") when closed ----------
+   The <select> keeps its full option names (the open list shows them). Its own text is made
+   invisible and .hk-cur-label shows the short form of the chosen option instead. Pure CSS
+   (:has + :checked), so currency.js is unchanged. Browsers without :has keep the normal select. */
+@supports selector(:has(a)) {
+  .hk-cur select { color: transparent; }
+  .hk-cur select option { color: #1B4332; }
+  .hk-cur-label { gap: 5px; }
+  [dir="rtl"] .hk-cur-label { flex-direction: row-reverse; } /* symbol first, like "€ EUR", in Arabic too */
+  .hk-cur:has(option[value="ILS"]:checked) .hk-cur-label::before { content: "\20AA"; }
+  .hk-cur:has(option[value="ILS"]:checked) .hk-cur-label::after  { content: "ILS"; }
+  .hk-cur:has(option[value="JOD"]:checked) .hk-cur-label::before { content: "JD"; }
+  .hk-cur:has(option[value="JOD"]:checked) .hk-cur-label::after  { content: "JOD"; }
+  .hk-cur:has(option[value="USD"]:checked) .hk-cur-label::before { content: "$"; }
+  .hk-cur:has(option[value="USD"]:checked) .hk-cur-label::after  { content: "USD"; }
+  .hk-cur:has(option[value="EUR"]:checked) .hk-cur-label::before { content: "\20AC"; }
+  .hk-cur:has(option[value="EUR"]:checked) .hk-cur-label::after  { content: "EUR"; }
+}
