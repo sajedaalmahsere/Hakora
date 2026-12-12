@@ -135,3 +135,28 @@ input[type="search"]::-webkit-search-cancel-button {
   background: currentColor;
   flex-shrink: 0;
 }
+
+/* Hakoura pull-to-refresh hand (new design). Add to static/css/site.css */
+.hk-ptr{position:relative;overflow:hidden;height:0;background:#EAF3EE;transition:height .55s cubic-bezier(.2,.8,.2,1)}
+.hk-ptr--reach,.hk-ptr--grab{height:200px}
+.hk-ptr--pull{height:250px}
+.hk-ptr--done{height:52px}
+.hk-ptr__hand{position:absolute;left:50%;top:0;transform:translate(-50%,-110%);transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.hk-ptr--reach .hk-ptr__hand{transform:translate(-50%,-22%)}
+.hk-ptr--grab .hk-ptr__hand{transform:translate(-50%,-14%)}
+.hk-ptr--pull .hk-ptr__hand{transform:translate(-50%,6%)}
+.hk-ptr--done .hk-ptr__hand{transform:translate(-50%,-130%);transition-duration:.45s}
+.hk-ptr__open,.hk-ptr__fist{transition:opacity .15s}
+.hk-ptr__fist{opacity:0}
+.hk-ptr--grab .hk-ptr__open,.hk-ptr--pull .hk-ptr__open{opacity:0}
+.hk-ptr--grab .hk-ptr__fist,.hk-ptr--pull .hk-ptr__fist{opacity:1}
+.hk-ptr__folds{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
+.hk-ptr--grab .hk-ptr__folds{opacity:.7}
+.hk-ptr--pull .hk-ptr__folds{opacity:1}
+.hk-ptr__done{position:absolute;bottom:14px;left:0;right:0;margin:0;text-align:center;font-size:14px;font-weight:500;color:#1B4332;opacity:0;transition:opacity .3s}
+.hk-ptr--done .hk-ptr__done{opacity:1}
+.hk-ptr__btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#55615A;font:500 13px "Readex Pro",system-ui,sans-serif;cursor:pointer}
+.hk-ptr__btn:hover{background:#E8F2EC;color:#1B4332}
+
+@media (prefers-reduced-motion: reduce){.hk-ptr,.hk-ptr *{transition:none!important}}
+
