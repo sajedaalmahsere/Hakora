@@ -15,15 +15,14 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="ملفي الشخصي | حاكورة" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
-<c:set var="fieldCls" value="h-12 w-full rounded-[10px] border border-[#D5E6DC] bg-white px-3.5 text-base text-[#292D27] transition focus:border-[#285943] focus:outline-none focus:ring-2 focus:ring-[#72A98F]" />
-<c:set var="errorCls" value="h-12 w-full rounded-[10px] border border-[#A63A2E] bg-white px-3.5 text-base text-[#292D27] focus:outline-none focus:ring-2 focus:ring-[#A63A2E]/30" />
-<c:set var="errorTextCls" value="text-sm font-medium text-[#A63A2E]" />
+<c:set var="headingCls" value="font-semibold text-hk-ink" />
+<c:set var="fieldCls" value="h-12 w-full rounded-xl border border-hk-strong bg-white px-3.5 text-base text-hk-text transition focus:border-hk-green focus:outline-none focus:ring-2 focus:ring-hk-mint" />
+<c:set var="errorCls" value="h-12 w-full rounded-xl border border-hk-danger bg-white px-3.5 text-base text-hk-text focus:outline-none focus:ring-2 focus:ring-hk-danger/30" />
+<c:set var="errorTextCls" value="text-sm font-medium text-hk-danger" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -36,18 +35,18 @@
 
     <header>
       <h1 class="${headingCls} text-3xl leading-tight">ملفي الشخصي</h1>
-      <p class="mt-1.5 text-[#5C6157]">بياناتك الشخصية كما تظهر للبائعين عند الطلب.</p>
+      <p class="mt-1.5 text-hk-muted">بياناتك الشخصية كما تظهر للبائعين عند الطلب.</p>
     </header>
 
     <form:form modelAttribute="profileForm" action="${ctx}/buyer/profile" method="post" novalidate="novalidate"
-               cssClass="flex max-w-2xl flex-col gap-5 rounded-2xl border border-[#D5E6DC] bg-white p-5 sm:p-6">
+               cssClass="flex max-w-2xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
 
       <!-- Avatar + saved name + role -->
-      <div class="flex items-center gap-4 border-b border-[#D5E6DC] pb-5">
-        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#285943] text-xl font-bold text-white" aria-hidden="true"><c:out value="${buyer.fullName.substring(0, 1)}" /></span>
+      <div class="flex items-center gap-4 border-b border-hk-divider pb-5">
+        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-hk-green text-xl font-semibold text-white" aria-hidden="true"><c:out value="${buyer.fullName.substring(0, 1)}" /></span>
         <div class="flex min-w-0 flex-col gap-1">
-          <span class="truncate text-lg font-bold"><c:out value="${buyer.fullName}" /></span>
-          <span class="self-start rounded-full bg-[#E3F0E8] px-3 text-[13px] font-semibold leading-7 text-[#1E4433]">مشترٍ</span>
+          <span class="truncate text-lg font-semibold"><c:out value="${buyer.fullName}" /></span>
+          <span class="self-start rounded-full bg-hk-pale px-3 text-[13px] font-semibold leading-7 text-hk-ink">مشترٍ</span>
         </div>
       </div>
 
@@ -61,8 +60,8 @@
         <div class="flex flex-col gap-2">
           <label for="email" class="text-sm font-semibold">البريد الإلكتروني</label>
           <input id="email" type="email" value="<c:out value='${buyer.email}'/>" readonly dir="ltr" aria-describedby="emailHelp"
-                 class="h-12 w-full cursor-not-allowed rounded-[10px] border border-[#D5E6DC] bg-[#EEF6F1] px-3.5 text-start text-[#5C6157]">
-          <span id="emailHelp" class="text-sm text-[#5C6157]">لا يمكن تغيير البريد الإلكتروني.</span>
+                 class="min-h-[52px] w-full cursor-not-allowed rounded-full border border-hk-divider bg-hk-soft px-3.5 text-start text-hk-muted">
+          <span id="emailHelp" class="text-sm text-hk-muted">لا يمكن تغيير البريد الإلكتروني.</span>
         </div>
 
         <div class="flex flex-col gap-2">
@@ -74,8 +73,8 @@
       </div>
 
       <div class="flex flex-wrap gap-3">
-        <button type="submit" class="h-12 rounded-[10px] bg-[#285943] px-6 text-base font-semibold text-white transition hover:bg-[#1E4433]">حفظ التغييرات</button>
-        <a href="${ctx}/buyer/profile" class="grid h-12 place-items-center rounded-[10px] border border-[#285943] bg-white px-6 text-base font-semibold text-[#285943] transition hover:bg-[#EEF6F1]">تراجع</a>
+        <button type="submit" class="min-h-[52px] rounded-full bg-hk-green px-6 text-base font-semibold text-white transition hover:bg-hk-ink">حفظ التغييرات</button>
+        <a href="${ctx}/buyer/profile" class="grid min-h-[52px] place-items-center rounded-full border border-hk-strong bg-white px-6 text-base font-semibold text-hk-ink transition hover:bg-hk-soft">تراجع</a>
       </div>
     </form:form>
   </main>
