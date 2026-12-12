@@ -1,35 +1,51 @@
-/* Hakoura pull-to-refresh (new design).
-   The hand reaches down, grabs the page, pulls it, then the page reloads so the product list is fresh.
-   - Desktop: click the "Refresh products" button.
-   - Mobile: pull down while the page is scrolled to the very top (or tap the button).
-   It only reloads the current page; it changes no data and calls no new endpoint. */
+/* Hakoura refresh hand (products page).
+   When the page was opened by a browser REFRESH – F5, Ctrl+R, the reload button, or the phone
+   browser's own pull-to-refresh – the hand reaches down, grabs the page, pulls it and says
+   «تم تحديث المنتجات». The page is already fresh at that moment, so nothing is reloaded here.
+   A normal visit (a link, typing the URL, the back button) shows nothing.
+   It changes no data and calls no endpoint. The stages are CSS classes on #hkPtr (see site.css). */
 (function () {
   var box = document.getElementById('hkPtr');
-  var btn = document.getElementById('hkPtrBtn');
-  if (!box) return;
-  var busy = false;
-  function set(stage) { box.className = 'hk-ptr' + (stage ? ' hk-ptr--' + stage : ''); }
-  function run() {
-    if (busy) return;
-    busy = true;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { window.location.reload(); return; }
-    set('reach');
-    setTimeout(function () { set('grab'); }, 900);
-    setTimeout(function () { set('pull'); }, 1500);
-    setTimeout(function () { set('done'); }, 2500);
-    setTimeout(function () { window.location.reload(); }, 3100);
+  if (!box) {
+    return;
   }
-  if (btn) btn.addEventListener('click', run);
 
-  // Touch pull gesture (mobile)
-  var startY = null;
-  window.addEventListener('touchstart', function (e) {
-    startY = (window.scrollY === 0 && e.touches.length === 1) ? e.touches[0].clientY : null;
-  }, { passive: true });
-  window.addEventListener('touchmove', function (e) {
-    if (startY === null || busy) return;
-    if (e.touches[0].clientY - startY > 90) { startY = null; run(); }
-  }, { passive: true });
-  window.addEventListener('touchend', function () { startY = null; }, { passive: true });
+  // Was this page opened by a reload? (Navigation Timing; the old API for older browsers)
+  var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  var isReload = nav ? nav.type === 'reload'
+                     : (performance.navigation && performance.navigation.type === 1);
+  if (!isReload) {
+    return;
+  }
+
+  // People who asked the system for less motion get no animation.
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    return;
+  }
+
+  // The browser put the visitor back further down the page (where they were before the refresh):
+  // the hand at the top would not be seen, and growing it would push the page around.
+  if (window.scrollY > 0) {
+    return;
+  }
+
+  // After a reload the browser keeps the content where it was ("scroll anchoring"): while the box at
+  // the top grows, it would scroll the page down by the same amount and the top of the page would be
+  // hidden under the header. Switch that off on <body> only while the hand plays, then put it back.
+  var root = document.body;
+  var oldAnchor = root.style.overflowAnchor;
+  root.style.overflowAnchor = 'none';
+
+  /** Shows one stage of the hand ('' = hidden again). */
+  function set(stage) {
+    box.className = 'hk-ptr' + (stage ? ' hk-ptr--' + stage : '');
+  }
+
+  set('reach');                                            // 0 ms: the hand reaches down
+  setTimeout(function () { set('grab'); }, 900);           // closes into a fist
+  setTimeout(function () { set('pull'); }, 1500);          // pulls the page down
+  setTimeout(function () { set('done'); }, 2500);          // «تم تحديث المنتجات»
+  setTimeout(function () { set(''); }, 3700);              // hidden again
+  setTimeout(function () { root.style.overflowAnchor = oldAnchor; }, 4400); // after the box has closed
 })();
