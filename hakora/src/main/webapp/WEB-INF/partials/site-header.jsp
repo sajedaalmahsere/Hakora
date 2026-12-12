@@ -3,8 +3,9 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%--
   Site navbar (all store pages) – "fresh market" design.
-  [logo] [links] … [language] [currency] [search pill] [cart pill] [account / login + register]
-  Below 1080px (Tailwind "nav" screen): logo + search icon + cart icon + menu button.
+  [logo] [links] … [language] [currency] [cart icon] [account / login + register]
+  Below 1080px (Tailwind "nav" screen): logo + cart icon + menu button.
+  No search here: the products page has its own search box.
 
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
@@ -18,7 +19,6 @@
     jodRate, usdRate, eurRate – today's rates (1 ₪ = ?), only on home / products / product page
                                 (ExchangeRateService); null when the API is down -> no currency list
 
-  The search pill is a GET form to /products with the existing "q" parameter, which products.js reads.
 --%>
 <c:set var="signedIn" value="${pageContext.request.userPrincipal != null}" />
 <c:set var="showCurrency" value="${not empty jodRate and not empty usdRate and not empty eurRate}" scope="request" />
@@ -39,7 +39,7 @@
 </c:choose>
 
 <header class="sticky top-0 z-30 border-b border-hk-line bg-[rgba(245,250,246,.9)] backdrop-blur">
-  <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-5 lg:px-10">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-8 lg:px-10">
 
     <!-- Logo -->
     <a href="${ctx}/" class="flex shrink-0 items-center gap-2.5">
@@ -59,10 +59,10 @@
       </c:forTokens>
     </nav>
 
-    <div class="ms-auto flex items-center gap-2">
+    <div class="ms-auto flex items-center gap-3">
       <!-- Language (desktop) -->
       <button type="button" data-lang-toggle
-              class="hidden h-[46px] items-center rounded-full border border-hk-strong bg-white px-4 text-sm font-medium text-hk-ink transition hover:bg-hk-soft nav:flex"
+              class="hidden h-10 items-center whitespace-nowrap rounded-full border border-hk-strong bg-white px-4 text-sm font-medium text-hk-ink transition hover:bg-hk-soft nav:flex"
               data-i18n-aria="lang.switchAria" aria-label="Switch to English">
         <span data-i18n="lang.switch">English</span>
       </button>
@@ -70,49 +70,29 @@
       <%-- Currency (desktop). Only on pages whose controller put today's rates in the model
            (home, products, product page) and only when the rates are known. Display only: see currency.js --%>
       <c:if test="${showCurrency}">
-        <div class="relative hidden nav:block">
+        <div class="hk-cur relative hidden nav:block">
           <select data-currency-select data-jod="${jodRate}" data-usd="${usdRate}" data-eur="${eurRate}"
-                  class="h-[46px] max-w-[150px] cursor-pointer xl:max-w-[190px] appearance-none truncate rounded-full border border-hk-strong bg-white ps-4 pe-9 text-sm font-medium text-hk-ink transition hover:bg-hk-soft"
+                  class="h-10 w-[104px] cursor-pointer appearance-none rounded-full border border-hk-line bg-white px-3 text-sm font-medium text-hk-ink transition hover:bg-hk-soft"
                   data-i18n-aria="nav.currency" aria-label="العملة">
             <option value="ILS" data-i18n="currency.ILS">شيكل (₪)</option>
             <option value="JOD" data-i18n="currency.JOD">دينار أردني (JOD)</option>
             <option value="USD" data-i18n="currency.USD">دولار أمريكي ($)</option>
             <option value="EUR" data-i18n="currency.EUR">يورو (€)</option>
           </select>
-          <svg class="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <%-- Short label in the closed box ("€ EUR"), picked by CSS from the chosen option: see .hk-cur in site.css --%>
+          <span class="hk-cur-label pointer-events-none absolute inset-y-0 start-3 flex items-center text-sm font-medium text-hk-ink" aria-hidden="true"></span>
+          <svg class="pointer-events-none absolute end-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-hk-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </div>
       </c:if>
 
-      <!-- Search pill (wide screens): opens the products page with ?q= -->
-      <form action="${ctx}/products" method="get" role="search"
-            class="hidden h-[46px] w-44 items-center gap-2 rounded-full border border-hk-line bg-white pe-1.5 ps-4 shadow-card xl:flex">
-        <input type="search" name="q" autocomplete="off" data-i18n-placeholder="nav.searchPh" placeholder="ابحث…"
-               data-i18n-aria="nav.search" aria-label="بحث"
-               class="h-full min-w-0 flex-1 bg-transparent text-sm text-hk-text placeholder:text-hk-muted focus:outline-none">
-        <button type="submit" class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-hk-green transition hover:bg-hk-soft" data-i18n-aria="nav.search" aria-label="بحث">
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        </button>
-      </form>
-      <!-- Search icon (smaller screens): links to the products page, which has the full search box -->
-      <a href="${ctx}/products" class="${iconBtn} xl:hidden" data-i18n-aria="nav.search" aria-label="بحث">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </a>
-
-      <!-- Cart pill: bag icon + «السلة» + count (desktop); icon + count (mobile). Not for sellers. -->
+      <!-- Cart: round icon only, the count sits on its top corner (desktop and mobile). Not for sellers. -->
       <c:if test="${not isSeller}">
-      <a href="${ctx}/cart" class="hidden h-[46px] items-center gap-2 rounded-full bg-hk-ink pe-2 ps-4 text-sm font-medium text-white transition hover:bg-hk-green nav:inline-flex">
+      <a href="${ctx}/cart" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-hk-ink text-white transition hover:bg-hk-green"
+         data-i18n-aria="nav.cart" aria-label="السلة">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
         </svg>
-        <span data-i18n="nav.cart"></span>
-        <span id="cartCount" class="grid h-7 min-w-7 place-items-center rounded-full bg-hk-honey px-1.5 text-xs font-semibold text-hk-ink">${cartCount}</span>
-      </a>
-      <a href="${ctx}/cart" class="relative grid h-11 w-11 place-items-center rounded-full bg-hk-ink text-white nav:hidden">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
-        </svg>
-        <span class="sr-only" data-i18n="nav.cart"></span>
-        <span class="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-hk-honey px-1 text-[11px] font-semibold text-hk-ink">${cartCount}</span>
+        <span id="cartCount" class="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hk-honey px-1 text-[11px] font-bold leading-none text-hk-ink">${cartCount}</span>
       </a>
       </c:if>
 
@@ -120,12 +100,12 @@
         <c:when test="${signedIn}">
           <!-- Account menu (desktop): opens «لوحة التحكم» + «تسجيل الخروج». <details> works without JavaScript. -->
           <details class="relative hidden nav:block">
-            <summary class="flex h-[46px] cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-hk-strong bg-white pe-3 ps-1.5 text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
-              <span class="grid h-8 w-8 place-items-center rounded-full bg-hk-pale text-[13px] font-semibold text-hk-ink" aria-hidden="true"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
-              <span class="hidden max-w-[9rem] truncate xl:inline"><c:out value="${sessionScope.userName}" /></span>
+            <summary class="flex h-10 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-hk-strong bg-white pe-3 ps-[5px] text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
+              <span class="grid h-[30px] w-[30px] place-items-center rounded-full bg-hk-pale text-[13px] font-semibold text-hk-ink" aria-hidden="true"><c:out value="${fn:substring(sessionScope.userName, 0, 1)}" /></span>
+              <span class="hidden max-w-[9rem] truncate xl:inline" dir="auto"><c:out value="${sessionScope.userName}" /></span>
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
-            <div class="hk-card absolute end-0 top-[54px] z-40 flex min-w-[210px] flex-col p-2">
+            <div class="hk-card absolute end-0 top-[48px] z-40 flex min-w-[210px] flex-col p-2">
               <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="nav.dashboard"></a>
               <form action="${ctx}/logout" method="post">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -136,9 +116,9 @@
         </c:when>
         <c:otherwise>
           <!-- Login / Register (desktop) -->
-          <div class="hidden items-center gap-2 nav:flex">
-            <a href="${ctx}/login" class="hk-btn hk-btn-secondary !min-h-[46px] !px-5 !text-sm" data-i18n="nav.login"></a>
-            <a href="${ctx}/register" class="hk-btn hk-btn-primary !min-h-[46px] !px-5 !text-sm" data-i18n="nav.register"></a>
+          <div class="hidden items-center gap-3 nav:flex">
+            <a href="${ctx}/login" class="hk-btn hk-btn-secondary !min-h-10 !h-10 whitespace-nowrap !px-4 !text-sm" data-i18n="nav.login"></a>
+            <a href="${ctx}/register" class="hk-btn hk-btn-primary !min-h-10 !h-10 whitespace-nowrap !px-4 !text-sm" data-i18n="nav.register"></a>
           </div>
         </c:otherwise>
       </c:choose>
