@@ -107,6 +107,11 @@ public class OrderService {
 
             // 2) The order of this product's seller (created for the seller's first product).
             SellerProfile seller = product.getSeller();
+            // A seller can buy from other sellers, but never from their own store.
+            // Checked again here, because the cart could have been changed since "add to cart".
+            if (seller != null && seller.getUser() != null && seller.getUser().getId().equals(buyer.getId())) {
+                throw new OrderPlacementException(CartService.OWN_PRODUCT_ERROR);
+            }
             Order order = ordersBySeller.get(seller.getId());
             if (order == null) {
                 order = newOrder(buyer, seller, form);

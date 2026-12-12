@@ -14,6 +14,8 @@
     product          – Product       (must be listed: available, with a name and a price)
     relatedProducts  – List<Product> up to 4 other products (same category first)
     categories       – List<Category> for the footer
+    ownProduct       – true when the signed-in seller is this product's seller (the buy form is disabled;
+                       the server refuses it anyway: CartService.addItem / OrderService.placeOrders)
 
   The "Add to cart" form posts productId + quantity to /cart/add (same as the product card).
 --%>
@@ -27,6 +29,8 @@
 <%-- Same stock rule as the product card: out = hidden or quantity 0, low = 5 or less, ok = otherwise --%>
 <c:set var="stock" value="${(not p.availability or (p.quantity != null and p.quantity le 0)) ? 'out' : (p.quantity != null and p.quantity le 5) ? 'low' : 'ok'}" />
 <c:set var="soldOut" value="${stock == 'out'}" />
+<%-- A seller can't buy their own product: the form is shown disabled, like a sold-out product --%>
+<c:set var="buyBlocked" value="${soldOut or ownProduct}" />
 <c:set var="maxQty" value="${p.quantity != null ? p.quantity : 99}" />
 <c:set var="cardCls" value="rounded-[24px] bg-white shadow-card" />
 <!DOCTYPE html>
@@ -106,7 +110,7 @@
 
       <!-- Quantity + add to cart -->
       <form id="buyForm" action="${ctx}/cart/add" method="post"
-            data-price="${p.price}" data-max="${maxQty}" data-unit="<c:out value='${p.unit}'/>" data-soldout="${soldOut}"
+            data-price="${p.price}" data-max="${maxQty}" data-unit="<c:out value='${p.unit}'/>" data-soldout="${buyBlocked}"
             class="flex flex-col gap-3 rounded-[24px] bg-white p-4 shadow-card sm:p-5">
         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         <input type="hidden" name="productId" value="${p.id}">
@@ -116,18 +120,18 @@
             <label for="quantity" class="text-sm font-semibold text-hk-ink"><span data-i18n="pd.qty"></span><c:if test="${not empty p.unit}"> (<c:out value="${p.unit}" />)</c:if></label>
             <div class="flex h-[52px] items-center overflow-hidden rounded-full border border-hk-strong bg-white">
               <button type="button" id="qtyDec" data-i18n-aria="pd.dec" aria-label="Decrease"
-                      class="h-[52px] w-12 text-[22px] font-semibold text-hk-green transition hover:bg-hk-soft disabled:cursor-not-allowed disabled:text-hk-pale" ${soldOut ? 'disabled' : ''}>−</button>
-              <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="${maxQty}" value="1" dir="ltr" ${soldOut ? 'disabled' : ''}
+                      class="h-[52px] w-12 text-[22px] font-semibold text-hk-green transition hover:bg-hk-soft disabled:cursor-not-allowed disabled:text-hk-pale" ${buyBlocked ? 'disabled' : ''}>−</button>
+              <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="${maxQty}" value="1" dir="ltr" ${buyBlocked ? 'disabled' : ''}
                      class="h-full w-14 border-x border-hk-line bg-white text-center text-[17px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-hk-green disabled:bg-hk-soft">
               <button type="button" id="qtyInc" data-i18n-aria="pd.inc" aria-label="Increase"
-                      class="h-[52px] w-12 text-[22px] font-semibold text-hk-green transition hover:bg-hk-soft disabled:cursor-not-allowed disabled:text-hk-pale" ${soldOut ? 'disabled' : ''}>+</button>
+                      class="h-[52px] w-12 text-[22px] font-semibold text-hk-green transition hover:bg-hk-soft disabled:cursor-not-allowed disabled:text-hk-pale" ${buyBlocked ? 'disabled' : ''}>+</button>
             </div>
           </div>
 
-          <button type="submit" ${soldOut ? 'disabled' : ''}
+          <button type="submit" ${buyBlocked ? 'disabled' : ''}
                   class="flex min-h-[52px] min-w-48 flex-1 items-center justify-center gap-2 rounded-full bg-hk-green px-6 text-base font-semibold text-white transition hover:bg-hk-ink disabled:cursor-not-allowed disabled:bg-hk-pale disabled:text-hk-green">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
-            <span data-i18n="${soldOut ? 'pd.unavailable' : 'pd.add'}"></span>
+            <span data-i18n="${ownProduct ? 'pd.ownProduct' : soldOut ? 'pd.unavailable' : 'pd.add'}"></span>
           </button>
         </div>
 
