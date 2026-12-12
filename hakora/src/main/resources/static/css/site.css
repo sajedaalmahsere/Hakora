@@ -1,8 +1,104 @@
-/* Shared styles for the store pages (things awkward to do with Tailwind utilities). */
+/* Shared styles for the store pages – "fresh market" design.
+   Things that are awkward with Tailwind utilities, and the shared pieces every page uses:
+     .hk-btn (+ .hk-btn-sm, .hk-btn-primary, .hk-btn-secondary)   pill buttons
+     .hk-card                                                     white card with a soft shadow
+     .hk-chip                                                     small pill (status, category)
+     .hk-field                                                    white input, strong border, radius 12px */
 
-/* English headings use a serif font, Arabic keeps the Arabic font. */
-html[lang="en"] .heading {
-  font-family: "Noto Serif", serif;
+body {
+  background: #F5FAF6;
+  color: #1F2A24;
+}
+
+/* Headings: Readex Pro 600 (Arabic and English) */
+.heading,
+h1, h2, h3 {
+  font-weight: 600;
+}
+
+/* Focus ring: 2px green outline, only when using the keyboard */
+:focus-visible {
+  outline: 2px solid #285943;
+  outline-offset: 2px;
+}
+
+/* ---- Pill buttons ---- */
+.hk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.hk-btn-sm {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.hk-btn-primary {
+  background: #285943;
+  color: #FFFFFF;
+}
+.hk-btn-primary:hover {
+  background: #1B4332;
+}
+.hk-btn-secondary {
+  background: #FFFFFF;
+  color: #1B4332;
+  border-color: rgba(31, 42, 36, .22);
+}
+.hk-btn-secondary:hover {
+  background: #E8F2EC;
+}
+.hk-btn:disabled,
+.hk-btn[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* ---- Card ---- */
+.hk-card {
+  background: #FFFFFF;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(27, 67, 50, .05), 0 8px 24px rgba(27, 67, 50, .07);
+}
+
+/* ---- Chip (small pill) ---- */
+.hk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---- Input ---- */
+.hk-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(31, 42, 36, .22);
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #1F2A24;
+}
+.hk-field:focus {
+  outline: 2px solid #285943;
+  outline-offset: 0;
+  border-color: #285943;
 }
 
 /* Prevent a flash of untranslated text before i18n.js runs */
@@ -28,3 +124,39 @@ input[type="search"]::-webkit-search-cancel-button {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Status chip dot (status-badge.tag, order-status.tag, order-live.js): drawn with CSS so it stays
+   when order-live.js replaces the chip's text. */
+.hk-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* Hakoura pull-to-refresh hand (new design). Add to static/css/site.css */
+.hk-ptr{position:relative;overflow:hidden;height:0;background:#EAF3EE;transition:height .55s cubic-bezier(.2,.8,.2,1)}
+.hk-ptr--reach,.hk-ptr--grab{height:200px}
+.hk-ptr--pull{height:250px}
+.hk-ptr--done{height:52px}
+.hk-ptr__hand{position:absolute;left:50%;top:0;transform:translate(-50%,-110%);transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.hk-ptr--reach .hk-ptr__hand{transform:translate(-50%,-22%)}
+.hk-ptr--grab .hk-ptr__hand{transform:translate(-50%,-14%)}
+.hk-ptr--pull .hk-ptr__hand{transform:translate(-50%,6%)}
+.hk-ptr--done .hk-ptr__hand{transform:translate(-50%,-130%);transition-duration:.45s}
+.hk-ptr__open,.hk-ptr__fist{transition:opacity .15s}
+.hk-ptr__fist{opacity:0}
+.hk-ptr--grab .hk-ptr__open,.hk-ptr--pull .hk-ptr__open{opacity:0}
+.hk-ptr--grab .hk-ptr__fist,.hk-ptr--pull .hk-ptr__fist{opacity:1}
+.hk-ptr__folds{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
+.hk-ptr--grab .hk-ptr__folds{opacity:.7}
+.hk-ptr--pull .hk-ptr__folds{opacity:1}
+.hk-ptr__done{position:absolute;bottom:14px;left:0;right:0;margin:0;text-align:center;font-size:14px;font-weight:500;color:#1B4332;opacity:0;transition:opacity .3s}
+.hk-ptr--done .hk-ptr__done{opacity:1}
+.hk-ptr__btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#55615A;font:500 13px "Readex Pro",system-ui,sans-serif;cursor:pointer}
+.hk-ptr__btn:hover{background:#E8F2EC;color:#1B4332}
+
+@media (prefers-reduced-motion: reduce){.hk-ptr,.hk-ptr *{transition:none!important}}
+

@@ -11,8 +11,8 @@
 window.HakoraForm = (function () {
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const ERROR_INPUT  = ['border-red-400', 'bg-red-50', 'focus:ring-red-200'];
-  const NORMAL_INPUT = ['border-transparent', 'bg-brand-50', 'focus:ring-brand-200'];
+  const ERROR_INPUT  = ['border-hk-danger', 'bg-hk-pink', 'focus:ring-hk-danger/20'];
+  const NORMAL_INPUT = ['border-hk-strong', 'bg-white', 'focus:ring-hk-pale'];
 
   function toggleBox(id, show) {
     const el = document.getElementById(id);

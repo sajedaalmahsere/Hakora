@@ -14,20 +14,20 @@
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
 </head>
-<body class="min-h-screen bg-white font-sans text-brand-900 antialiased">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-xl flex-col items-center px-5 py-20 text-center sm:py-28">
-  <span class="grid h-16 w-16 place-items-center rounded-2xl bg-brand-50 text-brand-700" aria-hidden="true">
+  <span class="grid h-16 w-16 place-items-center rounded-full bg-hk-pale text-hk-green" aria-hidden="true">
     <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
     </svg>
   </span>
-  <h1 class="heading mt-6 text-3xl font-bold text-brand-900">لا يمكنك فتح هذه الصفحة</h1>
-  <p class="mt-3 text-base leading-relaxed text-brand-600/80">هذه الصفحة مخصّصة لنوع حساب آخر (مشترٍ أو بائع).</p>
+  <h1 class="heading mt-6 text-[32px] font-semibold text-hk-ink">لا يمكنك فتح هذه الصفحة</h1>
+  <p class="mt-3 text-base leading-relaxed text-hk-muted">هذه الصفحة مخصّصة لنوع حساب آخر (مشترٍ أو بائع).</p>
   <div class="mt-8 flex flex-wrap justify-center gap-3">
-    <a href="${ctx}/dashboard" class="flex h-11 items-center rounded-xl bg-brand-700 px-5 text-[15px] font-semibold text-white transition hover:bg-brand-800">لوحة التحكم</a>
-    <a href="${ctx}/" class="flex h-11 items-center rounded-xl border border-brand-700 px-5 text-[15px] font-semibold text-brand-700 transition hover:bg-brand-50">الصفحة الرئيسية</a>
+    <a href="${ctx}/dashboard" class="hk-btn hk-btn-primary px-6 text-[15px]">لوحة التحكم</a>
+    <a href="${ctx}/" class="hk-btn hk-btn-secondary px-6 text-[15px]">الصفحة الرئيسية</a>
   </div>
 </main>
 

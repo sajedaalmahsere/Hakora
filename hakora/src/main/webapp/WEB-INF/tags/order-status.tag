@@ -3,5 +3,4 @@
 <%-- Usage: <hk:order-status order="${order}" /> --%>
 <%@ attribute name="order" required="true" type="com.axsos.hakora.model.Order" %>
 <c:set var="g" value="${order.statusGroup}" />
-<span class="inline-flex items-center whitespace-nowrap rounded-md px-2.5 text-[13px] font-semibold leading-6
-             ${order.orderStatus == 'PENDING' ? 'bg-amber-100 text-amber-900' : g == 'done' ? 'bg-brand-200 text-brand-900' : g == 'cancelled' ? 'bg-red-100 text-red-800' : 'bg-sky-100 text-sky-900'}"><c:out value="${order.statusLabel}" /></span>
+<span class="hk-chip hk-dot ${order.orderStatus == 'PENDING' ? 'bg-hk-honey text-hk-ink' : g == 'done' ? 'bg-hk-green text-white' : g == 'cancelled' ? 'bg-hk-pink text-hk-danger' : 'bg-hk-pale text-hk-ink'}"><c:out value="${order.statusLabel}" /></span>
