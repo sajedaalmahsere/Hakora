@@ -131,7 +131,7 @@
           </button>
         </div>
 
-        <p id="totalText" class="text-sm text-brand-600/80"></p>
+         <p id="totalText" class="border-t border-brand-200 pt-3 text-2xl font-bold text-brand-700 empty:hidden"></p>
         <p id="limitMsg" class="text-[13px] font-semibold text-amber-900" role="status"></p>
       </form>
 
