@@ -129,7 +129,7 @@
           <a href="${ctx}/products"
              class="inline-flex h-[52px] items-center justify-center rounded-xl bg-amber-300 px-8 text-base font-bold text-brand-900 transition hover:bg-amber-400"
              data-i18n="vision.join.shop"></a>
-          <a href="${ctx}/register"
+          <a href="${ctx}/register?role=seller"
              class="inline-flex h-[52px] items-center justify-center rounded-xl border border-brand-200 px-8 text-base font-semibold text-white transition hover:bg-brand-800"
              data-i18n="vision.join.sell"></a>
         </div>
