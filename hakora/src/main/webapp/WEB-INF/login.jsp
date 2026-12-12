@@ -24,7 +24,7 @@
   <script src="${ctx}/js/login.js" defer></script>
 </head>
 
-<body class="min-h-screen bg-cream-50 font-sans text-brand-900 antialiased" data-title-key="login.pageTitle">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased" data-title-key="login.pageTitle">
 <div class="min-h-screen lg:grid lg:grid-cols-2">
 
   <!-- ===================== FORM SIDE ===================== -->
@@ -34,8 +34,8 @@
     <section class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
 <%@ include file="/WEB-INF/partials/auth-banner.jsp" %>
 
-      <h1 class="heading text-3xl font-bold text-brand-900 sm:text-4xl" data-i18n="login.title"></h1>
-      <p class="mt-3 text-base leading-relaxed text-brand-600/80" data-i18n="login.subtitle"></p>
+      <h1 class="heading text-[32px] font-semibold leading-tight text-hk-ink sm:text-[40px]" data-i18n="login.title"></h1>
+      <p class="mt-3 text-base leading-relaxed text-hk-muted" data-i18n="login.subtitle"></p>
 
       <%-- Spring Security sends the user back here with ?error, ?logout; registration with ?registered --%>
       <c:if test="${param.error != null}"><hk:alert key="err.badCredentials" /></c:if>
@@ -53,19 +53,19 @@
 
         <!-- Remember me + forgot password -->
         <div class="flex items-center justify-between text-sm">
-          <label class="flex cursor-pointer items-center gap-2 text-brand-800">
-            <input type="checkbox" name="remember" checked class="h-4 w-4 rounded border-brand-200 accent-brand-700">
+          <label class="flex cursor-pointer items-center gap-2 text-hk-ink">
+            <input type="checkbox" name="remember" checked class="h-4 w-4 rounded border-hk-strong accent-hk-green">
             <span data-i18n="login.remember"></span>
           </label>
-          <a href="${ctx}/forgot-password" class="font-medium text-brand-700 underline underline-offset-4 hover:text-brand-900" data-i18n="login.forgot"></a>
+          <a href="${ctx}/forgot-password" class="font-medium text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="login.forgot"></a>
         </div>
 
         <hk:submit idleKey="login.submit" loadingKey="login.loading" />
       </form>
 
-      <p class="mt-8 text-center text-sm text-brand-600/80">
+      <p class="mt-8 text-center text-sm text-hk-muted">
         <span data-i18n="login.noAccount"></span>
-        <a href="${ctx}/register" class="font-semibold text-brand-800 underline underline-offset-4 hover:text-brand-900" data-i18n="login.createOne"></a>
+        <a href="${ctx}/register" class="font-semibold text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="login.createOne"></a>
       </p>
     </section>
 

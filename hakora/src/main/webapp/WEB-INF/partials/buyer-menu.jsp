@@ -12,11 +12,11 @@
   «تسجيل الخروج» is a POST form (logging out changes data, so it is not a plain link).
   TODO (needs an ERD change that is not approved yet): notifications page / bell – not in the menu.
 --%>
-<c:set var="menuOn" value="bg-[#285943] text-white" />
-<c:set var="menuOff" value="text-[#292D27] hover:bg-[#EEF6F1]" />
+<c:set var="menuOn" value="bg-hk-green text-white" />
+<c:set var="menuOff" value="text-hk-text hover:bg-hk-soft" />
 <aside id="buyerMenu" class="w-full shrink-0 lg:sticky lg:top-[88px] lg:w-64" aria-labelledby="buyerMenuTitle">
-  <div class="rounded-2xl border border-[#D5E6DC] bg-white p-2 lg:p-3">
-    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 font-['El_Messiri'] text-lg font-bold text-[#285943] lg:not-sr-only lg:block">لوحة المشتري</h2>
+  <div class="rounded-[24px] bg-white shadow-card p-2 lg:p-3">
+    <h2 id="buyerMenuTitle" class="sr-only px-3 pb-2 pt-1 text-lg font-semibold text-hk-green lg:not-sr-only lg:block">لوحة المشتري</h2>
 
     <ul class="flex gap-1.5 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible">
       <%-- tab:url:label --%>
@@ -24,14 +24,14 @@
         <c:set var="parts" value="${fn:split(entry, ':')}" />
         <li class="shrink-0">
           <a href="${ctx}/buyer/${parts[1]}" ${buyerTab == parts[0] ? 'aria-current="page"' : ''}
-             class="flex h-11 items-center whitespace-nowrap rounded-[10px] px-4 text-[15px] font-semibold transition ${buyerTab == parts[0] ? menuOn : menuOff}">${parts[2]}</a>
+             class="flex min-h-[42px] items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition ${buyerTab == parts[0] ? menuOn : menuOff}">${parts[2]}</a>
         </li>
       </c:forTokens>
 
-      <li class="shrink-0 lg:mt-2 lg:border-t lg:border-[#D5E6DC] lg:pt-2">
+      <li class="shrink-0 lg:mt-2 lg:border-t lg:border-hk-divider lg:pt-2">
         <form action="${ctx}/logout" method="post">
           <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-          <button type="submit" class="flex h-11 w-full items-center whitespace-nowrap rounded-[10px] px-4 text-[15px] font-semibold text-[#A63A2E] transition hover:bg-[#A63A2E]/10">تسجيل الخروج</button>
+          <button type="submit" class="flex min-h-[42px] w-full items-center whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-hk-danger transition hover:bg-hk-danger/10">تسجيل الخروج</button>
         </form>
       </li>
     </ul>

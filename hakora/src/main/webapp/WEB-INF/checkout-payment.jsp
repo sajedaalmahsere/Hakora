@@ -21,15 +21,14 @@
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="طريقة الدفع | حاكورة" />
-<c:set var="headingCls" value="font-['El_Messiri'] font-bold text-[#285943]" />
-<c:set var="radioCardCls" value="flex cursor-pointer gap-3 rounded-xl border border-[#D5E6DC] bg-white p-4 transition hover:border-[#72A98F] has-[:checked]:border-2 has-[:checked]:border-[#285943] has-[:checked]:bg-[#EEF6F1] has-[:checked]:p-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#72A98F]" />
+<c:set var="headingCls" value="font-semibold text-hk-ink" />
+<c:set var="radioCardCls" value="flex cursor-pointer gap-3 rounded-2xl border border-hk-divider bg-white p-4 transition hover:border-hk-mint has-[:checked]:border-2 has-[:checked]:border-hk-green has-[:checked]:bg-hk-soft has-[:checked]:p-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-hk-mint" />
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
-<%@ include file="/WEB-INF/partials/design-fonts.jsp" %>
 </head>
-<body class="min-h-screen bg-white font-sans text-[#292D27] antialiased">
+<body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
 <main class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:px-20 lg:pt-8">
@@ -43,43 +42,43 @@
       <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
       <header>
         <h1 class="${headingCls} text-3xl leading-tight">طريقة الدفع</h1>
-        <p class="mt-1.5 text-[#5C6157]">لكل طلب طريقة دفع تناسب طريقة التوصيل أو الاستلام التي اخترتها. تدفع للبائع مباشرة، ولا يُعتبر الطلب مدفوعاً قبل ذلك.</p>
+        <p class="mt-1.5 text-hk-muted">لكل طلب طريقة دفع تناسب طريقة التوصيل أو الاستلام التي اخترتها. تدفع للبائع مباشرة، ولا يُعتبر الطلب مدفوعاً قبل ذلك.</p>
       </header>
 
 <%@ include file="/WEB-INF/partials/flash.jsp" %>
 
       <fieldset class="flex flex-col gap-4">
-        <legend class="mb-4 text-lg font-bold text-[#292D27]">طريقة الدفع</legend>
+        <legend class="mb-4 text-lg font-semibold text-hk-text">طريقة الدفع</legend>
 
         <c:forEach var="group" items="${groups}" varStatus="loop">
           <c:set var="sid" value="${group.seller.id}" />
           <c:set var="pickup" value="${methods[sid] == 'PICKUP'}" />
           <c:set var="paymentError" value="${paymentErrors[sid]}" />
-          <div class="rounded-2xl border bg-white p-5 ${not empty paymentError ? 'border-[#A63A2E]' : 'border-[#D5E6DC]'}"
+          <div class="rounded-[24px] border bg-white p-5 shadow-card sm:p-6 ${not empty paymentError ? 'border-hk-danger' : 'border-transparent'}"
                role="group" aria-labelledby="orderTitle-${sid}" ${not empty paymentError ? 'aria-describedby="paymentError-'.concat(sid).concat('"') : ''}>
-            <p id="orderTitle-${sid}" class="mb-3 font-bold text-[#292D27]">
+            <p id="orderTitle-${sid}" class="mb-3 font-semibold text-hk-text">
               الطلب ${loop.index + 1} · <c:out value="${group.seller.businessName}" /> · ${pickup ? 'استلام' : 'توصيل'}
             </p>
 
             <label class="${radioCardCls}">
               <input type="radio" name="payment_${sid}" value="${payments[sid]}" checked
-                     class="mt-1 h-5 w-5 shrink-0 accent-[#285943]">
+                     class="mt-1 h-5 w-5 shrink-0 accent-hk-green">
               <span class="flex flex-col gap-1">
                 <c:choose>
                   <c:when test="${pickup}">
-                    <span class="font-bold text-[#292D27]">الدفع نقداً عند الاستلام</span>
-                    <span class="text-sm text-[#5C6157]">تدفع نقداً للبائع عندما تستلم الطلب منه.</span>
+                    <span class="font-semibold text-hk-text">الدفع نقداً عند الاستلام</span>
+                    <span class="text-sm text-hk-muted">تدفع نقداً للبائع عندما تستلم الطلب منه.</span>
                   </c:when>
                   <c:otherwise>
-                    <span class="font-bold text-[#292D27]">الدفع نقداً عند التوصيل</span>
-                    <span class="text-sm text-[#5C6157]">تدفع نقداً للبائع عندما يصلك الطلب.</span>
+                    <span class="font-semibold text-hk-text">الدفع نقداً عند التوصيل</span>
+                    <span class="text-sm text-hk-muted">تدفع نقداً للبائع عندما يصلك الطلب.</span>
                   </c:otherwise>
                 </c:choose>
               </span>
             </label>
 
             <c:if test="${not empty paymentError}">
-              <p id="paymentError-${sid}" class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-[#A63A2E]" role="alert">
+              <p id="paymentError-${sid}" class="mt-3 flex items-center gap-1.5 text-sm font-semibold text-hk-danger" role="alert">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
                 <c:out value="${paymentError}" />
               </p>
@@ -88,21 +87,21 @@
         </c:forEach>
 
         <!-- Online payment: shown, but not available (no payment gateway in the project). -->
-        <div class="flex cursor-not-allowed gap-3 rounded-xl border border-[#D5E6DC] bg-white p-4 opacity-55" aria-disabled="true">
+        <div class="flex cursor-not-allowed gap-3 rounded-2xl border border-hk-divider bg-white p-4 opacity-55" aria-disabled="true">
           <input type="radio" disabled class="mt-1 h-5 w-5 shrink-0" aria-labelledby="onlinePayTitle">
           <span class="flex flex-col gap-1">
             <span class="flex flex-wrap items-center gap-2">
-              <span id="onlinePayTitle" class="font-bold text-[#292D27]">الدفع الإلكتروني</span>
-              <span class="rounded-full bg-[#E3F0E8] px-2.5 py-0.5 text-xs font-semibold text-[#5C6157]">غير متاح حالياً</span>
+              <span id="onlinePayTitle" class="font-semibold text-hk-text">الدفع الإلكتروني</span>
+              <span class="rounded-full bg-hk-pale px-2.5 py-0.5 text-xs font-semibold text-hk-muted">غير متاح حالياً</span>
             </span>
           </span>
         </div>
       </fieldset>
 
       <!-- Button row: back + next -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5E6DC] pt-5">
-        <a href="${ctx}/checkout/delivery" class="grid h-12 place-items-center rounded-[10px] border border-[#285943] bg-white px-6 text-base font-semibold text-[#285943] transition hover:bg-[#EEF6F1]">السابق</a>
-        <button type="submit" class="h-12 rounded-[10px] bg-[#285943] px-8 text-base font-semibold text-white transition hover:bg-[#1E4433]">التالي</button>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-hk-divider pt-5">
+        <a href="${ctx}/checkout/delivery" class="grid min-h-[52px] place-items-center rounded-full border border-hk-strong bg-white px-6 text-base font-semibold text-hk-ink transition hover:bg-hk-soft">السابق</a>
+        <button type="submit" class="min-h-[52px] rounded-full bg-hk-green px-8 text-base font-semibold text-white transition hover:bg-hk-ink">التالي</button>
       </div>
     </form>
 
