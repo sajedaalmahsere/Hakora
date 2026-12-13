@@ -179,3 +179,31 @@ input[type="search"]::-webkit-search-cancel-button {
   .hk-cur:has(option[value="EUR"]:checked) .hk-cur-label::before { content: "\20AC"; }
   .hk-cur:has(option[value="EUR"]:checked) .hk-cur-label::after  { content: "EUR"; }
 }
+
+/* ---- Admin dashboard ---- */
+/* A text the server sends in both languages (dates like "13 Dec 2026", weekday names): only the one for
+   the current language is shown. i18n.js sets <html lang="ar|en">. */
+html[lang="en"] .hk-ar { display: none; }
+html:not([lang="en"]) .hk-en { display: none; }
+
+/* Bar of the «الطلبات في آخر 7 أيام» chart: a small tooltip on mouse hover and on keyboard focus (tabindex="0") */
+.hk-bar { position: relative; }
+.hk-bar:focus-visible { outline: 2px solid #1B4332; outline-offset: 2px; }
+.hk-bar-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #1B4332;
+  color: #FFFFFF;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+.hk-bar:hover .hk-bar-tip,
+.hk-bar:focus .hk-bar-tip { opacity: 1; }
