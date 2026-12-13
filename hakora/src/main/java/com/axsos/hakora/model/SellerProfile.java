@@ -1,6 +1,9 @@
 
 package com.axsos.hakora.model;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -26,6 +29,14 @@ public class SellerProfile {
     private String city;
 
     private String address;
+
+    // Health certificate (home producers only). Only the admin and the seller can see it.
+    // The file is saved in the private folder hakora.certificate-dir; here we keep only its random name.
+    private String healthCertificatePath;           // null = no certificate
+
+    private LocalDate healthCertificateExpiry;      // null = the seller did not give a date
+
+    private LocalDateTime healthCertificateUploadedAt;
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
@@ -117,5 +128,29 @@ public class SellerProfile {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getHealthCertificatePath() {
+        return healthCertificatePath;
+    }
+
+    public void setHealthCertificatePath(String healthCertificatePath) {
+        this.healthCertificatePath = healthCertificatePath;
+    }
+
+    public LocalDate getHealthCertificateExpiry() {
+        return healthCertificateExpiry;
+    }
+
+    public void setHealthCertificateExpiry(LocalDate healthCertificateExpiry) {
+        this.healthCertificateExpiry = healthCertificateExpiry;
+    }
+
+    public LocalDateTime getHealthCertificateUploadedAt() {
+        return healthCertificateUploadedAt;
+    }
+
+    public void setHealthCertificateUploadedAt(LocalDateTime healthCertificateUploadedAt) {
+        this.healthCertificateUploadedAt = healthCertificateUploadedAt;
     }
 }

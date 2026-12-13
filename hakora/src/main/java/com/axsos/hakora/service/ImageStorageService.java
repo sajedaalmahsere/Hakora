@@ -141,6 +141,19 @@ public class ImageStorageService {
         if (read < 12) {
             return null;
         }
+        return detectImageType(head);
+    }
+
+    /**
+     * Looks at the first 12 bytes of a file ("magic numbers").
+     * Also used by CertificateService, so both check images the same way.
+     *
+     * @return "jpg", "png" or "webp", or null when the bytes are none of these
+     */
+    public static String detectImageType(byte[] head) {
+        if (head == null || head.length < 12) {
+            return null;
+        }
         // JPEG starts with FF D8 FF
         if ((head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF) {
             return "jpg";
