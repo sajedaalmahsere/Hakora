@@ -20,3 +20,4 @@
   <script src="${ctx}/js/site.js" defer></script>
    <script src="${ctx}/js/i18n-auto.js" defer></script>
   <script src="${ctx}/js/currency.js" defer></script>
+  <script src="${ctx}/js/notifications.js" defer></script>
