@@ -7,7 +7,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.LocalDateTime;
 import com.axsos.hakora.dto.ProductForm;
 import com.axsos.hakora.dto.StoreForm;
 import com.axsos.hakora.model.Product;
@@ -56,10 +56,16 @@ public class SellerService {
 
     /* ======================= Products ======================= */
 
-    /** All products of this seller, newest first. */
+   /** All products of this seller, newest first (archived ones count as deleted). */
     @Transactional(readOnly = true)
     public List<Product> getProducts(Long sellerId) {
-        return productRepository.findBySellerIdOrderByIdDesc(sellerId);
+        List<Product> result = new ArrayList<>();
+        for (Product p : productRepository.findBySellerIdOrderByIdDesc(sellerId)) {
+            if (!p.isArchived()) {
+                result.add(p);
+            }
+        }
+        return result;
     }
 
     /**
@@ -100,9 +106,9 @@ public class SellerService {
 
     /** The product if it exists AND belongs to this seller, otherwise null. */
     @Transactional(readOnly = true)
-    public Product getProduct(Long productId, Long sellerId) {
+     public Product getProduct(Long productId, Long sellerId) {
         Optional<Product> found = productRepository.findById(productId);
-        if (found.isPresent() && found.get().getSeller().getId().equals(sellerId)) {
+        if (found.isPresent() && found.get().getSeller().getId().equals(sellerId) && !found.get().isArchived()) {
             return found.get();
         }
         return null;
@@ -131,6 +137,7 @@ public class SellerService {
         product.setSeller(seller);
         applyForm(product, form);
         product.setImageUrl(imageUrl);
+        product.setPublishedAt(LocalDateTime.now());   // the 24 hours start now
         return productRepository.save(product);
     }
 
