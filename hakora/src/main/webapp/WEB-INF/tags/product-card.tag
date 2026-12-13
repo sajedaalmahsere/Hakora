@@ -82,6 +82,12 @@
     <div class="mt-auto grid gap-2 sm:grid-cols-2">
       <a href="${detailsUrl}" class="hk-btn hk-btn-secondary hk-btn-sm !px-3" data-i18n="products.details"></a>
 
+      <%-- The admin account can't buy: a short line instead of «أضف إلى السلة» (buyers and sellers: unchanged) --%>
+      <c:choose>
+      <c:when test="${pageContext.request.isUserInRole('ADMIN')}">
+        <p class="grid min-h-10 place-items-center rounded-full bg-hk-soft px-3 text-center text-xs font-medium text-hk-ink" data-i18n="admin.noBuy">حساب المدير لا يمكنه الشراء</p>
+      </c:when>
+      <c:otherwise>
       <form action="${ctx}/cart/add" method="post">
         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         <input type="hidden" name="productId" value="${p.id}">
@@ -94,6 +100,8 @@
           <span data-i18n="${stock == 'out' ? 'products.unavailable' : 'products.add'}"></span>
         </button>
       </form>
+      </c:otherwise>
+      </c:choose>
     </div>
   </div>
 </article>

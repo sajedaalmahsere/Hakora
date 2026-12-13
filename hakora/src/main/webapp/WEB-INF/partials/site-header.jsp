@@ -10,10 +10,13 @@
   Set before including:
     ${activeNav}  – which link is highlighted: home | products | vision
                     (sellers: sellerOverview | sellerProducts | sellerOrders | sellerStore | products | purchases)
+                    (admin: adminOverview | adminUsers | adminSellers)
 
   Reads (userName is saved by LoginSuccessHandler after login, for display only):
     pageContext.request.userPrincipal – not null when signed in (Spring Security)
     pageContext.request.isUserInRole('SELLER') – true for seller accounts (sets isSeller)
+    pageContext.request.isUserInRole('ADMIN')  – true for the admin account (sets isAdmin): «المدير» chip,
+                                                 the 3 admin links, no cart, account menu = «مدير الموقع» + logout
     sessionScope.userName   – shown in the account button
     sessionScope.cartCount  – number on the cart badge (0 if missing); kept up to date by CartService
     jodRate, usdRate, eurRate – today's rates (1 ₪ = ?), only on home / products / product page
@@ -23,6 +26,7 @@
 <c:set var="signedIn" value="${pageContext.request.userPrincipal != null}" />
 <c:set var="showCurrency" value="${not empty jodRate and not empty usdRate and not empty eurRate}" scope="request" />
 <c:set var="isSeller" value="${pageContext.request.isUserInRole('SELLER')}" />
+<c:set var="isAdmin" value="${pageContext.request.isUserInRole('ADMIN')}" />
 <c:set var="cartCount" value="${empty sessionScope.cartCount ? 0 : sessionScope.cartCount}" />
 <c:set var="navLink" value="whitespace-nowrap border-b-2 py-1.5 transition" />
 <c:set var="navOn" value="border-hk-green font-semibold text-hk-green" />
@@ -34,6 +38,9 @@
      Sellers: «السوق» (nav.market) is /products; «مشترياتي» comes last, after a thin divider; «الطلبات» shows
      the new-orders badge when the page has ${newOrderCount} (SellerController adds it to every seller page). --%>
 <c:choose>
+  <c:when test="${isAdmin}">
+    <c:set var="navItems" value="adminOverview:/admin:admin.nav.overview,adminUsers:/admin/users:admin.nav.users,adminSellers:/admin/sellers:admin.nav.sellers" />
+  </c:when>
   <c:when test="${isSeller}">
     <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.market,purchases:/buyer/orders:nav.myPurchases" />
   </c:when>
@@ -46,7 +53,7 @@
   <div class="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 nav:gap-8 lg:px-10">
 
     <!-- Logo -->
-    <a href="${ctx}/" class="flex shrink-0 items-center gap-2.5">
+    <a href="${ctx}${isAdmin ? '/admin' : '/'}" class="flex shrink-0 items-center gap-2.5">
       <span class="grid h-10 w-10 place-items-center rounded-full bg-hk-green text-white">
         <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>
@@ -54,6 +61,7 @@
       </span>
       <%-- Sellers have 6 nav links: between 1080 and 1280px only the round logo is shown, so everything fits --%>
       <span class="text-[22px] font-semibold text-hk-ink ${isSeller ? 'nav:max-xl:sr-only' : ''}" data-i18n="brand.name">حاكورة</span>
+      <c:if test="${isAdmin}"><span class="hk-chip bg-hk-ink !min-h-6 !px-2.5 !text-xs text-white" data-i18n="admin.badge">المدير</span></c:if>
     </a>
 
     <!-- Desktop links (the same list is used by the mobile menu) -->
@@ -94,7 +102,8 @@
         </div>
       </c:if>
 
-      <!-- Cart: round icon only, the count sits on its top corner (desktop and mobile). Buyers and sellers. -->
+      <!-- Cart: round icon only, the count sits on its top corner (desktop and mobile). Buyers and sellers (not the admin). -->
+      <c:if test="${not isAdmin}">
       <a href="${ctx}/cart" class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-hk-ink text-white transition hover:bg-hk-green"
          data-i18n-aria="nav.cart" aria-label="السلة">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -102,6 +111,7 @@
         </svg>
         <span id="cartCount" class="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-hk-honey px-1 text-[11px] font-bold leading-none text-hk-ink">${cartCount}</span>
       </a>
+      </c:if>
 
       <c:choose>
         <c:when test="${signedIn}">
@@ -161,7 +171,14 @@
             </summary>
             <div class="hk-card absolute end-0 top-[48px] z-40 flex min-w-[210px] flex-col p-2">
               <%-- «ملفي الشخصي»: each role has its own profile page (BuyerController / SellerController) --%>
+              <c:choose>
+                <c:when test="${isAdmin}">
+                  <a href="${ctx}/admin" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="admin.menu.name">مدير الموقع</a>
+                </c:when>
+                <c:otherwise>
               <a href="${ctx}${isSeller ? '/seller/profile' : '/buyer/profile'}" class="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-hk-ink hover:bg-hk-soft" data-i18n="nav.myProfile"></a>
+                </c:otherwise>
+              </c:choose>
               <form action="${ctx}/logout" method="post">
                 <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
                 <button type="submit" class="flex h-11 w-full items-center rounded-full px-4 text-[15px] font-medium text-hk-danger hover:bg-hk-pink" data-i18n="nav.logout"></button>
@@ -201,7 +218,7 @@
     <div class="mt-2 grid grid-cols-2 gap-2.5">
       <c:choose>
         <c:when test="${signedIn}">
-          <a href="${ctx}/dashboard" class="hk-btn hk-btn-secondary hk-btn-sm" data-i18n="nav.myAccount"></a>
+          <a href="${ctx}${isAdmin ? '/admin' : '/dashboard'}" class="hk-btn hk-btn-secondary hk-btn-sm" data-i18n="${isAdmin ? 'admin.menu.name' : 'nav.myAccount'}"></a>
           <form action="${ctx}/logout" method="post">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <button type="submit" class="hk-btn hk-btn-sm w-full border-hk-danger bg-white text-hk-danger" data-i18n="nav.logout"></button>

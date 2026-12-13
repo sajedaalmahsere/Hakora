@@ -30,7 +30,10 @@
 <c:set var="stock" value="${(not p.availability or (p.quantity != null and p.quantity le 0)) ? 'out' : (p.quantity != null and p.quantity le 5) ? 'low' : 'ok'}" />
 <c:set var="soldOut" value="${stock == 'out'}" />
 <%-- A seller can't buy their own product: the form is shown disabled, like a sold-out product --%>
-<c:set var="buyBlocked" value="${soldOut or ownProduct}" />
+<%-- The admin account can't buy: its buy form is hidden (it stays in the page because product-details.js also
+     fills the stock line and the dates) and a short line is shown instead. Buyers and sellers: unchanged. --%>
+<c:set var="adminView" value="${pageContext.request.isUserInRole('ADMIN')}" />
+<c:set var="buyBlocked" value="${soldOut or ownProduct or adminView}" />
 <c:set var="maxQty" value="${p.quantity != null ? p.quantity : 99}" />
 <c:set var="cardCls" value="rounded-[24px] bg-white shadow-card" />
 <!DOCTYPE html>
@@ -111,7 +114,7 @@
       <!-- Quantity + add to cart -->
       <form id="buyForm" action="${ctx}/cart/add" method="post"
             data-price="${p.price}" data-max="${maxQty}" data-unit="<c:out value='${p.unit}'/>" data-soldout="${buyBlocked}"
-            class="flex flex-col gap-3 rounded-[24px] bg-white p-4 shadow-card sm:p-5">
+            class="flex flex-col gap-3 rounded-[24px] bg-white p-4 shadow-card sm:p-5 ${adminView ? 'hidden' : ''}">
         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
         <input type="hidden" name="productId" value="${p.id}">
 
@@ -138,6 +141,9 @@
          <p id="totalText" class="border-t border-hk-divider pt-3 text-2xl font-semibold text-hk-ink empty:hidden"></p>
         <p id="limitMsg" class="text-[13px] font-semibold text-hk-amber" role="status"></p>
       </form>
+      <c:if test="${adminView}">
+        <p class="rounded-[24px] bg-hk-soft px-4 py-3.5 text-sm font-medium text-hk-ink" data-i18n="admin.noBuy">حساب المدير لا يمكنه الشراء</p>
+      </c:if>
     </div>
   </section>
   <!-- ===================== AI PHOTO CHECK ===================== -->
