@@ -11,8 +11,8 @@
     categories – List<Category>  used only for the footer links
 
   Photos: /img/photos/vision-*.jpg – real photos from Palestine, from Wikimedia Commons
-  (CC BY / CC BY-SA, see /img/photos/CREDITS.md). Their licenses require a credit: it is the
-  «مصادر الصور» link in the footer (site-footer.jsp). Keep it as long as a photo stays.
+  (CC BY / CC BY-SA, see /img/photos/CREDITS.md). Their licenses require a visible credit; the
+  footer «مصادر الصور» link was removed on the team's decision (see CREDITS.md to put it back).
   Each photo's alt text is translated through data-i18n-alt (keys vision.alt.* in vision.js).
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
