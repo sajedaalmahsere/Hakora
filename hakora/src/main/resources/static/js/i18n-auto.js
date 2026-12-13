@@ -127,6 +127,15 @@
     'الاسم الكامل': 'Full name', 'البريد الإلكتروني': 'Email', 'لا يمكن تغيير البريد الإلكتروني.': 'The email cannot be changed.',
     'رقم الهاتف': 'Phone number', 'حفظ التغييرات': 'Save changes',
 
+    'التقط صورة بالكاميرا': 'Take a photo with the camera',
+    'صوّر المنتج الآن بكاميرا جهازك. بدون صورة تظهر أيقونة بدلاً منها.': 'Take a photo of the product now with your device’s camera. Without a photo, an icon is shown instead.',
+    'التقاط الصورة': 'Take the photo',
+    'لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى التقاط الصورة مرة أخرى.': 'The product was not saved because of the errors above, so please take the photo again.',
+    'لم يتم السماح باستخدام الكاميرا. اسمح بالوصول للكاميرا من إعدادات المتصفح ثم حاول مرة أخرى.': 'Camera access was not allowed. Allow the camera in your browser settings and try again.',
+    'لم نجد كاميرا في هذا الجهاز.': 'No camera was found on this device.',
+    'الكاميرا مستخدمة من تطبيق آخر. أغلقه ثم حاول مرة أخرى.': 'The camera is being used by another app. Close it and try again.',
+    'تعذّر تشغيل الكاميرا. حاول مرة أخرى.': 'The camera could not be started. Try again.',
+    'تعذّر التقاط الصورة. حاول مرة أخرى.': 'The photo could not be taken. Try again.',
     /* ---- messages from Java (flash, validation) ---- */
     'لم نجد هذا الطلب.': 'We couldn’t find this order.',
     'لا يمكن إلغاء هذا الطلب، فقد بدأ البائع بمعالجته.': 'This order can’t be cancelled; the seller has started processing it.',
