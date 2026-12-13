@@ -226,6 +226,11 @@
     'اختر نوع البائع.': 'Choose the seller type.', 'العنوان طويل جداً.': 'The address is too long.',
     'الوصف طويل جداً (الحد الأقصى 1000 حرف).': 'The description is too long (maximum 1000 characters).',
     'اختر طريقة واحدة على الأقل: التوصيل أو الاستلام.': 'Choose at least one: delivery or pickup.', 'تم حفظ ملف المتجر.': 'Store profile saved.',
+    // health certificate (CertificateService, SellerController, UploadErrorHandler)
+    'حجم الملف كبير جداً. الحد الأقصى 5 ميغابايت.': 'The file is too large. The maximum is 5 MB.',
+    'نوع الملف غير مدعوم. اختر ملف PDF أو صورة JPG أو PNG أو WEBP.': 'This file type is not supported. Choose a PDF file or a JPG, PNG or WEBP image.',
+    'تاريخ الانتهاء يجب أن يكون في المستقبل.': 'The expiry date must be in the future.',
+    'تعذّر حفظ الملف. حاول مرة أخرى.': 'The file could not be saved. Please try again.',
 
     /* ---- seller: profile and other flash messages ---- */
     'يظهر اسمك ورقم هاتفك للمشتري مع كل طلب.': 'Your name and phone number are shown to the buyer with every order.',

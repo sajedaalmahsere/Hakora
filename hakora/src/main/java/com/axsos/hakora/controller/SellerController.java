@@ -2,8 +2,12 @@ package com.axsos.hakora.controller;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,9 +24,11 @@ import com.axsos.hakora.dto.StoreForm;
 import com.axsos.hakora.model.Category;
 import com.axsos.hakora.model.Order;
 import com.axsos.hakora.model.Product;
+import com.axsos.hakora.model.SellerProfile;
 import com.axsos.hakora.model.User;
 import com.axsos.hakora.service.AddressService;
 import com.axsos.hakora.service.CatalogService;
+import com.axsos.hakora.service.CertificateService;
 import com.axsos.hakora.service.ImageStorageService;
 import com.axsos.hakora.service.OrderService;
 import com.axsos.hakora.service.SellerService;
@@ -45,15 +51,17 @@ public class SellerController {
     private final OrderService orderService;
     private final CatalogService catalogService;
     private final ImageStorageService imageStorage;
+    private final CertificateService certificateService;
 
     public SellerController(UserService userService, SellerService sellerService,
                             OrderService orderService, CatalogService catalogService,
-                            ImageStorageService imageStorage) {
+                            ImageStorageService imageStorage, CertificateService certificateService) {
         this.userService = userService;
         this.sellerService = sellerService;
         this.orderService = orderService;
         this.catalogService = catalogService;
         this.imageStorage = imageStorage;
+        this.certificateService = certificateService;
     }
 
     /** Categories for the footer and for the product form's category list. */
@@ -387,12 +395,57 @@ public class SellerController {
         if (!form.isOffersDelivery() && !form.isOffersPickup()) {
             result.rejectValue("offersPickup", "required", "اختر طريقة واحدة على الأقل: التوصيل أو الاستلام.");
         }
+
+        // Health certificate: only for «منتج منزلي». A file sent with «مزارع» is ignored.
+        boolean newCertificate = "HOME_PRODUCER".equals(form.getSellerType())
+                && !certificateService.isEmpty(form.getCertificateFile());
+        if (newCertificate) {
+            String certificateError = certificateService.validate(form.getCertificateFile());
+            if (certificateError != null) {
+                result.rejectValue("certificateFile", "invalid", certificateError);
+            }
+            if (form.getCertificateExpiry() != null && form.getCertificateExpiry().isBefore(LocalDate.now())) {
+                result.rejectValue("certificateExpiry", "past", "تاريخ الانتهاء يجب أن يكون في المستقبل.");
+            }
+        }
+
         if (result.hasErrors()) {
+            // The browser cannot keep a chosen file after an error, so ask for it again.
+            model.addAttribute("chooseCertificateAgain", newCertificate);
             return showStoreForm(seller, form, model);
         }
-        sellerService.updateStore(seller.getId(), form);
+
+        // 1. save the new file, 2. save the database, 3. only then delete the old file
+        String newCertificateName = null;
+        if (newCertificate) {
+            try {
+                newCertificateName = certificateService.save(form.getCertificateFile());
+            } catch (IOException e) {
+                result.rejectValue("certificateFile", "save", "تعذّر حفظ الملف. حاول مرة أخرى.");
+                return showStoreForm(seller, form, model);
+            }
+        }
+        String oldCertificateName;
+        try {
+            oldCertificateName = sellerService.updateStore(seller.getId(), form, newCertificateName);
+        } catch (RuntimeException e) {
+            certificateService.delete(newCertificateName); // the database was not saved: don't keep the new file
+            throw e;
+        }
+        certificateService.delete(oldCertificateName);
+
         flash.addFlashAttribute("success", "تم حفظ ملف المتجر.");
         return "redirect:/seller/store";
+    }
+
+    /** Opens the seller's OWN health certificate (the URL has no id, so nobody can open another seller's). */
+    @GetMapping("/seller/store/certificate")
+    public ResponseEntity<Resource> storeCertificate(Principal principal) {
+        User seller = currentSeller(principal);
+        if (seller == null) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return certificateService.fileResponse(seller.getSellerProfile());
     }
 
     private String showStoreForm(User seller, StoreForm form, Model model) {
@@ -400,6 +453,19 @@ public class SellerController {
         model.addAttribute("storeForm", form);
         model.addAttribute("cities", AddressService.CITIES);
         model.addAttribute("sellerTab", "store");
+
+        // The saved certificate (shown in the box only while «منتج منزلي» is chosen)
+        SellerProfile store = seller.getSellerProfile();
+        String savedName = store.getHealthCertificatePath();
+        if (savedName != null) {
+            model.addAttribute("certificateType", certificateService.typeOf(savedName));
+            model.addAttribute("certificateStatus",
+                    certificateService.statusOf(savedName, store.getHealthCertificateExpiry()));
+            model.addAttribute("certificateExpiry", store.getHealthCertificateExpiry());
+            if (store.getHealthCertificateUploadedAt() != null) {
+                model.addAttribute("certificateUploadedAt", store.getHealthCertificateUploadedAt().toLocalDate());
+            }
+        }
         return "seller-store.jsp";
     }
 

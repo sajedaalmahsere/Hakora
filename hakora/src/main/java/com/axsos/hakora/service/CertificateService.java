@@ -11,6 +11,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -137,6 +142,30 @@ public class CertificateService {
         }
     }
 
+    /**
+     * The certificate file of a store, ready to send to the browser (owner page and admin page).
+     * The file is found ONLY by the name saved in the database, never by a name from the URL.
+     *
+     * @return the file (opens in the browser tab), or 404 when the store is not a home producer or has no file
+     */
+    public ResponseEntity<Resource> fileResponse(SellerProfile profile) {
+        if (!isHomeProducer(profile)) {
+            return ResponseEntity.notFound().build();
+        }
+        String fileName = profile.getHealthCertificatePath();
+        Path file = find(fileName);
+        if (file == null) {
+            return ResponseEntity.notFound().build();
+        }
+        String downloadName = "health-certificate." + typeOf(fileName).toLowerCase();
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType(fileName)))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + downloadName + "\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .body(new FileSystemResource(file));
+    }
+
     /** "PDF", "JPG", "PNG" or "WEBP" (shown on the page instead of the file name). */
     public String typeOf(String fileName) {
         if (fileName == null) {
@@ -161,10 +190,17 @@ public class CertificateService {
      *         SOON (ends in 30 days or less), or VALID (more than 30 days, or no date given)
      */
     public String statusOf(SellerProfile profile) {
-        if (!isHomeProducer(profile) || profile.getHealthCertificatePath() == null) {
+        if (!isHomeProducer(profile)) {
             return NONE;
         }
-        LocalDate expiry = profile.getHealthCertificateExpiry();
+        return statusOf(profile.getHealthCertificatePath(), profile.getHealthCertificateExpiry());
+    }
+
+    /** Same rule, without the seller type check (the store page uses it while the seller switches type). */
+    public String statusOf(String fileName, LocalDate expiry) {
+        if (fileName == null) {
+            return NONE;
+        }
         if (expiry == null) {
             return VALID;
         }

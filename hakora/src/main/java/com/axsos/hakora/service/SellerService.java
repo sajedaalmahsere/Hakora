@@ -208,15 +208,27 @@ public class SellerService {
         form.setDescription(profile.getDescription());
         form.setOffersDelivery(profile.isOffersDelivery());
         form.setOffersPickup(profile.isOffersPickup());
+        form.setCertificateExpiry(profile.getHealthCertificateExpiry());
         return form;
     }
 
-    /** Saves the store profile (the SellerProfile is saved through the User's cascade). */
+    /**
+     * Saves the store profile (the SellerProfile is saved through the User's cascade).
+     *
+     * Health certificate (only when the type is «منتج منزلي»):
+     *   - newCertificateName != null -> the new file replaces the old one (the upload date is now)
+     *   - form.removeCertificate     -> the 3 certificate columns become empty
+     *   - otherwise                  -> only the expiry date of the saved certificate can change
+     * For «مزارع» the certificate is not touched: it is kept, but hidden everywhere.
+     *
+     * @param newCertificateName the name returned by CertificateService.save(), or null
+     * @return the name of an OLD certificate file that the controller must delete now, or null
+     */
     @Transactional
-    public void updateStore(Long userId, StoreForm form) {
+    public String updateStore(Long userId, StoreForm form, String newCertificateName) {
         Optional<User> found = userRepository.findById(userId);
         if (!found.isPresent() || found.get().getSellerProfile() == null) {
-            return;
+            return null;
         }
         User user = found.get();
         SellerProfile profile = user.getSellerProfile();
@@ -227,6 +239,24 @@ public class SellerService {
         profile.setDescription(form.getDescription() == null || form.getDescription().isEmpty() ? null : form.getDescription());
         profile.setOffersDelivery(form.isOffersDelivery());
         profile.setOffersPickup(form.isOffersPickup());
+
+        String oldCertificate = null;
+        if ("HOME_PRODUCER".equals(form.getSellerType())) {
+            if (newCertificateName != null) {
+                oldCertificate = profile.getHealthCertificatePath();
+                profile.setHealthCertificatePath(newCertificateName);
+                profile.setHealthCertificateExpiry(form.getCertificateExpiry());
+                profile.setHealthCertificateUploadedAt(LocalDateTime.now());
+            } else if (form.isRemoveCertificate()) {
+                oldCertificate = profile.getHealthCertificatePath();
+                profile.setHealthCertificatePath(null);
+                profile.setHealthCertificateExpiry(null);
+                profile.setHealthCertificateUploadedAt(null);
+            } else if (profile.getHealthCertificatePath() != null) {
+                profile.setHealthCertificateExpiry(form.getCertificateExpiry());
+            }
+        }
         userRepository.save(user);
+        return oldCertificate;
     }
 }
