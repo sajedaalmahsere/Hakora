@@ -3,7 +3,8 @@ package com.axsos.hakora.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
+import java.time.Duration;
+import java.time.LocalDateTime;
 import jakarta.persistence.*;
 
 @Entity
@@ -28,6 +29,13 @@ public class Product {
 
     private String imageUrl;
 
+    /** An expired product that is part of an order: hidden everywhere, kept only so the old orders still work. */
+    private boolean archived;
+ /** How long a product stays in the store after it was published (or renewed). */
+    public static final long LIFETIME_HOURS = 24;
+
+    /** When it was published (or renewed). null for products added before this feature. */
+    private LocalDateTime publishedAt;
     private LocalDate productionDate;
 
     private boolean availability = true;
@@ -146,6 +154,13 @@ public class Product {
     public void setCategory(Category category) {
         this.category = category;
     }
+     public boolean isArchived() {
+        return archived;
+    }
+
+    public void setArchived(boolean archived) {
+        this.archived = archived;
+    }
 
     public String getStockStatus() {
         if (!availability) {
@@ -158,5 +173,26 @@ public class Product {
             return "low";
         }
         return "ok";
+    }
+     public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    /** True when the 24 hours are over: the store doesn't show it, and the cleanup job will remove it. */
+    public boolean isExpired() {
+        return publishedAt != null && LocalDateTime.now().isAfter(publishedAt.plusHours(LIFETIME_HOURS));
+    }
+
+    /** Whole hours left before it is deleted (rounded up); 0 when over; null for old products without a date. */
+    public Long getHoursLeft() {
+        if (publishedAt == null) {
+            return null;
+        }
+        long minutes = Duration.between(LocalDateTime.now(), publishedAt.plusHours(LIFETIME_HOURS)).toMinutes();
+        return minutes <= 0 ? 0L : (minutes + 59) / 60;
     }
 }

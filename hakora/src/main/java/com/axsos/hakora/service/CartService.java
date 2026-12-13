@@ -284,9 +284,10 @@ public class CartService {
         return group;
     }
 
-    /** Same rule as the store pages (CatalogService.getListedProduct): shown by the seller, with a name and a price. */
+     /** Same rule as the store pages (CatalogService.getListedProduct): shown by the seller, with a name and a price. */
     private boolean isListed(Product p) {
         return p.isAvailability()
+                && !p.isExpired()
                 && p.getName() != null && !p.getName().trim().isEmpty()
                 && p.getPrice() != null && p.getPrice().signum() > 0;
     }
