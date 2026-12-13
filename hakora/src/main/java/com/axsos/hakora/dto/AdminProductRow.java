@@ -28,6 +28,7 @@ public class AdminProductRow {
     private String hoursText;           // «باقي 5 ساعات»
     private Long storeId;
     private String storeName;
+    private String imageUrl;            // null = no picture (the page shows the first letter)
 
     /** The product id. */
     public Long getId() {
@@ -167,5 +168,23 @@ public class AdminProductRow {
     /** Sets the store name. */
     public void setStoreName(String storeName) {
         this.storeName = storeName;
+    }
+
+    /** The picture path (e.g. /uploads/products/x.jpg), or null. */
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    /** Sets the picture path. */
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    /** The first letter of the name (shown when there is no picture). */
+    public String getInitial() {
+        if (name == null || name.isBlank()) {
+            return "؟";
+        }
+        return name.trim().substring(0, 1);
     }
 }
