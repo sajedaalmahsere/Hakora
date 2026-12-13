@@ -63,29 +63,7 @@
       <!-- ===================== «تتبع الطلب»: horizontal track ===================== -->
       <section aria-labelledby="stepsTitle" class="rounded-[22px] bg-hk-soft p-4 sm:p-6">
         <h2 id="stepsTitle" class="mb-5 text-lg font-semibold text-hk-ink" data-i18n="order.track"></h2>
-        <div class="-mx-1 overflow-x-auto pb-1">
-          <ol class="flex" data-live-steps="${order.id}">
-            <c:forEach var="st" items="${steps}" varStatus="loop">
-              <c:choose>
-                <c:when test="${st.stopped}"><c:set var="dotCls" value="bg-hk-danger text-white" /></c:when>
-                <c:when test="${st.done}"><c:set var="dotCls" value="bg-hk-green text-white" /></c:when>
-                <c:when test="${st.current}"><c:set var="dotCls" value="bg-white text-hk-ink ring-4 ring-hk-honey" /></c:when>
-                <c:otherwise><c:set var="dotCls" value="bg-white text-hk-muted ring-1 ring-hk-strong" /></c:otherwise>
-              </c:choose>
-              <li class="relative flex min-w-[68px] flex-1 flex-col items-center gap-2 text-center" ${st.current ? 'aria-current="step"' : ''}>
-                <c:if test="${not loop.first}"><span class="absolute -start-1/2 top-[17px] h-0.5 w-full ${st.done or st.current or st.stopped ? 'bg-hk-green' : 'bg-hk-divider'}" aria-hidden="true"></span></c:if>
-                <span class="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${dotCls}">
-                  <c:choose>
-                    <c:when test="${st.stopped}"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></c:when>
-                    <c:when test="${st.done}"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="sr-only">تمّت:</span></c:when>
-                    <c:otherwise>${st.number}</c:otherwise>
-                  </c:choose>
-                </span>
-                <span class="px-1 text-xs leading-snug sm:text-[13px] ${st.stopped ? 'font-semibold text-hk-danger' : st.current ? 'font-semibold text-hk-ink' : st.done ? 'text-hk-text' : 'text-hk-muted'}"><c:out value="${st.label}" /></span>
-              </li>
-            </c:forEach>
-          </ol>
-        </div>
+        <hk:order-track steps="${steps}" variant="buyer" liveId="${order.id}" />
 
         <c:if test="${order.cancellableByBuyer}">
           <div class="mt-5 flex flex-col gap-3 border-t border-hk-divider pt-4" data-live-cancel="${order.id}">
