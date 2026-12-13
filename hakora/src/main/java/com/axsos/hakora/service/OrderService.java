@@ -22,6 +22,7 @@ import com.axsos.hakora.model.SellerProfile;
 import com.axsos.hakora.model.User;
 import com.axsos.hakora.repository.OrderRepository;
 import com.axsos.hakora.repository.ProductRepository;
+import com.axsos.hakora.repository.NotificationRepository;
 
 @Service
 public class OrderService {
@@ -35,14 +36,20 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final CheckoutService checkoutService;
     private final AddressService addressService;
+    private final NotificationService notificationService;
 
-    public OrderService(OrderRepository orderRepository, ProductRepository productRepository,
-                        CheckoutService checkoutService, AddressService addressService) {
-        this.orderRepository = orderRepository;
-        this.productRepository = productRepository;
-        this.checkoutService = checkoutService;
-        this.addressService = addressService;
-    }
+   public OrderService(OrderRepository orderRepository,
+                    ProductRepository productRepository,
+                    CheckoutService checkoutService,
+                    AddressService addressService,
+                    NotificationService notificationService) {
+
+    this.orderRepository = orderRepository;
+    this.productRepository = productRepository;
+    this.checkoutService = checkoutService;
+    this.addressService = addressService;
+    this.notificationService = notificationService;
+}
 
     /* ======================= Checkout: placing the orders ======================= */
 
@@ -128,16 +135,26 @@ public class OrderService {
             order.setTotalPrice(order.getTotalPrice().add(subtotal));
 
             // 4) Take the quantity out of the stock (an empty quantity = the seller doesn't track stock).
-            if (product.getQuantity() != null) {
-                product.setQuantity(product.getQuantity() - quantity);
-                productRepository.save(product);
-            }
+           if (product.getQuantity() != null) {
+    int previousQuantity = product.getQuantity();
+
+    product.setQuantity(previousQuantity - quantity);
+    productRepository.save(product);
+
+    // Notify only when stock changes from a positive number to zero.
+    if (previousQuantity > 0 && product.getQuantity() == 0) {
+        notificationService.notifyOutOfStock(product);
+    }
+}
         }
 
         // 5) Save the orders (their items are saved with them: cascade = ALL).
         List<Long> ids = new ArrayList<>();
         for (Order order : ordersBySeller.values()) {
             Order saved = orderRepository.save(order);
+
+            notificationService.notifyNewOrder(saved);
+
             ids.add(saved.getId());
         }
         return ids;
@@ -452,6 +469,9 @@ public class OrderService {
             restoreStock(order);
         }
         orderRepository.save(order);
+
+        notificationService.notifyOrderStatusChanged(order);
+
         return null;
     }
 
