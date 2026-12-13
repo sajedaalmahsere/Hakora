@@ -21,6 +21,8 @@ public class UserService {
 
     public static final String ROLE_BUYER = "BUYER";
     public static final String ROLE_SELLER = "SELLER";
+    /** Only created by AdminSeeder at startup – never by the register form. */
+    public static final String ROLE_ADMIN = "ADMIN";
     private static final Set<String> SELLER_TYPES = Set.of("FARMER", "HOME_PRODUCER");
 
     private final UserRepository userRepository;
@@ -76,7 +78,14 @@ public class UserService {
             throw new EmailTakenException(email);
         }
 
-        String role = form.isSeller() ? ROLE_SELLER : ROLE_BUYER;
+        // Registration can only make a BUYER or a SELLER. Even if someone changes the form in DevTools
+        // (for example role=ADMIN), anything that is not SELLER is saved as BUYER – never as ADMIN.
+        String role;
+        if (form.isSeller()) {
+            role = ROLE_SELLER;
+        } else {
+            role = ROLE_BUYER;
+        }
         String hash = passwordEncoder.encode(form.getPassword());
         User user = new User(form.getFullName(), email, hash, form.getPhone(), role);
 
