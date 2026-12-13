@@ -77,6 +77,11 @@ public class AdminService {
             OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY,
             OrderStatus.DELIVERED, OrderStatus.PICKED_UP, OrderStatus.CANCELLED };
 
+    /** The "orders per status" charts leave out «تم الاستلام»; picked-up orders still count everywhere else. */
+    private static boolean onStatusChart(OrderStatus status) {
+        return status != OrderStatus.PICKED_UP;
+    }
+
     /** "Ending soon" = this many hours left or fewer. */
     public static final long SOON_HOURS = 6;
 
@@ -655,13 +660,18 @@ public class AdminService {
         stats.setDeliveryPercent(percent(stats.getDeliveryOrders(), orders.size()));
         stats.setPickupPercent(percent(stats.getPickupOrders(), orders.size()));
 
-        // ---- orders per status: always the same 6, even with 0 ----
+        // ---- orders per status: always the same 5 (no «تم الاستلام»), even with 0 ----
         long maxStatus = 0;
-        for (long count : perStatus) {
-            maxStatus = Math.max(maxStatus, count);
+        for (int i = 0; i < SHOWN_STATUSES.length; i++) {
+            if (onStatusChart(SHOWN_STATUSES[i])) {
+                maxStatus = Math.max(maxStatus, perStatus[i]);
+            }
         }
         for (int i = 0; i < SHOWN_STATUSES.length; i++) {
             OrderStatus status = SHOWN_STATUSES[i];
+            if (!onStatusChart(status)) {
+                continue;
+            }
             BarItem bar = new BarItem(status.name(), status.filterLabel(), perStatus[i]); // READY -> «جاهز»
             bar.setPercent(percent(perStatus[i], maxStatus));
             overview.getStatusBars().add(bar);
@@ -952,12 +962,15 @@ public class AdminService {
         return toOrderRows(onlyShown(orderRepository.findAllForSeller(storeId)));
     }
 
-    /** The store's orders per status: only the statuses that have orders, in the usual order. */
+    /** The store's orders per status: only the statuses that have orders, in the usual order (no «تم الاستلام»). */
     public List<BarItem> getStoreStatusBars(Long storeId) {
         List<Order> orders = onlyShown(orderRepository.findAllForSeller(storeId));
         List<BarItem> bars = new ArrayList<>();
         long max = 0;
         for (OrderStatus status : SHOWN_STATUSES) {
+            if (!onStatusChart(status)) {
+                continue;
+            }
             long count = 0;
             for (Order order : orders) {
                 if (status.name().equals(order.getOrderStatus())) {

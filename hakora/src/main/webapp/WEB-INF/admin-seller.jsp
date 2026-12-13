@@ -4,7 +4,7 @@
 <%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
 <%--
   Admin – one store (GET /admin/sellers/{id}, {id} = SellerProfile id, AdminController.seller). READ-ONLY.
-  Model: store (AdminSellerRow), statusBars (only the statuses that have orders),
+  Model: store (AdminSellerRow), statusBars (only the statuses that have orders, without «تم الاستلام»),
          products (List<AdminProductRow>: ALL the store's products – on show first, then waiting cleanup,
                    then archived; the 24-hour state comes from Product.getHoursLeft() in AdminService),
          orders (List<AdminOrderRow>, newest first).
@@ -130,7 +130,7 @@
     <section aria-labelledby="stTitle" class="${card}">
       <h2 id="stTitle" class="${h2} mb-4" data-i18n="admin.store.statusTitle">حالة طلبات المتجر</h2>
       <c:choose>
-        <c:when test="${empty statusBars}">
+        <c:when test="${empty orders}">
           <p class="py-4 text-center text-sm text-hk-muted" data-i18n="admin.orders.empty">ما في طلبات بعد.</p>
         </c:when>
         <c:otherwise>
