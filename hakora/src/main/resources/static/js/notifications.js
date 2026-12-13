@@ -2,7 +2,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const area = document.getElementById("notificationArea");
 
-    // The notification bell only exists for logged-in users.
     if (!area) return;
 
     const context = area.dataset.context || "";
@@ -20,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function updateCount(count) {
         badge.textContent = count > 99 ? "99+" : count;
         badge.classList.toggle("hidden", count === 0);
-
         headerCount.textContent = `${count} غير مقروء`;
     }
 
@@ -35,6 +33,54 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             console.error("Could not load notification count:", error);
         }
+    }
+
+    async function markAsRead(id) {
+        try {
+            const headers = {
+                "X-Requested-With": "XMLHttpRequest"
+            };
+
+            const body = new URLSearchParams();
+
+            if (csrfName && csrfToken) {
+                body.append(csrfName, csrfToken);
+            }
+
+            const response = await fetch(`${api}/${id}/read`, {
+                method: "POST",
+                headers,
+                body
+            });
+
+            if (!response.ok) {
+                console.error("Failed to mark notification as read:", response.status);
+                return false;
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error("Could not mark notification as read:", error);
+            return false;
+        }
+    }
+
+    function getNotificationUrl(notification) {
+
+        if (notification.type === "ORDER_STATUS_CHANGED" && notification.orderId) {
+            return `${context}/buyer/orders/${notification.orderId}`;
+        }
+
+        if (notification.type === "NEW_ORDER" && notification.orderId) {
+            return `${context}/seller/orders/${notification.orderId}`;
+        }
+
+        if (notification.type === "OUT_OF_STOCK" && notification.productId) {
+            return `${context}/seller/products/${notification.productId}/edit`;
+        }
+
+        return null;
     }
 
     function createNotificationElement(notification) {
@@ -65,8 +111,19 @@ document.addEventListener("DOMContentLoaded", () => {
         item.append(title, message, date);
 
         item.addEventListener("click", async () => {
+
+            // Mark as read first.
             if (!notification.read) {
-                await markAsRead(notification.id);
+                const success = await markAsRead(notification.id);
+
+                if (!success) return;
+            }
+
+            // Find the correct page for this notification.
+            const destination = getNotificationUrl(notification);
+
+            if (destination) {
+                window.location.href = destination;
             }
         });
 
@@ -100,41 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-   async function markAsRead(id) {
-    try {
-        const headers = {
-            "X-Requested-With": "XMLHttpRequest"
-        };
-
-        const body = new URLSearchParams();
-
-        // Send the CSRF token as a request parameter.
-        if (csrfName && csrfToken) {
-            body.append(csrfName, csrfToken);
-        }
-
-        const response = await fetch(`${api}/${id}/read`, {
-            method: "POST",
-            headers,
-            body
-        });
-
-        if (!response.ok) {
-            console.error(
-                "Failed to mark notification as read:",
-                response.status
-            );
-            return;
-        }
-
-        await loadNotifications();
-        await loadUnreadCount();
-
-    } catch (error) {
-        console.error("Could not mark notification as read:", error);
-    }
-}
-
     toggle.addEventListener("click", async () => {
         const isHidden = dropdown.classList.contains("hidden");
 
@@ -154,10 +176,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Initial load.
     loadUnreadCount();
 
-    // Refresh automatically every 10 seconds.
+    // Refresh every 10 seconds.
     setInterval(() => {
         loadUnreadCount();
 
