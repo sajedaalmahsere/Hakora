@@ -2,6 +2,7 @@ package com.axsos.hakora.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -11,8 +12,14 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import jakarta.servlet.DispatcherType;
 
@@ -84,19 +91,33 @@ public class SecurityConfig {
                 .permitAll());
 
         // A signed-out user opens a protected URL:
-        //  - a background request from order-live.js (X-Requested-With: XMLHttpRequest) gets "401",
-        //    so the script simply stops asking;
+        //  - a background request (X-Requested-With: XMLHttpRequest, from order-live.js / notifications.js)
+        //    or any /api/... URL gets "401", so the script simply stops asking;
         //  - every other request is sent to the login page.
+        RequestMatcher backgroundRequest = new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest");
+        RequestMatcher apiRequest = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
         http.exceptionHandling(exceptions -> exceptions
                 .defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-                        new RequestHeaderRequestMatcher("X-Requested-With", "XMLHttpRequest"))
+                        new OrRequestMatcher(backgroundRequest, apiRequest))
                 .defaultAuthenticationEntryPointFor(
                         new LoginUrlAuthenticationEntryPoint("/login"),
                         AnyRequestMatcher.INSTANCE)
                 // Signed in, but the wrong role (a buyer on /seller/..., a seller on /cart):
                 // status 403 and our page. Spring forwards to the JSP directly, so there is no /403 URL.
                 .accessDeniedPage("/WEB-INF/403.jsp"));
+
+        // "The page that needed a login": Spring remembers it and LoginSuccessHandler goes back to it.
+        // Only a real page the user opened is remembered (GET, not /api/..., not a background request,
+        // not the favicon). Otherwise the bell's polling (GET /api/notifications/unread-count) was
+        // remembered when the session ended, and after the next login the user saw the raw JSON "0".
+        HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
+        requestCache.setRequestMatcher(new AndRequestMatcher(
+                PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/**"),
+                new NegatedRequestMatcher(apiRequest),
+                new NegatedRequestMatcher(backgroundRequest),
+                new NegatedRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/favicon.ico"))));
+        http.requestCache(cache -> cache.requestCache(requestCache));
 
         // CSRF protection stays ON. Every POST form sends the hidden _csrf field.
         // The token is created at the start of each request (not later while the JSP is being written),

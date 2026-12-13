@@ -22,10 +22,25 @@ document.addEventListener("DOMContentLoaded", () => {
         headerCount.textContent = `${count} غير مقروء`;
     }
 
+    // Marks our requests as background requests: when the session has ended the server answers 401
+    // (instead of the login page), and Spring does not remember them as "the page that needed a login".
+    const backgroundHeaders = { "X-Requested-With": "XMLHttpRequest" };
+
+    let refreshTimer = null;
+
+    /** The session has ended (401): stop asking every 10 seconds. */
+    function stopIfSignedOut(response) {
+        if (response.status === 401 && refreshTimer !== null) {
+            clearInterval(refreshTimer);
+            refreshTimer = null;
+        }
+    }
+
     async function loadUnreadCount() {
         try {
-            const response = await fetch(`${api}/unread-count`);
+            const response = await fetch(`${api}/unread-count`, { headers: backgroundHeaders });
 
+            stopIfSignedOut(response);
             if (!response.ok) return;
 
             const count = await response.json();
@@ -132,8 +147,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadNotifications() {
         try {
-            const response = await fetch(api);
+            const response = await fetch(api, { headers: backgroundHeaders });
 
+            stopIfSignedOut(response);
             if (!response.ok) return;
 
             const notifications = await response.json();
@@ -178,8 +194,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadUnreadCount();
 
-    // Refresh every 10 seconds.
-    setInterval(() => {
+    // Refresh every 10 seconds (stops after a 401, see stopIfSignedOut).
+    refreshTimer = setInterval(() => {
         loadUnreadCount();
 
         if (!dropdown.classList.contains("hidden")) {
