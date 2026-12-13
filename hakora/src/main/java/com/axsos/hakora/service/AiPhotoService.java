@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
@@ -19,6 +20,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -38,29 +40,38 @@ import com.drew.metadata.exif.ExifSubIFDDirectory;
  *   3. The date saved INSIDE the photo file (EXIF) is read separately. That is a fact (when it exists).
  *      What Gemini says about "when" is only an estimate from the picture.
  *   4. Answers are kept in memory, so the same photo is only sent once per language. This protects the free quota.
+ *   5. Two models: the main one first. When it is busy (Google's "high demand"), too slow or not found,
+ *      the same request is sent once to the second model. So one busy model does not break the feature.
  */
 @Service
 public class AiPhotoService {
 
     private static final Logger log = LoggerFactory.getLogger(AiPhotoService.class);
 
+    /** How long we wait for ONE model. With the second model a buyer waits at most twice this. */
+    private static final Duration WAIT_PER_MODEL = Duration.ofSeconds(30);
+
     private final ImageStorageService imageStorage;
     private final RestClient client;
     private final String apiKey;
-    private final String model;
+    private final List<String> models = new ArrayList<>(); // the main model first, then the second one
 
     /** Answers we already have: product id + photo + language -> result. */
     private final Map<String, AiReviewResult> cache = new ConcurrentHashMap<>();
 
     public AiPhotoService(ImageStorageService imageStorage,
                           @Value("${gemini.api-key:}") String apiKey,
-                          @Value("${gemini.model}") String model) {
+                          @Value("${gemini.model}") String model,
+                          @Value("${gemini.fallback-model:}") String fallbackModel) {
         this.imageStorage = imageStorage;
         this.apiKey = apiKey;
-        this.model = model;
+        this.models.add(model.trim());
+        if (!fallbackModel.isBlank() && !fallbackModel.trim().equals(model.trim())) {
+            this.models.add(fallbackModel.trim());
+        }
 
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
-        factory.setReadTimeout(Duration.ofSeconds(40)); // do not wait forever for Google
+        factory.setReadTimeout(WAIT_PER_MODEL); // do not wait forever for Google
         this.client = RestClient.builder()
                 .baseUrl("https://generativelanguage.googleapis.com")
                 .requestFactory(factory)
@@ -97,26 +108,51 @@ public class AiPhotoService {
             return AiReviewResult.error("no-image");
         }
 
+        byte[] image;
         try {
-            byte[] image = Files.readAllBytes(file);
-            String answer = askGemini(buildPrompt(product, lang), mimeOf(file), image);
-            if (answer == null) {
-                return AiReviewResult.error("blocked"); // Gemini returned no text for this photo
-            }
-            AiReviewResult result = new AiReviewResult(null, readTakenAt(file), answer);
-            cache.put(cacheKey, result); // only successful answers are kept
-            return result;
-        } catch (RestClientResponseException e) {
-            log.warn("Gemini answered {}: {}", e.getStatusCode().value(), e.getResponseBodyAsString());
-            return AiReviewResult.error(e.getStatusCode().value() == 429 ? "busy" : "failed"); // 429 = free quota used up
-        } catch (IOException | RuntimeException e) {
-            log.warn("AI photo check failed for product {}", product.getId(), e);
+            image = Files.readAllBytes(file);
+        } catch (IOException e) {
+            log.warn("AI photo check: could not read the photo of product {}", product.getId(), e);
             return AiReviewResult.error("failed");
         }
+        String prompt = buildPrompt(product, lang);
+        String mime = mimeOf(file);
+
+        // Try the main model; when it is busy, too slow or not found, try the second model.
+        String lastError = "failed";
+        for (String model : models) {
+            try {
+                String answer = askGemini(model, prompt, mime, image);
+                if (answer == null) {
+                    return AiReviewResult.error("blocked"); // Gemini returned no text for this photo
+                }
+                AiReviewResult result = new AiReviewResult(null, readTakenAt(file), answer);
+                cache.put(cacheKey, result); // only successful answers are kept
+                return result;
+            } catch (RestClientResponseException e) {
+                int status = e.getStatusCode().value();
+                log.warn("Gemini ({}) answered {}: {}", model, status, e.getResponseBodyAsString());
+                if (status == 429 || status == 503 || status == 504) {
+                    lastError = "busy"; // 429 = free quota used up, 503/504 = "high demand": try the next model
+                } else if (status == 404) {
+                    lastError = "failed"; // wrong model name (see application.properties): try the next model
+                } else {
+                    return AiReviewResult.error("failed"); // e.g. 400 or 403 (bad key): the next model won't help
+                }
+            } catch (ResourceAccessException e) {
+                // No answer within WAIT_PER_MODEL (or no internet): try the next model
+                log.warn("Gemini ({}) did not answer in time: {}", model, e.getMessage());
+                lastError = "busy";
+            } catch (RuntimeException e) {
+                log.warn("AI photo check failed for product {}", product.getId(), e);
+                return AiReviewResult.error("failed");
+            }
+        }
+        return AiReviewResult.error(lastError);
     }
 
-    /** Sends the photo + prompt to Gemini and returns the answer text (JSON), or null when there is none. */
-    private String askGemini(String prompt, String mime, byte[] image) {
+    /** Sends the photo + prompt to one Gemini model and returns the answer text (JSON), or null when there is none. */
+    private String askGemini(String model, String prompt, String mime, byte[] image) {
         String base64 = Base64.getEncoder().encodeToString(image);
         Map<String, Object> imagePart = Map.of("inline_data", Map.of("mime_type", mime, "data", base64));
         Map<String, Object> textPart = Map.of("text", prompt);
