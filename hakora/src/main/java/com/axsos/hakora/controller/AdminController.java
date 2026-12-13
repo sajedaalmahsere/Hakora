@@ -34,6 +34,7 @@ public class AdminController {
 
     private final AdminService adminService;
 
+    /** Spring gives the controller the service it needs (constructor injection). */
     public AdminController(AdminService adminService) {
         this.adminService = adminService;
     }

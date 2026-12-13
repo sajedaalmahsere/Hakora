@@ -85,6 +85,7 @@ public class AdminService {
     private final AddressRepository addressRepository;
     private final CategoryRepository categoryRepository;
 
+    /** Spring gives the service the repositories it reads from (constructor injection). */
     public AdminService(UserRepository userRepository, SellerProfileRepository sellerProfileRepository,
                         ProductRepository productRepository, OrderRepository orderRepository,
                         AddressRepository addressRepository, CategoryRepository categoryRepository) {
