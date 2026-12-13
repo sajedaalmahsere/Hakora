@@ -34,6 +34,7 @@ public class AdminSeeder implements CommandLineRunner {
     private final String adminEmail;
     private final String adminPassword;
 
+    /** Spring gives the repository, the BCrypt encoder and the two values from application.properties. */
     public AdminSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder,
                        @Value("${hakora.admin.email:}") String adminEmail,
                        @Value("${hakora.admin.password:}") String adminPassword) {
