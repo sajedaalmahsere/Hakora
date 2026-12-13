@@ -927,6 +927,15 @@ public class AdminService {
         return toSellerRow(found.get(), countEverything(loadShownOrders()));
     }
 
+    /** The store itself (used to open its health certificate), or null when it doesn't exist. */
+    public SellerProfile getStoreProfile(Long storeId) {
+        Optional<SellerProfile> found = sellerProfileRepository.findById(storeId);
+        if (!found.isPresent()) {
+            return null;
+        }
+        return found.get();
+    }
+
     /** The orders this store received, newest first. */
     public List<AdminOrderRow> getStoreOrders(Long storeId) {
         return toOrderRows(onlyShown(orderRepository.findAllForSeller(storeId)));
