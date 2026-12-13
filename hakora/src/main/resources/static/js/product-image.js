@@ -73,9 +73,9 @@
     showPreview(objectUrl, file.name);
   });
 
-  // "Change": open the file window again. A new file replaces the old one when the form is saved.
+ // "Change": open the camera again. A new photo replaces the old one when the form is saved.
   changeBtn.addEventListener('click', function () {
-    input.click();
+    document.dispatchEvent(new Event('product-camera-open'));
   });
 
   // "Remove": no image at all. On the edit page this also removes the saved image when the form is saved.

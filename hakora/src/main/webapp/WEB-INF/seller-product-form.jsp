@@ -25,6 +25,7 @@
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
   <script src="${ctx}/js/product-image.js" defer></script>
+  <script src="${ctx}/js/product-camera.js" defer></script>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -124,11 +125,11 @@
         <c:set var="showCurrent" value="${not empty currentImageUrl and not productForm.removeImage}" />
         <c:set var="imageHasError" value="${requestScope['org.springframework.validation.BindingResult.productForm'].hasFieldErrors('imageFile')}" />
         <div class="flex flex-col gap-2">
-          <label for="imageFile" class="text-sm font-bold">صورة المنتج <span class="font-normal text-hk-muted">(اختياري)</span></label>
+           <span class="text-sm font-semibold">صورة المنتج <span class="font-normal text-brand-600/80"></span></span>
 
-          <%-- The real file input is visually hidden; the dashed box below is its clickable label. --%>
-          <input type="file" id="imageFile" name="imageFile" class="peer sr-only"
-                 accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+           <%-- The file input stays only to carry the photo to the server. The seller can't open it: the photo comes from the camera. --%>
+        <input type="file" id="imageFile" name="imageFile" class="hidden" tabindex="-1" aria-hidden="true"
+               accept="image/jpeg,image/png,image/webp">
                  aria-describedby="imageHelp imageClientError">
           <%-- "true" when the seller removed the saved image (edit page). --%>
           <input type="hidden" id="removeImage" name="removeImage" value="${productForm.removeImage}">
@@ -148,18 +149,29 @@
           </div>
 
           <!-- Choose box (shown when there is no image yet) -->
-          <label id="imagePicker" for="imageFile"
-                 class="${showCurrent ? 'hidden' : 'flex'} cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed ${imageHasError ? 'border-hk-danger bg-hk-pink' : 'border-hk-strong bg-hk-soft'} px-4 py-8 text-center transition hover:border-hk-mint peer-focus-visible:border-hk-green2 peer-focus-visible:ring-4 peer-focus-visible:ring-hk-pale">
-            <svg class="h-10 w-10 text-hk-green2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>
-            </svg>
-            <span class="font-semibold text-hk-green">اختر صورة من جهازك</span>
-            <span id="imageHelp" class="text-sm text-hk-muted">JPG أو PNG أو WEBP، بحجم أقصاه 5 ميغابايت. بدون صورة تظهر أيقونة بدلاً منها.</span>
-          </label>
+                 <!-- Camera button (shown when there is no image yet) -->
+        <button type="button" id="imagePicker" aria-describedby="imageHelp imageClientError"
+                class="${showCurrent ? 'hidden' : 'flex'} cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed ${imageHasError ? 'border-red-400 bg-red-50' : 'border-brand-200 bg-brand-50'} px-4 py-8 text-center transition hover:border-brand-500/60 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200">
+          <svg class="h-10 w-10 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>
+          </svg>
+          <span class="font-semibold text-brand-700">التقط صورة بالكاميرا</span>
+          <span id="imageHelp" class="text-sm text-brand-600/80">صوّر المنتج الآن بكاميرا جهازك. بدون صورة تظهر أيقونة بدلاً منها.</span>
+        </button>
+
+        <!-- The live camera: shown while the seller is taking the photo -->
+        <div id="cameraBox" class="hidden flex-col gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3">
+          <video id="cameraVideo" class="aspect-[4/3] w-full rounded-lg bg-black object-cover" autoplay playsinline muted></video>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="cameraSnap" class="h-11 rounded-xl bg-brand-700 px-5 font-semibold text-white transition hover:bg-brand-800">التقاط الصورة</button>
+            <button type="button" id="cameraCancel" class="h-11 rounded-xl border border-brand-700 bg-white px-5 font-semibold text-brand-700 transition hover:bg-brand-50">إلغاء</button>
+          </div>
+        </div>
+        <canvas id="cameraCanvas" class="hidden"></canvas>
 
           <p id="imageClientError" class="hidden text-sm text-hk-danger" aria-live="polite"></p>
           <c:if test="${chooseImageAgain and not imageHasError}">
-            <p class="text-sm text-hk-amber">لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى اختيار الصورة مرة أخرى.</p>
+           <p class="text-sm text-amber-700">لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى التقاط الصورة مرة أخرى.</p>
           </c:if>
           <form:errors path="imageFile" cssClass="text-sm text-hk-danger" />
         </div>
