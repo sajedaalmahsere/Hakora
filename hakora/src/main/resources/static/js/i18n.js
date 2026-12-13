@@ -101,7 +101,6 @@
       'promoReg.item2': 'البائعون يعرضون منتجاتهم ويديرون طلباتهم بسهولة',
       'promoReg.item3': 'توصيل من البائع أو استلام مباشر منه',
 
-      'footer.text': '© 2026 حاكورة · من الحاكورة إلى بيتك',
 
       /* ---- site navbar & footer (shared by all store pages) ---- */
       'nav.mainMenu': 'القائمة الرئيسية',
@@ -262,7 +261,6 @@
       'promoReg.item2': 'Sellers list products and manage orders easily',
       'promoReg.item3': 'Delivery by the seller, or pick up in person',
 
-      'footer.text': '© 2026 Hakoura · From the garden to your home',
 
       /* ---- site navbar & footer (shared by all store pages) ---- */
       'nav.mainMenu': 'Main menu',
