@@ -104,7 +104,7 @@
             </div>
           </c:when>
           <c:otherwise>
-            <hk:order-track steps="${steps}" variant="seller" />
+            <hk:order-track steps="${steps}" />
           </c:otherwise>
         </c:choose>
 

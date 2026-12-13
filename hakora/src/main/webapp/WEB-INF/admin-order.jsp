@@ -49,7 +49,7 @@
         <p class="rounded-2xl bg-hk-pink px-4 py-3 font-semibold text-hk-danger" data-i18n="admin.order.cancelled">تم إلغاء هذا الطلب من المشتري</p>
       </c:when>
       <c:otherwise>
-        <hk:order-track steps="${order.steps}" variant="seller" />
+        <hk:order-track steps="${order.steps}" />
       </c:otherwise>
     </c:choose>
   </section>
