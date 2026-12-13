@@ -56,8 +56,8 @@
       <%-- TODO: put the real contact email / phone here --%>
       <div class="flex flex-col gap-2.5 text-sm text-hk-foot">
         <span class="${footTitle}" data-i18n="site.footer.contact"></span>
-        <span><span data-i18n="site.footer.email"></span>: [EMAIL]</span>
-        <span><span data-i18n="site.footer.phone"></span>: <span dir="ltr">[PHONE]</span></span>
+        <span><span data-i18n="site.footer.email"></span>: [Hakora.com]</span>
+        <span><span data-i18n="site.footer.phone"></span>: <span dir="ltr">[0595151515]</span></span>
         <span data-i18n="site.footer.location"></span>
       </div>
     </div>
