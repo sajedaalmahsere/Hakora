@@ -1,6 +1,7 @@
 package com.axsos.hakora.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +10,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.axsos.hakora.dto.AdminOrderDetail;
+import com.axsos.hakora.dto.AdminOrderRow;
+import com.axsos.hakora.dto.AdminPageInfo;
+import com.axsos.hakora.dto.AdminProductRow;
 import com.axsos.hakora.dto.AdminSellerRow;
 import com.axsos.hakora.dto.AdminUserRow;
 import com.axsos.hakora.service.AdminService;
@@ -25,6 +30,12 @@ import jakarta.servlet.http.HttpServletResponse;
  *   GET /admin/users/{id}     One user      (404 page if not found or if it's an admin)
  *   GET /admin/sellers        Sellers list  (?q=  &type=all|FARMER|HOME_PRODUCER  &city=  &sort=orders|sales|products)
  *   GET /admin/sellers/{id}   One store     ({id} = SellerProfile id; 404 page if not found)
+ *   GET /admin/products       Products list (?q=  &state=all|onshow|soon|waiting|archived  &stock=all|available|unavailable
+ *                                            &category=  &store=  &sort=newest|ending|price|store  &page=)
+ *   GET /admin/orders         Orders list   (?q=  &status=all|PREPARING|READY|OUT_FOR_DELIVERY|DELIVERED|PICKED_UP|CANCELLED
+ *                                            &method=all|DELIVERY|PICKUP  &period=all|today|7days|30days  &sort=newest|oldest|total  &page=)
+ *   GET /admin/orders/{id}    One order     (404 page if not found, not a number, or an old status)
+ * Wrong URL values fall back to the defaults; the lists show 20 rows per page.
  */
 @Controller
 @RequestMapping("/admin")
@@ -140,6 +151,104 @@ public class AdminController {
         model.addAttribute("products", adminService.getStoreProducts(storeId));
         model.addAttribute("orders", adminService.getStoreOrders(storeId));
         return "admin-seller.jsp";
+    }
+
+    /** Products list: 4 boxes, search, state pills, stock, category, store, sort and 20 per page. */
+    @GetMapping("/products")
+    public String products(@RequestParam(defaultValue = "") String q,
+                           @RequestParam(defaultValue = "onshow") String state,
+                           @RequestParam(defaultValue = "all") String stock,
+                           @RequestParam(defaultValue = "") String category,
+                           @RequestParam(defaultValue = "") String store,
+                           @RequestParam(defaultValue = "newest") String sort,
+                           @RequestParam(defaultValue = "1") String page,
+                           Model model) {
+        String search = cleanSearch(q);
+        String chosenState = oneOf(state, AdminService.PRODUCT_STATES, "onshow");
+        String chosenStock = oneOf(stock, new String[] { "all", "available", "unavailable" }, "all");
+        String chosenSort = oneOf(sort, new String[] { "newest", "ending", "price", "store" }, "newest");
+        Map<Long, String> categories = adminService.getCategoryChoices();
+        Map<Long, String> stores = adminService.getStoreChoices();
+        Long chosenCategory = toId(category.trim());
+        if (chosenCategory != null && !categories.containsKey(chosenCategory)) {
+            chosenCategory = null; // unknown category -> every category
+        }
+        Long chosenStore = toId(store.trim());
+        if (chosenStore != null && !stores.containsKey(chosenStore)) {
+            chosenStore = null; // unknown store -> every store
+        }
+
+        model.addAttribute("boxes", adminService.countProductStates("", "all", null, null));
+        model.addAttribute("counts", adminService.countProductStates(search, chosenStock, chosenCategory, chosenStore));
+        List<AdminProductRow> found = adminService.searchProducts(search, chosenState, chosenStock,
+                chosenCategory, chosenStore, chosenSort);
+        AdminPageInfo pageInfo = new AdminPageInfo(found.size(), AdminService.PAGE_SIZE, toPage(page));
+        model.addAttribute("products", adminService.pageOf(found, pageInfo));
+        model.addAttribute("pageInfo", pageInfo);
+        model.addAttribute("categories", categories);
+        model.addAttribute("stores", stores);
+        model.addAttribute("q", search);
+        model.addAttribute("state", chosenState);
+        model.addAttribute("stock", chosenStock);
+        model.addAttribute("category", chosenCategory);
+        model.addAttribute("store", chosenStore);
+        model.addAttribute("sort", chosenSort);
+        return "admin-products.jsp";
+    }
+
+    /** Orders list: 4 boxes, search, status pills, method, period, sort and 20 per page. */
+    @GetMapping("/orders")
+    public String orders(@RequestParam(defaultValue = "") String q,
+                         @RequestParam(defaultValue = "all") String status,
+                         @RequestParam(defaultValue = "all") String method,
+                         @RequestParam(defaultValue = "all") String period,
+                         @RequestParam(defaultValue = "newest") String sort,
+                         @RequestParam(defaultValue = "1") String page,
+                         Model model) {
+        String search = cleanSearch(q);
+        String chosenStatus = oneOf(status, new String[] { "all", "PREPARING", "READY", "OUT_FOR_DELIVERY",
+                "DELIVERED", "PICKED_UP", "CANCELLED" }, "all");
+        String chosenMethod = oneOf(method, new String[] { "all", "DELIVERY", "PICKUP" }, "all");
+        String chosenPeriod = oneOf(period, new String[] { "all", "today", "7days", "30days" }, "all");
+        String chosenSort = oneOf(sort, new String[] { "newest", "oldest", "total" }, "newest");
+
+        // the boxes and the status pills follow the search, method and period (not the chosen status)
+        model.addAttribute("totals", adminService.orderTotals(search, chosenMethod, chosenPeriod));
+        model.addAttribute("counts", adminService.countOrderStatuses(search, chosenMethod, chosenPeriod));
+        List<AdminOrderRow> found = adminService.searchOrders(search, chosenStatus, chosenMethod, chosenPeriod, chosenSort);
+        AdminPageInfo pageInfo = new AdminPageInfo(found.size(), AdminService.PAGE_SIZE, toPage(page));
+        model.addAttribute("orders", adminService.pageOf(found, pageInfo));
+        model.addAttribute("pageInfo", pageInfo);
+        model.addAttribute("q", search);
+        model.addAttribute("status", chosenStatus);
+        model.addAttribute("method", chosenMethod);
+        model.addAttribute("period", chosenPeriod);
+        model.addAttribute("sort", chosenSort);
+        return "admin-orders.jsp";
+    }
+
+    /** One order: tracker, buyer, store, delivery / pickup and payment, and its lines with the saved prices. */
+    @GetMapping("/orders/{id}")
+    public String order(@PathVariable String id, Model model, HttpServletResponse response) {
+        Long orderId = toId(id);
+        if (orderId == null) {
+            return notFound(response);
+        }
+        AdminOrderDetail order = adminService.getOrderDetail(orderId);
+        if (order == null) {
+            return notFound(response); // not found, or an old PENDING / ACCEPTED / REJECTED order
+        }
+        model.addAttribute("order", order);
+        return "admin-order.jsp";
+    }
+
+    /** The page number from the URL, or 1 when it isn't a number (AdminPageInfo keeps it in range). */
+    private int toPage(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return 1;
+        }
     }
 
     /** Status 404 and the "not found" page. */
