@@ -44,6 +44,13 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
             session.setAttribute("userName", user.get().getFullName());
         }
 
+        // The admin always starts on the admin dashboard (the shop pages are not for this account).
+        if (isAdmin(authentication)) {
+            clearAuthenticationAttributes(request);
+            getRedirectStrategy().sendRedirect(request, response, "/admin");
+            return;
+        }
+
         super.onAuthenticationSuccess(request, response, authentication);
     }
 
@@ -60,5 +67,15 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
             }
         }
         return super.determineTargetUrl(request, response, authentication);
+    }
+
+    /** True when the signed-in user has the ADMIN role (Spring calls it ROLE_ADMIN). */
+    private boolean isAdmin(Authentication authentication) {
+        for (GrantedAuthority authority : authentication.getAuthorities()) {
+            if ("ROLE_ADMIN".equals(authority.getAuthority())) {
+                return true;
+            }
+        }
+        return false;
     }
 }
