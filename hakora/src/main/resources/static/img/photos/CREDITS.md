@@ -2,14 +2,17 @@
 
 Real photos taken in Palestine, from Wikimedia Commons. They are used under Creative Commons licenses,
 which REQUIRE a visible credit (title/link, author, license) and a note that they were changed
-(cropped and resized). All the credits are in one place: the small «مصادر الصور» link in the site
-footer (site-footer.jsp), on every page. It opens the list when clicked.
+(cropped and resized). CC BY-SA also means that our cropped versions of these photos are shared
+under the same license.
 
-Keep those credits as long as the photos are used. CC BY-SA also means that our cropped versions of
-these photos are shared under the same license.
+NOTE (December 2026): the team removed the visible credits (the «مصادر الصور» link in the site footer)
+from all pages, together with the "Rates By Exchange Rate API" line. While these photos are used, the
+licenses still require a credit, and the free exchange rate API (open.er-api.com) asks for its link.
+To put them back, restore that part of site-footer.jsp and the credits.* / site.footer.ratesNote keys
+in i18n.js from git history (commit before "remove photo credits and rates note from the footer").
 
 Exception: home-produce.webp (homepage hero, fresh fruit and vegetables) was chosen by the team and is
-NOT from Wikimedia Commons, so it is not in the footer list. Source and license: (to fill in).
+NOT from Wikimedia Commons. Source and license: (to fill in).
 
 | File | Used on | Original (Wikimedia Commons) | Author | License |
 |---|---|---|---|---|
