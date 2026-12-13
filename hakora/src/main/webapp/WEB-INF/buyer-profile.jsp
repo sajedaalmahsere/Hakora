@@ -30,7 +30,8 @@
 <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">
 <%@ include file="/WEB-INF/partials/buyer-menu.jsp" %>
 
-  <main class="flex min-w-0 flex-1 flex-col gap-6">
+  <%-- Centred column (max-w-2xl) in the space next to the menu: mx-auto shares the free space on both sides --%>
+  <main class="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6">
 <%@ include file="/WEB-INF/partials/flash.jsp" %>
 
     <header>
@@ -39,7 +40,7 @@
     </header>
 
     <form:form modelAttribute="profileForm" action="${ctx}/buyer/profile" method="post" novalidate="novalidate"
-               cssClass="flex max-w-2xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
+               cssClass="flex w-full flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
 
       <!-- Avatar + saved name + role -->
       <div class="flex items-center gap-4 border-b border-hk-divider pb-5">

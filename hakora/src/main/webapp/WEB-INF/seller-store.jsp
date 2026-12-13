@@ -22,10 +22,11 @@
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
 
-<%-- Full width (no side menu): the seller links are in the header nav, profile + logout in the account menu --%>
-<div class="mx-auto flex max-w-3xl flex-col gap-6 px-5 pb-16 pt-6 lg:px-10 lg:pt-10">
+<%-- Full width (no side menu): the seller links are in the header nav, profile + logout in the account menu.
+     Title, messages and the form share ONE centred column (max-w-3xl), like the product form. --%>
+<div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 pb-16 pt-6 lg:px-10 lg:pt-10">
 
-  <main class="flex min-w-0 flex-1 flex-col gap-6">
+  <main class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
 <%@ include file="/WEB-INF/partials/flash.jsp" %>
 
     <header>
@@ -34,7 +35,7 @@
     </header>
 
     <form:form modelAttribute="storeForm" action="${ctx}/seller/store" method="post" novalidate="novalidate"
-               cssClass="flex max-w-3xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-4 sm:p-6">
+               cssClass="flex w-full flex-col gap-5 rounded-[24px] bg-white shadow-card p-4 sm:p-6">
 
       <div class="flex flex-col gap-2">
         <form:label path="businessName" cssClass="text-sm font-semibold">اسم المتجر</form:label>

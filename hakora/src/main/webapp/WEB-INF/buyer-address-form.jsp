@@ -29,14 +29,15 @@
 <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 pt-6 md:px-10 lg:flex-row lg:items-start lg:gap-8 lg:px-20 lg:pt-10">
 <%@ include file="/WEB-INF/partials/buyer-menu.jsp" %>
 
-  <main class="flex min-w-0 flex-1 flex-col gap-6">
+  <%-- Centred column (max-w-2xl) in the space next to the menu: mx-auto shares the free space on both sides --%>
+  <main class="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-6">
     <header>
       <h1 class="${headingCls} text-3xl leading-tight">${isEdit ? 'تعديل العنوان' : 'إضافة عنوان'}</h1>
     </header>
 
     <c:set var="formAction">${ctx}/buyer/addresses<c:if test="${isEdit}">/${addressId}</c:if></c:set>
     <form:form modelAttribute="addressForm" action="${formAction}" method="post" novalidate="novalidate"
-               cssClass="flex max-w-2xl flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
+               cssClass="flex w-full flex-col gap-5 rounded-[24px] bg-white shadow-card p-5 sm:p-6">
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="flex flex-col gap-2">
