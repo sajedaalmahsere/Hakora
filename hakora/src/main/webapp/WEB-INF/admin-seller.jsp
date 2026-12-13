@@ -132,7 +132,10 @@
 
   <!-- All products of the store -->
   <section aria-labelledby="prodTitle" class="${card}">
-    <h2 id="prodTitle" class="${h2} mb-3" data-i18n="admin.store.products">منتجات المتجر</h2>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 id="prodTitle" class="${h2}" data-i18n="admin.store.products">منتجات المتجر</h2>
+      <a href="${ctx}/admin/products?store=${store.id}&amp;state=all" class="grid min-h-[40px] place-items-center rounded-full border border-hk-strong px-4 text-sm font-semibold text-hk-ink transition hover:bg-hk-soft" data-i18n="admin.viewAll">عرض الكل</a>
+    </div>
     <c:choose>
       <c:when test="${empty products}">
         <p class="py-6 text-center text-hk-muted" data-i18n="admin.store.noProducts">ما في منتجات لهذا المتجر.</p>

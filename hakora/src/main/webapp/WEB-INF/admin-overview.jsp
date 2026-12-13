@@ -49,18 +49,18 @@
       <span class="text-3xl font-semibold text-hk-green">${s.stores}</span>
       <span class="text-xs text-hk-muted">${s.farmers} <span data-i18n="admin.w.farmer">مزارع</span> · ${s.homeProducers} <span data-i18n="admin.w.home">منتج منزلي</span></span>
     </a>
-    <div class="${statCard}">
+    <a href="${ctx}/admin/products" class="${statCard} transition hover:-translate-y-0.5">
       <span class="${statIcon}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg></span>
       <span class="text-sm text-hk-muted" data-i18n="admin.stat.products">المنتجات المعروضة</span>
       <span class="text-3xl font-semibold text-hk-green">${s.productsOnShow}</span>
       <span class="text-xs text-hk-muted">${s.productsAvailable} <span data-i18n="admin.w.available">متوفر</span> · ${s.productsNotAvailable} <span data-i18n="admin.w.notAvailable">غير متوفر</span> · ${s.productsArchived} <span data-i18n="admin.w.archived">مؤرشف</span></span>
-    </div>
-    <div class="${statCard}">
+    </a>
+    <a href="${ctx}/admin/orders" class="${statCard} transition hover:-translate-y-0.5">
       <span class="${statIcon}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
       <span class="text-sm text-hk-muted" data-i18n="admin.stat.orders">الطلبات</span>
       <span class="text-3xl font-semibold text-hk-green">${s.orders}</span>
       <span class="text-xs text-hk-muted">${s.activeOrders} <span data-i18n="admin.w.active">جارية</span> · ${s.completedOrders} <span data-i18n="admin.w.completed">مكتملة</span> · ${s.cancelledOrders} <span data-i18n="admin.w.cancelled">ملغية</span></span>
-    </div>
+    </a>
     <div class="${statCard}">
       <span class="${statIcon}" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 12l4 3 7-8"/><path d="M15 7h5v5"/></svg></span>
       <span class="text-sm text-hk-muted" data-i18n="admin.stat.sales">المبيعات</span>
@@ -103,7 +103,7 @@
 
     <section aria-labelledby="statusTitle" class="${card}">
       <h2 id="statusTitle" class="${h2} mb-4" data-i18n="admin.status.title">الطلبات حسب الحالة</h2>
-      <ul class="flex flex-col gap-3.5">
+      <ul class="flex flex-col gap-1.5">
         <c:forEach var="b" items="${overview.statusBars}">
           <c:choose>
             <c:when test="${b.key == 'PREPARING'}"><c:set var="barCls" value="bg-hk-honey" /></c:when>
@@ -112,10 +112,12 @@
             <c:when test="${b.key == 'CANCELLED'}"><c:set var="barCls" value="bg-hk-danger/60" /></c:when>
             <c:otherwise><c:set var="barCls" value="bg-hk-green" /></c:otherwise>
           </c:choose>
-          <li class="grid grid-cols-[8.5rem_2.5rem_minmax(0,1fr)] items-center gap-3">
-            <span><hk:admin-status status="${b.key}" label="${b.label}" /></span>
-            <span class="text-end font-semibold text-hk-ink">${b.value}</span>
-            <span class="h-2.5 rounded-full bg-hk-soft" aria-hidden="true"><span class="block h-full rounded-full ${barCls}" style="width:${b.percent}%"></span></span>
+          <li>
+            <a href="${ctx}/admin/orders?status=${b.key}" class="-mx-2 grid grid-cols-[8.5rem_2.5rem_minmax(0,1fr)] items-center gap-3 rounded-xl px-2 py-1 transition hover:bg-hk-soft">
+              <span><hk:admin-status status="${b.key}" label="${b.label}" /></span>
+              <span class="text-end font-semibold text-hk-ink">${b.value}</span>
+              <span class="h-2.5 rounded-full bg-hk-soft" aria-hidden="true"><span class="block h-full rounded-full ${barCls}" style="width:${b.percent}%"></span></span>
+            </a>
           </li>
         </c:forEach>
       </ul>
@@ -133,33 +135,38 @@
         <span class="hk-chip bg-hk-ink text-white" dir="ltr">24h</span>
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <div class="flex flex-col gap-1 rounded-2xl bg-hk-pale p-3.5">
+        <a href="${ctx}/admin/products?state=onshow" class="flex flex-col gap-1 rounded-2xl bg-hk-pale p-3.5 transition hover:-translate-y-0.5">
           <span class="text-sm font-medium text-hk-ink" data-i18n="admin.life.onShow">معروضة الآن</span>
           <span class="text-2xl font-semibold text-hk-green">${s.productsOnShow}</span>
           <span class="text-xs text-hk-muted">${s.productsOld} <span data-i18n="admin.life.onShowSub">منها قديمة بدون مدة</span></span>
-        </div>
-        <div class="flex flex-col gap-1 rounded-2xl bg-hk-honey/30 p-3.5">
+        </a>
+        <a href="${ctx}/admin/products?state=soon" class="flex flex-col gap-1 rounded-2xl bg-hk-honey/30 p-3.5 transition hover:-translate-y-0.5">
           <span class="text-sm font-medium text-hk-ink" data-i18n="admin.life.soon">تنتهي خلال 6 ساعات</span>
           <span class="text-2xl font-semibold text-hk-amber">${s.productsEndingSoon}</span>
           <span class="text-xs text-hk-muted" data-i18n="admin.life.soonSub">ستختفي من المتجر قريباً</span>
-        </div>
-        <div class="flex flex-col gap-1 rounded-2xl bg-hk-pink p-3.5">
+        </a>
+        <a href="${ctx}/admin/products?state=waiting" class="flex flex-col gap-1 rounded-2xl bg-hk-pink p-3.5 transition hover:-translate-y-0.5">
           <span class="text-sm font-medium text-hk-ink" data-i18n="admin.life.waiting">انتهت · بانتظار الحذف</span>
           <span class="text-2xl font-semibold text-hk-danger">${s.productsWaiting}</span>
           <span class="text-xs text-hk-muted" data-i18n="admin.life.waitingSub">تُحذف في الفحص القادم</span>
-        </div>
-        <div class="flex flex-col gap-1 rounded-2xl bg-hk-lav p-3.5">
+        </a>
+        <a href="${ctx}/admin/products?state=archived" class="flex flex-col gap-1 rounded-2xl bg-hk-lav p-3.5 transition hover:-translate-y-0.5">
           <span class="text-sm font-medium text-hk-ink" data-i18n="admin.life.archived">مؤرشفة</span>
           <span class="text-2xl font-semibold text-[#4A3D7A]">${s.productsArchived}</span>
           <span class="text-xs text-hk-muted" data-i18n="admin.life.archivedSub">انتهت لكنها في طلبات قديمة</span>
-        </div>
+        </a>
       </div>
       <p class="mt-4 text-[13px] leading-relaxed text-hk-muted" data-i18n="admin.life.note">يفحص الموقع المنتجات كل 10 دقائق: المنتج المنتهي الذي لم يُطلب يُحذف مع صورته، والمنتج الموجود في طلب يُؤرشف حتى تبقى الطلبات القديمة سليمة.</p>
     </section>
 
     <section aria-labelledby="soonTitle" class="${card}">
-      <h2 id="soonTitle" class="${h2}" data-i18n="admin.soon.title">منتجات تنتهي قريباً</h2>
-      <p class="mt-1 text-sm text-hk-muted" data-i18n="admin.soon.sub">أقل من 6 ساعات على انتهاء العرض</p>
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 id="soonTitle" class="${h2}" data-i18n="admin.soon.title">منتجات تنتهي قريباً</h2>
+          <p class="mt-1 text-sm text-hk-muted" data-i18n="admin.soon.sub">أقل من 6 ساعات على انتهاء العرض</p>
+        </div>
+        <a href="${ctx}/admin/products?state=soon" class="${allBtn}" data-i18n="admin.viewAll">عرض الكل</a>
+      </div>
       <c:choose>
         <c:when test="${empty overview.endingSoon}">
           <p class="py-6 text-center text-hk-muted" data-i18n="admin.soon.empty">ما في منتجات تنتهي قريباً.</p>
@@ -185,7 +192,10 @@
 
   <!-- f) latest orders -->
   <section aria-labelledby="latestTitle" class="${card}">
-    <h2 id="latestTitle" class="${h2} mb-3" data-i18n="admin.latest.title">أحدث الطلبات</h2>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 id="latestTitle" class="${h2}" data-i18n="admin.latest.title">أحدث الطلبات</h2>
+      <a href="${ctx}/admin/orders" class="${allBtn}" data-i18n="admin.viewAll">عرض الكل</a>
+    </div>
     <hk:admin-orders orders="${overview.latestOrders}" caption="أحدث الطلبات" />
   </section>
 

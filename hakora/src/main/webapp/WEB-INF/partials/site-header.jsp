@@ -39,7 +39,7 @@
      the new-orders badge when the page has ${newOrderCount} (SellerController adds it to every seller page). --%>
 <c:choose>
   <c:when test="${isAdmin}">
-    <c:set var="navItems" value="adminOverview:/admin:admin.nav.overview,adminUsers:/admin/users:admin.nav.users,adminSellers:/admin/sellers:admin.nav.sellers" />
+    <c:set var="navItems" value="adminOverview:/admin:admin.nav.overview,adminUsers:/admin/users:admin.nav.users,adminSellers:/admin/sellers:admin.nav.sellers,adminProducts:/admin/products:admin.nav.products,adminOrders:/admin/orders:admin.nav.orders" />
   </c:when>
   <c:when test="${isSeller}">
     <c:set var="navItems" value="sellerOverview:/seller/dashboard:nav.sellerOverview,sellerProducts:/seller/products:nav.myProducts,sellerOrders:/seller/orders:nav.sellerOrders,sellerStore:/seller/store:nav.store,products:/products:nav.market,purchases:/buyer/orders:nav.myPurchases" />
