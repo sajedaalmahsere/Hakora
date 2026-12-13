@@ -73,13 +73,12 @@
         </c:forEach>
       </ul>
 
-      <%-- Hero photo: a market in Ramallah (Wikimedia Commons, CC BY 3.0). The license requires a credit:
-           it is the «مصادر الصور» link in the footer (site-footer.jsp, see /img/photos/CREDITS.md).
+      <%-- Hero photo: fresh fruit and vegetables (chosen by the team, see /img/photos/CREDITS.md).
            Login/register keep the illustration. --%>
       <figure class="mt-10 w-full max-w-[1040px] lg:mt-14">
         <div class="overflow-hidden rounded-t-[32px] bg-hk-soft">
-          <img src="${ctx}/img/photos/home-market.jpg" alt="" data-i18n-alt="home.hero.alt"
-               width="1137" height="853" fetchpriority="high"
+          <img src="${ctx}/img/photos/home-produce.webp" alt="" data-i18n-alt="home.hero.alt"
+               width="800" height="450" fetchpriority="high"
                class="aspect-[4/3] w-full object-cover sm:aspect-[21/8]">
         </div>
       </figure>
