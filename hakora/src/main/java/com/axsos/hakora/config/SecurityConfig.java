@@ -52,6 +52,9 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/register", "/error").permitAll()
                 // Static files and uploaded product images
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/uploads/products/**").permitAll()
+                // Admin dashboard (read-only): only the ADMIN account. ADMIN is NOT added to the rules below,
+                // so the admin can't use the cart, checkout, buyer or seller pages (they get the 403 page).
+                .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 // Seller pages: only SELLER accounts
                 .requestMatchers("/seller/**").hasRole("SELLER")
                 // Buyer dashboard and profile: only BUYER accounts (a seller has their own dashboard and store profile).

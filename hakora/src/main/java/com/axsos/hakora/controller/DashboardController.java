@@ -33,6 +33,9 @@ public class DashboardController {
         if (UserService.ROLE_SELLER.equals(user.getRole())) {
             return "redirect:/seller/dashboard";
         }
+        if (UserService.ROLE_ADMIN.equals(user.getRole())) {
+            return "redirect:/admin";
+        }
         return "redirect:/";
     }
 }
