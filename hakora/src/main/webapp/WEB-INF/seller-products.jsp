@@ -91,6 +91,7 @@
                   <span class="flex flex-wrap gap-x-4 text-sm">
                     <span class="font-semibold"><fmt:formatNumber value="${p.price}" minFractionDigits="0" maxFractionDigits="2" /> ₪<c:if test="${not empty p.unit}"> / <c:out value="${p.unit}" /></c:if></span>
                     <c:if test="${p.quantity != null}"><span class="text-hk-muted">المخزون: ${p.quantity}<c:if test="${not empty p.unit}"> <c:out value="${p.unit}" /></c:if></span></c:if>
+                     <c:if test="${p.hoursLeft != null and p.hoursLeft > 0}"><span class="text-brand-600/80">سيُحذف المنتج بعد ${p.hoursLeft} ساعة</span></c:if>
                   </span>
                 </div>
 

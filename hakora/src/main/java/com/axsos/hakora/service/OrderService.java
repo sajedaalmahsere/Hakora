@@ -90,7 +90,7 @@ public class OrderService {
                 throw new OrderPlacementException("أحد المنتجات في سلتك لم يعد موجوداً.");
             }
             Product product = found.get();
-            if (!product.isAvailability() || product.getPrice() == null || product.getPrice().signum() <= 0) {
+            if (!product.isAvailability() || product.isExpired() || product.getPrice() == null || product.getPrice().signum() <= 0) {
                 throw new OrderPlacementException("لم يعد «" + product.getName() + "» معروضاً للبيع.");
             }
             int quantity = item.getQuantity();
