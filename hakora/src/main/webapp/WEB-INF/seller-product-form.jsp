@@ -111,7 +111,7 @@
 
         <%-- Own row: full width on mobile; on desktop exactly as wide as the price column above (half minus half the 20px gap) --%>
         <div class="flex flex-col gap-2 sm:w-[calc(50%-10px)]">
-          <form:label path="productionDate" cssClass="text-sm font-bold">تاريخ الإنتاج أو القطاف <span class="font-normal text-hk-muted">(اختياري)</span></form:label>
+          <form:label path="productionDate" cssClass="text-sm font-bold">تاريخ الإنتاج أو القطاف <span class="font-normal text-hk-muted">(مطلوب)</span></form:label>
           <form:input path="productionDate" type="date" dir="ltr" cssClass="${fieldCls} text-start" cssErrorClass="${errorCls} text-start" />
           <form:errors path="productionDate" cssClass="text-sm text-hk-danger" />
         </div>
@@ -121,35 +121,33 @@
       <section class="mt-7 flex flex-col gap-5 border-t border-hk-divider pt-7 sm:mt-8 sm:pt-8" aria-labelledby="groupImage">
         <h2 id="groupImage" class="text-base font-bold text-hk-ink" data-i18n="product.form.group.image">الصورة</h2>
 
-        <%-- Product image. showCurrent = there is a saved image and the seller has not removed it. --%>
-        <c:set var="showCurrent" value="${not empty currentImageUrl and not productForm.removeImage}" />
-        <c:set var="imageHasError" value="${requestScope['org.springframework.validation.BindingResult.productForm'].hasFieldErrors('imageFile')}" />
-        <div class="flex flex-col gap-2">
-           <span class="text-sm font-semibold">صورة المنتج <span class="font-normal text-brand-600/80"></span></span>
+              <%-- Product image. showCurrent = there is a saved image and the seller has not removed it. --%>
+      <c:set var="showCurrent" value="${not empty currentImageUrl and not productForm.removeImage}" />
+      <c:set var="imageHasError" value="${requestScope['org.springframework.validation.BindingResult.productForm'].hasFieldErrors('imageFile')}" />
+      <div class="flex flex-col gap-2">
+        <span class="text-sm font-semibold">صورة المنتج <span class="font-normal text-brand-600/80">(مطلوبة)</span></span>
 
-           <%-- The file input stays only to carry the photo to the server. The seller can't open it: the photo comes from the camera. --%>
+        <%-- The file input only carries the photo to the server. The seller can't open it: the photo comes from the camera. --%>
         <input type="file" id="imageFile" name="imageFile" class="hidden" tabindex="-1" aria-hidden="true"
                accept="image/jpeg,image/png,image/webp">
-                 aria-describedby="imageHelp imageClientError">
-          <%-- "true" when the seller removed the saved image (edit page). --%>
-          <input type="hidden" id="removeImage" name="removeImage" value="${productForm.removeImage}">
+        <%-- "true" when the seller removed the saved image (edit page). --%>
+        <input type="hidden" id="removeImage" name="removeImage" value="${productForm.removeImage}">
 
-          <!-- Preview: the saved image, or the newly chosen file -->
-          <div id="imagePreview" class="${showCurrent ? 'flex' : 'hidden'} items-center gap-4 rounded-xl border border-hk-strong bg-hk-soft p-3">
-            <img id="imagePreviewImg" src="<c:if test='${showCurrent}'><c:out value='${currentImageUrl}'/></c:if>" alt="معاينة صورة المنتج"
-                 onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'"
-                 class="h-24 w-24 shrink-0 rounded-lg bg-white object-cover">
-            <div class="flex min-w-0 flex-1 flex-col gap-2">
-              <span id="imageFileName" class="truncate text-sm text-hk-muted" dir="auto">الصورة الحالية</span>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="imageChange" class="min-h-[42px] rounded-full border border-hk-strong bg-white px-4 text-sm font-semibold text-hk-ink transition hover:bg-hk-soft">تغيير الصورة</button>
-                <button type="button" id="imageRemove" class="min-h-[42px] rounded-full border border-hk-danger/50 bg-white px-4 text-sm font-semibold text-hk-danger transition hover:bg-hk-pink">إزالة الصورة</button>
-              </div>
+        <!-- Preview: the saved image, or the newly taken photo -->
+        <div id="imagePreview" class="${showCurrent ? 'flex' : 'hidden'} items-center gap-4 rounded-xl border border-brand-200 bg-brand-50 p-3">
+          <img id="imagePreviewImg" src="<c:if test='${showCurrent}'><c:out value='${currentImageUrl}'/></c:if>" alt="معاينة صورة المنتج"
+               onerror="this.onerror=null;this.src='${ctx}/img/product-placeholder.svg'"
+               class="h-24 w-24 shrink-0 rounded-lg bg-white object-cover">
+          <div class="flex min-w-0 flex-1 flex-col gap-2">
+            <span id="imageFileName" class="truncate text-sm text-brand-600/80" dir="auto">الصورة الحالية</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="imageChange" class="h-10 rounded-lg border border-brand-700 bg-white px-4 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">تغيير الصورة</button>
+              <button type="button" id="imageRemove" class="h-10 rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50">إزالة الصورة</button>
             </div>
           </div>
+        </div>
 
-          <!-- Choose box (shown when there is no image yet) -->
-                 <!-- Camera button (shown when there is no image yet) -->
+        <!-- Camera button (shown when there is no image yet) -->
         <button type="button" id="imagePicker" aria-describedby="imageHelp imageClientError"
                 class="${showCurrent ? 'hidden' : 'flex'} cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed ${imageHasError ? 'border-red-400 bg-red-50' : 'border-brand-200 bg-brand-50'} px-4 py-8 text-center transition hover:border-brand-500/60 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200">
           <svg class="h-10 w-10 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,12 +167,12 @@
         </div>
         <canvas id="cameraCanvas" class="hidden"></canvas>
 
-          <p id="imageClientError" class="hidden text-sm text-hk-danger" aria-live="polite"></p>
-          <c:if test="${chooseImageAgain and not imageHasError}">
-           <p class="text-sm text-amber-700">لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى التقاط الصورة مرة أخرى.</p>
-          </c:if>
-          <form:errors path="imageFile" cssClass="text-sm text-hk-danger" />
-        </div>
+        <p id="imageClientError" class="hidden text-sm text-red-700" aria-live="polite"></p>
+        <c:if test="${chooseImageAgain and not imageHasError}">
+          <p class="text-sm text-amber-700">لم يُحفظ المنتج بسبب الأخطاء أعلاه، لذلك يرجى التقاط الصورة مرة أخرى.</p>
+        </c:if>
+        <form:errors path="imageFile" cssClass="text-sm text-red-700" />
+      </div>
       </section>
 
       <!-- 4. Publishing -->
