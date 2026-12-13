@@ -105,6 +105,53 @@
 
       <c:choose>
         <c:when test="${signedIn}">
+                <%-- Notifications: visible to logged-in buyers and sellers --%>
+      <c:if test="${signedIn}">
+        <div id="notificationArea"
+             class="relative shrink-0"
+             data-context="${ctx}"
+             data-csrf-name="${_csrf.parameterName}"
+             data-csrf-token="${_csrf.token}">
+
+          <button id="notificationToggle"
+                  type="button"
+                  class="relative grid h-11 w-11 place-items-center rounded-full border border-hk-strong bg-white text-hk-ink transition hover:bg-hk-soft"
+                  aria-label="الإشعارات"
+                  aria-expanded="false"
+                  aria-controls="notificationDropdown">
+
+            <svg class="h-5 w-5" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+              <path d="M10 21h4"/>
+            </svg>
+
+            <span id="notificationBadge"
+                  class="absolute -end-1 -top-1 hidden min-w-[18px] rounded-full bg-red-600 px-1 text-center text-[11px] font-bold leading-[18px] text-white">
+              0
+            </span>
+          </button>
+
+          <div id="notificationDropdown"
+               class="hk-card absolute end-0 top-[52px] z-50 hidden w-[320px] max-w-[85vw] overflow-hidden">
+
+            <div class="flex items-center justify-between border-b border-hk-line px-4 py-3">
+              <h3 class="font-semibold text-hk-ink">الإشعارات</h3>
+              <span id="notificationHeaderCount"
+                    class="text-xs text-hk-text">0 غير مقروء</span>
+            </div>
+
+            <div id="notificationList"
+                 class="max-h-[350px] overflow-y-auto">
+              <p class="p-5 text-center text-sm text-hk-text">
+                لا توجد إشعارات حالياً
+              </p>
+            </div>
+          </div>
+        </div>
+      </c:if>
           <!-- Account menu (desktop): opens «ملفي الشخصي» + «تسجيل الخروج». <details> works without JavaScript. -->
           <details class="relative hidden nav:block">
             <summary class="flex h-10 cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full border border-hk-strong bg-white pe-3 ps-[5px] text-sm font-medium text-hk-ink transition hover:bg-hk-soft [&::-webkit-details-marker]:hidden">
