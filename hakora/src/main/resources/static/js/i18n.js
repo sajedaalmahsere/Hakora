@@ -170,7 +170,6 @@
       'site.footer.ratesNote': 'الأسعار بالدينار والدولار واليورو تقريبية، والدفع بالشيكل',
       /* ---- photo credits (footer link «مصادر الصور») ---- */
       'credits.title': 'مصادر الصور',
-      'credits.home': 'سوق رام الله (صورة الصفحة الرئيسية)',
       'credits.hero': 'سوق في نابلس',
       'credits.farmer': 'قطف الزيتون مع طلاب جامعة بيرزيت',
       'credits.stall': 'خضار في سوق نابلس القديمة',
@@ -332,7 +331,6 @@
       'site.footer.ratesNote': 'Prices in JOD, $ and € are approximate; payment is in ₪',
       /* ---- photo credits (footer link) ---- */
       'credits.title': 'Photo credits',
-      'credits.home': 'Ramallah market (home page photo)',
       'credits.hero': 'A market in Nablus',
       'credits.farmer': 'Olive picking with Birzeit University students',
       'credits.stall': 'Vegetables at the Nablus old city souq',

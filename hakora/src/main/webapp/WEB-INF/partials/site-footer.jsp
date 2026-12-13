@@ -72,7 +72,7 @@
       </p>
     </c:if>
 
-    <%-- Photo credits for the Wikimedia Commons photos on «الرئيسية» and «رؤيتنا» (see /img/photos/CREDITS.md).
+    <%-- Photo credits for the Wikimedia Commons photos on «رؤيتنا» (see /img/photos/CREDITS.md).
          Their Creative Commons licenses require a credit while the photos are used: keep this list.
          Closed by default; <details> opens it on click without JavaScript. --%>
     <c:set var="creditWiki" value="https://commons.wikimedia.org/wiki/File:" />
@@ -82,7 +82,6 @@
     <details class="-mt-6 text-center text-[13px] text-hk-foot">
       <summary class="mx-auto w-fit cursor-pointer list-none underline underline-offset-4 hover:text-white [&::-webkit-details-marker]:hidden" data-i18n="credits.title"></summary>
       <ul class="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
-        <li><a href="${creditWiki}2010-08_Ramallah_57.jpg" class="${creditLink}" data-i18n="credits.home"></a> – Ralf Lotys (Sicherlich)، <a href="${creditBy3}" class="${creditLink}">CC BY 3.0</a></li>
         <li><a href="${creditWiki}سوق_في_نابلس.jpg" class="${creditLink}" data-i18n="credits.hero"></a> – Moataz1997، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
         <li><a href="${creditWiki}Sora_men_al3amal_alta3awnee.jpg" class="${creditLink}" data-i18n="credits.farmer"></a> – Ih5901san، <a href="${creditBySa4}" class="${creditLink}">CC BY-SA 4.0</a></li>
         <li><a href="${creditWiki}Nablus_souq_vegetables_113_-_Aug_2011.jpg" class="${creditLink}" data-i18n="credits.stall"></a> – Guillaume Paumier، <a href="${creditBy3}" class="${creditLink}">CC BY 3.0</a></li>

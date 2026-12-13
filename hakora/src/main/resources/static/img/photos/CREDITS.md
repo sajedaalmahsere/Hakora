@@ -8,9 +8,11 @@ footer (site-footer.jsp), on every page. It opens the list when clicked.
 Keep those credits as long as the photos are used. CC BY-SA also means that our cropped versions of
 these photos are shared under the same license.
 
+Exception: home-produce.webp (homepage hero, fresh fruit and vegetables) was chosen by the team and is
+NOT from Wikimedia Commons, so it is not in the footer list. Source and license: (to fill in).
+
 | File | Used on | Original (Wikimedia Commons) | Author | License |
 |---|---|---|---|---|
-| home-market.jpg | Homepage hero | [2010-08 Ramallah 57.jpg](https://commons.wikimedia.org/wiki/File:2010-08_Ramallah_57.jpg) – Ramallah, 2010 | Ralf Lotys (Sicherlich) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | vision-hisbeh.jpg | «رؤيتنا» hero | [سوق في نابلس.jpg](https://commons.wikimedia.org/wiki/File:سوق_في_نابلس.jpg) – one of the old markets in Nablus, 2013 | Moataz1997 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | vision-farmer.jpg | «رؤيتنا» – why Hakora | [Sora men al3amal alta3awnee.jpg](https://commons.wikimedia.org/wiki/File:Sora_men_al3amal_alta3awnee.jpg) – Birzeit University students help farmers collect olives, 2016 | Ih5901san | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | vision-stall.jpg | «رؤيتنا» – how we help | [Nablus souq vegetables 113 - Aug 2011.jpg](https://commons.wikimedia.org/wiki/File:Nablus_souq_vegetables_113_-_Aug_2011.jpg) – souq on Khaled ibn al-Waleed street, old city of Nablus | Guillaume Paumier | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
