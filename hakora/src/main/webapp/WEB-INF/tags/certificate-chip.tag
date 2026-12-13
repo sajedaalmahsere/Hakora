@@ -27,7 +27,8 @@
     <span class="hk-chip bg-hk-soft text-hk-muted" data-i18n="admin.cert.without">بدون شهادة</span>
   </c:when>
   <c:when test="${compact}">
-    <span class="hk-chip ${chipCls}"><span data-i18n="admin.cert.chip">شهادة صحية</span><span class="sr-only">: <span data-i18n="${statusKey}">${statusText}</span></span></span>
+    <%-- A small document icon, so it can't be mistaken for the «توصيل» / «استلام» chips of the same colours --%>
+    <span class="hk-chip ${chipCls}"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg><span data-i18n="admin.cert.chip">شهادة صحية</span><span class="sr-only">: <span data-i18n="${statusKey}">${statusText}</span></span></span>
   </c:when>
   <c:otherwise>
     <span class="hk-chip ${chipCls} font-semibold" data-i18n="${statusKey}">${statusText}</span>

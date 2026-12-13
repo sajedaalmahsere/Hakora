@@ -98,12 +98,13 @@ public class AdminService {
     private final AddressRepository addressRepository;
     private final CategoryRepository categoryRepository;
     private final OrderService orderService;
+    private final CertificateService certificateService;
 
     /** Spring gives the service the repositories it reads from, and OrderService for the order tracker (constructor injection). */
     public AdminService(UserRepository userRepository, SellerProfileRepository sellerProfileRepository,
                         ProductRepository productRepository, OrderRepository orderRepository,
                         AddressRepository addressRepository, CategoryRepository categoryRepository,
-                        OrderService orderService) {
+                        OrderService orderService, CertificateService certificateService) {
         this.userRepository = userRepository;
         this.sellerProfileRepository = sellerProfileRepository;
         this.productRepository = productRepository;
@@ -111,6 +112,7 @@ public class AdminService {
         this.addressRepository = addressRepository;
         this.categoryRepository = categoryRepository;
         this.orderService = orderService;
+        this.certificateService = certificateService;
     }
 
     /* =====================================================================
@@ -456,6 +458,15 @@ public class AdminService {
         row.setCompletedOrders(countOf(t.storeCompleted, id));
         row.setSales(moneyOf(t.storeSales, id));
         row.setAverage(average(row.getSales(), row.getCompletedOrders()));
+
+        // Health certificate: the status comes from ONE place (CertificateService). Farmers always get NONE.
+        row.setCertificateStatus(certificateService.statusOf(store));
+        if (!row.getCertificateStatus().equals(CertificateService.NONE)) {
+            row.setCertificateExpiry(store.getHealthCertificateExpiry());
+            if (store.getHealthCertificateUploadedAt() != null) {
+                row.setCertificateUploadedAt(store.getHealthCertificateUploadedAt().toLocalDate());
+            }
+        }
         return row;
     }
 

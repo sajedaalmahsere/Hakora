@@ -1,6 +1,7 @@
 package com.axsos.hakora.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * One store (SellerProfile + its owner) on the admin sellers pages, with its numbers.
@@ -29,6 +30,35 @@ public class AdminSellerRow {
     private long completedOrders;
     private BigDecimal sales = BigDecimal.ZERO;
     private BigDecimal average = BigDecimal.ZERO;
+    // Health certificate (home producers only). Status from CertificateService.statusOf: NONE / VALID / SOON / EXPIRED
+    private String certificateStatus = "NONE";
+    private LocalDate certificateExpiry;     // null = no date given
+    private LocalDate certificateUploadedAt;
+
+    /** NONE, VALID, SOON or EXPIRED (always NONE for a farmer). */
+    public String getCertificateStatus() {
+        return certificateStatus;
+    }
+
+    public void setCertificateStatus(String certificateStatus) {
+        this.certificateStatus = certificateStatus;
+    }
+
+    public LocalDate getCertificateExpiry() {
+        return certificateExpiry;
+    }
+
+    public void setCertificateExpiry(LocalDate certificateExpiry) {
+        this.certificateExpiry = certificateExpiry;
+    }
+
+    public LocalDate getCertificateUploadedAt() {
+        return certificateUploadedAt;
+    }
+
+    public void setCertificateUploadedAt(LocalDate certificateUploadedAt) {
+        this.certificateUploadedAt = certificateUploadedAt;
+    }
 
     /** First letter of the store name, for the square. */
     public String getInitial() {
