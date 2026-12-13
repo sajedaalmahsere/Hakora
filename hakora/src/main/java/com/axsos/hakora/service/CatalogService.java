@@ -1,7 +1,7 @@
 package com.axsos.hakora.service;
 
 import java.util.List;
-
+import java.time.LocalDateTime;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +25,11 @@ public class CatalogService {
         this.productRepository = productRepository;
     }
 
+     /** Products published before this moment have passed their 24 hours. */
+    private LocalDateTime cutoff() {
+        return LocalDateTime.now().minusHours(Product.LIFETIME_HOURS);
+    }
+
     /** All categories, sorted by name (empty list when there are none). */
     public List<Category> getCategories() {
         return categoryRepository.findAllByOrderByNameAsc();
@@ -32,12 +37,12 @@ public class CatalogService {
 
     /** The newest products that are available, in stock and have a name and a price. */
     public List<Product> getFeaturedProducts(int limit) {
-        return productRepository.findDisplayable(PageRequest.of(0, limit));
+                return productRepository.findDisplayable(PageRequest.of(0, limit), cutoff());
     }
 
     /** Products page: all products marked as available (newest first). */
     public List<Product> getListedProducts() {
-        return productRepository.findListed();
+         return productRepository.findListed(cutoff());
     }
 
         /**
@@ -50,7 +55,8 @@ public class CatalogService {
             return null;
         }
         Product p = found.get();
-        boolean listed = p.isAvailability()
+         boolean listed = p.isAvailability()
+                && !p.isExpired()
                 && p.getName() != null && !p.getName().trim().isEmpty()
                 && p.getPrice() != null && p.getPrice().signum() > 0;
         return listed ? p : null;
@@ -60,7 +66,7 @@ public class CatalogService {
     public List<Product> getRelatedProducts(Product product, int limit) {
         List<Product> sameCategory = new ArrayList<>();
         List<Product> others = new ArrayList<>();
-        for (Product p : productRepository.findListed()) {
+        for (Product p : productRepository.findListed(cutoff())) {
             if (p.getId().equals(product.getId())) {
                 continue; // not the product itself
             }
