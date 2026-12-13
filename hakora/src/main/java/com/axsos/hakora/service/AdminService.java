@@ -393,6 +393,7 @@ public class AdminService {
             row.setDateEn("");
         }
         row.setPickup(order.isPickup());
+        row.setPayOnPickup(Order.CASH_ON_PICKUP.equals(order.getPaymentMethod()));
         row.setTotal(totalOf(order));
         row.setItemCount(order.getOrderItems().size());
         row.setStatus(order.getOrderStatus());

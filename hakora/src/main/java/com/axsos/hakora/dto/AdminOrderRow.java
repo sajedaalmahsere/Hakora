@@ -15,6 +15,7 @@ public class AdminOrderRow {
     private String dateAr;         // "13 ديسمبر 2026"
     private String dateEn;         // "13 Dec 2026"
     private boolean pickup;        // true = the buyer picks it up, false = delivery
+    private boolean payOnPickup;   // true = cash on pickup, false = cash on delivery
     private BigDecimal total = BigDecimal.ZERO;
     private int itemCount;         // number of products (order lines) in the order
     private String status;         // e.g. "PREPARING" (chooses the chip colour)
@@ -98,6 +99,16 @@ public class AdminOrderRow {
     /** Sets pickup (true) or delivery (false). */
     public void setPickup(boolean pickup) {
         this.pickup = pickup;
+    }
+
+    /** True when the buyer pays cash on pickup (false = cash on delivery). */
+    public boolean isPayOnPickup() {
+        return payOnPickup;
+    }
+
+    /** Sets the payment: cash on pickup (true) or on delivery (false). */
+    public void setPayOnPickup(boolean payOnPickup) {
+        this.payOnPickup = payOnPickup;
     }
 
     /** The order total. */

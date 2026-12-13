@@ -67,6 +67,9 @@
     'بانتظار التأكيد': 'Awaiting confirmation', 'مقبول': 'Accepted', 'قيد التحضير': 'Preparing',
     'جاهز للاستلام': 'Ready for pickup', 'جاهز للتوصيل': 'Ready for delivery', 'في الطريق': 'On the way',
     'تم التسليم': 'Delivered', 'تم الاستلام': 'Picked up', 'مرفوض': 'Rejected', 'ملغي': 'Cancelled',
+    'مدير الموقع': 'Site admin',                         // the admin account's name (AdminSeeder)
+    'جاهز': 'Ready',                                     // admin status chart (READY, delivery or pickup)
+    'باقي ساعة': '1 hour left', 'باقي ساعتين': '2 hours left',   // admin: hours left of a product
     'استلام من البائع': 'Pickup from the seller', 'توصيل': 'Delivery',
     'الدفع نقداً عند الاستلام': 'Cash on pickup', 'الدفع نقداً عند التوصيل': 'Cash on delivery',
 
@@ -243,6 +246,8 @@
     [/^تم إلغاء الطلب #(\d+)\.$/, 'Order #$1 was cancelled.'],
     [/^تم تحديث حالة الطلب #(\d+)\.$/, 'The status of order #$1 was updated.'],
     [/^(\d+) منتجات$/, '$1 products'],
+    [/^(\d+) طلبات$/, '$1 orders'],                    // admin chart tooltip «3 طلبات · ₪45»
+    [/^باقي (\d+) (?:ساعات|ساعة)$/, '$1 hours left'],    // admin: «باقي 5 ساعات», «باقي 12 ساعة»
     [/^(\d+) نشطة$/, '$1 active'],
     [/^لديك (\d+) طلبات جديدة بانتظار القبول أو الرفض\.$/, 'You have $1 new orders waiting for you to accept or reject.'],
     [/^المخزون: (\d+)(?: (.+))?$/, (m, n, u) => 'Stock: ' + n + (u ? ' ' + T(u) : '')],
