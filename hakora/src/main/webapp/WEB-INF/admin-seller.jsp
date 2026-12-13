@@ -99,6 +99,31 @@
         <dd><c:choose><c:when test="${not empty store.city}"><c:out value="${store.city}" /></c:when><c:otherwise>—</c:otherwise></c:choose></dd>
         <dt class="text-hk-muted" data-i18n="admin.store.address">العنوان</dt>
         <dd class="break-words"><c:choose><c:when test="${not empty store.address}"><bdi><c:out value="${store.address}" /></bdi></c:when><c:otherwise>—</c:otherwise></c:choose></dd>
+        <%-- Health certificate (home producers only, read-only). The status comes from CertificateService. --%>
+        <c:if test="${store.sellerType == 'HOME_PRODUCER'}">
+          <dt class="text-hk-muted" data-i18n="admin.cert.title">الشهادة الصحية</dt>
+          <dd class="flex min-w-0 flex-col items-start gap-1.5">
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <hk:certificate-chip status="${store.certificateStatus}" />
+              <c:if test="${store.certificateStatus != 'NONE'}">
+                <a href="${ctx}/admin/sellers/${store.id}/certificate" target="_blank" rel="noopener"
+                   class="font-semibold text-hk-green underline underline-offset-4 hover:text-hk-ink" data-i18n="admin.cert.view">عرض الشهادة</a>
+              </c:if>
+            </span>
+            <c:if test="${store.certificateStatus != 'NONE'}">
+              <span class="flex flex-col text-xs text-hk-muted">
+                <span>
+                  <span data-i18n="admin.cert.expires">تاريخ الانتهاء:</span>
+                  <c:choose>
+                    <c:when test="${empty store.certificateExpiry}"><span data-i18n="admin.cert.noDate">غير محدد</span></c:when>
+                    <c:otherwise><bdi dir="ltr" class="whitespace-nowrap"><c:out value="${store.certificateExpiry}" /></bdi></c:otherwise>
+                  </c:choose>
+                </span>
+                <span><span data-i18n="admin.cert.uploaded">تاريخ الرفع:</span> <bdi dir="ltr" class="whitespace-nowrap"><c:out value="${store.certificateUploadedAt}" /></bdi></span>
+              </span>
+            </c:if>
+          </dd>
+        </c:if>
       </dl>
     </section>
 

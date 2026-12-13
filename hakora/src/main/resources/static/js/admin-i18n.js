@@ -213,6 +213,15 @@ Hakora.add({
       'admin.pager.prev': 'السابق',
       'admin.pager.next': 'التالي',
       'admin.pager.aria': 'الصفحات',
+      // health certificate (home producers)
+      'admin.cert.title': 'الشهادة الصحية',
+      'admin.cert.view': 'عرض الشهادة',
+      'admin.cert.expires': 'تاريخ الانتهاء:',
+      'admin.cert.noDate': 'غير محدد',
+      'admin.cert.uploaded': 'تاريخ الرفع:',
+      'admin.cert.notUploaded': 'لم تُرفع',
+      'admin.cert.chip': 'شهادة صحية',
+      'admin.cert.without': 'بدون شهادة',
     },
     en: {
       'admin.overview.title': 'Admin dashboard',
@@ -424,5 +433,14 @@ Hakora.add({
       'admin.pager.prev': 'Previous',
       'admin.pager.next': 'Next',
       'admin.pager.aria': 'Pages',
+      // health certificate (home producers)
+      'admin.cert.title': 'Health certificate',
+      'admin.cert.view': 'View certificate',
+      'admin.cert.expires': 'Expires on:',
+      'admin.cert.noDate': 'not given',
+      'admin.cert.uploaded': 'Uploaded on:',
+      'admin.cert.notUploaded': 'Not uploaded',
+      'admin.cert.chip': 'Health certificate',
+      'admin.cert.without': 'No certificate',
     },
 });

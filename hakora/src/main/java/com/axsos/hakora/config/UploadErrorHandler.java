@@ -17,8 +17,13 @@ public class UploadErrorHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String tooLarge(HttpServletRequest request, RedirectAttributes flash) {
-        flash.addFlashAttribute("error", "حجم الصورة كبير جداً. الحد الأقصى 5 ميغابايت.");
         String path = request.getRequestURI().substring(request.getContextPath().length());
+        // POST /seller/store (health certificate) -> back to the store profile
+        if (path.equals("/seller/store")) {
+            flash.addFlashAttribute("error", "حجم الملف كبير جداً. الحد الأقصى 5 ميغابايت.");
+            return "redirect:/seller/store";
+        }
+        flash.addFlashAttribute("error", "حجم الصورة كبير جداً. الحد الأقصى 5 ميغابايت.");
         // POST /seller/products -> back to the "new" form, POST /seller/products/7 -> back to its edit form
         if (path.matches("/seller/products/\\d+")) {
             return "redirect:" + path + "/edit";

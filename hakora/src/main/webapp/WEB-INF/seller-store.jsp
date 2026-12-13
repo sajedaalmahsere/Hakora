@@ -1,9 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
 <%--
   Seller – Store profile (GET/POST /seller/store, SellerController.store / updateStore)
-  Model: seller, storeForm (StoreForm), cities
+  Model: seller, storeForm (StoreForm), cities, and the health certificate values (see the «الشهادة الصحية» box)
+  The form is multipart because of the certificate file.
   Buyers see the store name, city and description on the product pages; pickup uses the city + address.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
@@ -18,6 +20,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
+  <script src="${ctx}/js/seller-certificate.js" defer></script>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -34,7 +37,7 @@
       <p class="mt-1.5 text-hk-muted">هذه المعلومات تظهر للمشترين في صفحات منتجاتك.</p>
     </header>
 
-    <form:form modelAttribute="storeForm" action="${ctx}/seller/store" method="post" novalidate="novalidate"
+    <form:form modelAttribute="storeForm" action="${ctx}/seller/store" method="post" enctype="multipart/form-data" novalidate="novalidate"
                cssClass="flex w-full flex-col gap-5 rounded-[24px] bg-white shadow-card p-4 sm:p-6">
 
       <div class="flex flex-col gap-2">
@@ -51,6 +54,21 @@
         </div>
         <form:errors path="sellerType" cssClass="text-sm text-hk-danger" />
       </fieldset>
+
+      <%-- Health certificate: REQUIRED for «منتج منزلي» (one per store). js/seller-certificate.js shows / hides the box
+           when the type changes. Only the seller and the admin can open the file (never buyers). --%>
+      <c:set var="certBinding" value="${requestScope['org.springframework.validation.BindingResult.storeForm']}" />
+      <section id="certBox" aria-labelledby="certTitle"
+               class="${storeForm.sellerType == 'HOME_PRODUCER' ? 'flex' : 'hidden'} flex-col gap-4 rounded-2xl border border-hk-divider bg-hk-page p-4 sm:p-5">
+        <div class="flex flex-col gap-1">
+          <h2 id="certTitle" class="flex flex-wrap items-baseline gap-x-2 text-base font-bold text-hk-ink">
+            <span data-i18n="seller.cert.title">الشهادة الصحية</span>
+            <span class="text-sm font-normal text-hk-danger" data-i18n="seller.cert.required">(إجبارية)</span>
+          </h2>
+          <p class="text-sm leading-relaxed text-hk-muted" data-i18n="seller.cert.note">ارفع شهادة صحية سارية (من وزارة الصحة أو البلدية). تظهر للمدير فقط ولا تظهر للمشترين.</p>
+        </div>
+<%@ include file="/WEB-INF/partials/certificate-box.jsp" %>
+      </section>
 
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="flex flex-col gap-2">

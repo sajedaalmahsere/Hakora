@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
 <%--
   Admin – Sellers (GET /admin/sellers?q=&type=all|FARMER|HOME_PRODUCER&city=&sort=orders|sales|products,
   AdminController.sellers). READ-ONLY.
@@ -93,6 +94,8 @@
               <span class="hk-chip bg-hk-soft text-hk-ink"><c:out value="${st.sellerTypeLabel}" /></span>
               <c:if test="${st.offersDelivery}"><span class="hk-chip bg-hk-pale text-hk-green" data-i18n="admin.chip.delivery">توصيل</span></c:if>
               <c:if test="${st.offersPickup}"><span class="hk-chip bg-hk-honey/40 text-hk-amber" data-i18n="admin.chip.pickup">استلام</span></c:if>
+              <%-- Home producers: «شهادة صحية» in the status colour, or «بدون شهادة» in grey --%>
+              <c:if test="${st.sellerType == 'HOME_PRODUCER'}"><hk:certificate-chip status="${st.certificateStatus}" compact="true" /></c:if>
             </p>
             <dl class="mt-auto grid grid-cols-3 gap-2 border-t border-hk-divider pt-3 text-center">
               <div class="flex min-w-0 flex-col">

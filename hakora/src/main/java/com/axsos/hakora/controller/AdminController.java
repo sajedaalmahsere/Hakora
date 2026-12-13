@@ -3,6 +3,8 @@ package com.axsos.hakora.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.core.io.Resource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +18,9 @@ import com.axsos.hakora.dto.AdminPageInfo;
 import com.axsos.hakora.dto.AdminProductRow;
 import com.axsos.hakora.dto.AdminSellerRow;
 import com.axsos.hakora.dto.AdminUserRow;
+import com.axsos.hakora.model.SellerProfile;
 import com.axsos.hakora.service.AdminService;
+import com.axsos.hakora.service.CertificateService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -30,6 +34,7 @@ import jakarta.servlet.http.HttpServletResponse;
  *   GET /admin/users/{id}     One user      (404 page if not found or if it's an admin)
  *   GET /admin/sellers        Sellers list  (?q=  &type=all|FARMER|HOME_PRODUCER  &city=  &sort=orders|sales|products)
  *   GET /admin/sellers/{id}   One store     ({id} = SellerProfile id; 404 page if not found)
+ *   GET /admin/sellers/{id}/certificate  The store's health certificate file (home producers only, else 404)
  *   GET /admin/products       Products list (?q=  &state=all|onshow|soon|waiting|archived  &stock=all|available|unavailable
  *                                            &category=  &store=  &sort=newest|ending|price|store  &page=)
  *   GET /admin/orders         Orders list   (?q=  &status=all|PREPARING|READY|OUT_FOR_DELIVERY|DELIVERED|PICKED_UP|CANCELLED
@@ -44,10 +49,12 @@ public class AdminController {
     private static final int MAX_SEARCH = 100;
 
     private final AdminService adminService;
+    private final CertificateService certificateService;
 
-    /** Spring gives the controller the service it needs (constructor injection). */
-    public AdminController(AdminService adminService) {
+    /** Spring gives the controller the services it needs (constructor injection). */
+    public AdminController(AdminService adminService, CertificateService certificateService) {
         this.adminService = adminService;
+        this.certificateService = certificateService;
     }
 
     /** Overview: stat cards, charts, latest orders, best stores, newest accounts. */
@@ -151,6 +158,20 @@ public class AdminController {
         model.addAttribute("products", adminService.getStoreProducts(storeId));
         model.addAttribute("orders", adminService.getStoreOrders(storeId));
         return "admin-seller.jsp";
+    }
+
+    /** The store's health certificate, opened in a new tab. 404 when it's a farmer, has no file, or doesn't exist. */
+    @GetMapping("/sellers/{id}/certificate")
+    public ResponseEntity<Resource> sellerCertificate(@PathVariable String id) {
+        Long storeId = toId(id);
+        if (storeId == null) {
+            return ResponseEntity.notFound().build();
+        }
+        SellerProfile store = adminService.getStoreProfile(storeId);
+        if (store == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return certificateService.fileResponse(store);
     }
 
     /** Products list: 4 boxes, search, state pills, stock, category, store, sort and 20 per page. */

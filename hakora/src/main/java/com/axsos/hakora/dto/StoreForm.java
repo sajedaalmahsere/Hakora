@@ -1,5 +1,10 @@
 package com.axsos.hakora.dto;
 
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.multipart.MultipartFile;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -26,6 +31,15 @@ public class StoreForm {
 
     private boolean offersPickup;
 
+    // ---- Health certificate (REQUIRED for home producers). Checked in SellerController.checkCertificate. ----
+
+    /** The new certificate file, or empty when the seller did not choose one (then the saved one is used). */
+    private MultipartFile certificateFile;
+
+    /** The expiry date of the NEW file (required with a new file). */
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate certificateExpiry;
+
     public StoreForm() {
     }
 
@@ -49,4 +63,10 @@ public class StoreForm {
 
     public boolean isOffersPickup() { return offersPickup; }
     public void setOffersPickup(boolean offersPickup) { this.offersPickup = offersPickup; }
+
+    public MultipartFile getCertificateFile() { return certificateFile; }
+    public void setCertificateFile(MultipartFile certificateFile) { this.certificateFile = certificateFile; }
+
+    public LocalDate getCertificateExpiry() { return certificateExpiry; }
+    public void setCertificateExpiry(LocalDate certificateExpiry) { this.certificateExpiry = certificateExpiry; }
 }

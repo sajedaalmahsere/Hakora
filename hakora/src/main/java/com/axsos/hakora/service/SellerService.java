@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import com.axsos.hakora.dto.ProductForm;
 import com.axsos.hakora.dto.StoreForm;
@@ -208,15 +209,24 @@ public class SellerService {
         form.setDescription(profile.getDescription());
         form.setOffersDelivery(profile.isOffersDelivery());
         form.setOffersPickup(profile.isOffersPickup());
-        return form;
+        return form; // certificateExpiry stays empty: it is the date of a NEW file
     }
 
-    /** Saves the store profile (the SellerProfile is saved through the User's cascade). */
+    /**
+     * Saves the store profile (the SellerProfile is saved through the User's cascade).
+     *
+     * Health certificate (only when the type is «منتج منزلي»): when newCertificateName != null the new
+     * file and its expiry date replace the old ones (the upload date is now). Otherwise the saved one stays.
+     * For «مزارع» the certificate is not touched: it is kept, but hidden everywhere.
+     *
+     * @param newCertificateName the name returned by CertificateService.save(), or null
+     * @return the name of an OLD certificate file that the controller must delete now, or null
+     */
     @Transactional
-    public void updateStore(Long userId, StoreForm form) {
+    public String updateStore(Long userId, StoreForm form, String newCertificateName) {
         Optional<User> found = userRepository.findById(userId);
         if (!found.isPresent() || found.get().getSellerProfile() == null) {
-            return;
+            return null;
         }
         User user = found.get();
         SellerProfile profile = user.getSellerProfile();
@@ -227,6 +237,39 @@ public class SellerService {
         profile.setDescription(form.getDescription() == null || form.getDescription().isEmpty() ? null : form.getDescription());
         profile.setOffersDelivery(form.isOffersDelivery());
         profile.setOffersPickup(form.isOffersPickup());
+
+        String oldCertificate = null;
+        if ("HOME_PRODUCER".equals(form.getSellerType()) && newCertificateName != null) {
+            oldCertificate = setCertificate(profile, newCertificateName, form.getCertificateExpiry());
+        }
         userRepository.save(user);
+        return oldCertificate;
+    }
+
+    /**
+     * Saves a new health certificate for the seller's store (used by the product form).
+     *
+     * @param newCertificateName the name returned by CertificateService.save()
+     * @return the name of the OLD certificate file that the controller must delete now, or null
+     */
+    @Transactional
+    public String replaceCertificate(Long userId, String newCertificateName, LocalDate expiry) {
+        Optional<User> found = userRepository.findById(userId);
+        if (!found.isPresent() || found.get().getSellerProfile() == null) {
+            return null;
+        }
+        User user = found.get();
+        String oldCertificate = setCertificate(user.getSellerProfile(), newCertificateName, expiry);
+        userRepository.save(user);
+        return oldCertificate;
+    }
+
+    /** Puts the new certificate on the store. @return the old file name (or null) */
+    private String setCertificate(SellerProfile profile, String newCertificateName, LocalDate expiry) {
+        String oldCertificate = profile.getHealthCertificatePath();
+        profile.setHealthCertificatePath(newCertificateName);
+        profile.setHealthCertificateExpiry(expiry);
+        profile.setHealthCertificateUploadedAt(LocalDateTime.now());
+        return oldCertificate;
     }
 }

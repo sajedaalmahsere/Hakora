@@ -59,6 +59,10 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/register", "/error").permitAll()
                 // Static files and uploaded product images
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/uploads/products/**").permitAll()
+                // Health certificates are PRIVATE files (never permitAll, and their folder is not served):
+                // the admin opens any store's, a seller opens only their own (the URL has no id).
+                .requestMatchers("/admin/sellers/*/certificate").hasRole("ADMIN")
+                .requestMatchers("/seller/store/certificate").hasRole("SELLER")
                 // Admin dashboard (read-only): only the ADMIN account. ADMIN is NOT added to the rules below,
                 // so the admin can't use the cart, checkout, buyer or seller pages (they get the 403 page).
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
