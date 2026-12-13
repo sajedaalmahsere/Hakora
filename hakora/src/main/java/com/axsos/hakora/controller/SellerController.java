@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.axsos.hakora.dto.ProductForm;
@@ -201,7 +202,15 @@ public class SellerController {
             return notSeller();
         }
         checkProductForm(form, result);
+        // A home producer needs a valid health certificate to publish (a new one can be uploaded right here).
+        boolean newCertificate = false;
+        if (certificateService.isHomeProducer(seller.getSellerProfile())) {
+            newCertificate = checkCertificate(seller.getSellerProfile(), form.getCertificateFile(), form.getCertificateExpiry(), result);
+        }
         if (result.hasErrors()) {
+            return showProductForm(seller, form, null, null, model);
+        }
+        if (newCertificate && !saveNewCertificate(seller, form.getCertificateFile(), form.getCertificateExpiry(), result)) {
             return showProductForm(seller, form, null, null, model);
         }
 
@@ -248,7 +257,15 @@ public class SellerController {
         String oldImageUrl = product.getImageUrl();
 
         checkProductForm(form, result);
+        // A home producer needs a valid health certificate to edit products too.
+        boolean newCertificate = false;
+        if (certificateService.isHomeProducer(seller.getSellerProfile())) {
+            newCertificate = checkCertificate(seller.getSellerProfile(), form.getCertificateFile(), form.getCertificateExpiry(), result);
+        }
         if (result.hasErrors()) {
+            return showProductForm(seller, form, id, oldImageUrl, model);
+        }
+        if (newCertificate && !saveNewCertificate(seller, form.getCertificateFile(), form.getCertificateExpiry(), result)) {
             return showProductForm(seller, form, id, oldImageUrl, model);
         }
 
@@ -303,7 +320,84 @@ public class SellerController {
         model.addAttribute("chooseImageAgain", !imageStorage.isEmpty(form.getImageFile()));
         model.addAttribute("units", SellerService.UNITS);
         model.addAttribute("sellerTab", productId == null ? "new" : "products");
+        // Health certificate box: only for home producers
+        model.addAttribute("certificateRequired", certificateService.isHomeProducer(seller.getSellerProfile()));
+        model.addAttribute("chooseCertificateAgain", !certificateService.isEmpty(form.getCertificateFile()));
+        addCertificateInfo(seller.getSellerProfile(), model);
         return "seller-product-form.jsp";
+    }
+
+    /* ======================= Health certificate (home producers) ======================= */
+
+    /**
+     * The health certificate is REQUIRED for a home producer (store form and product form).
+     * OK when a new file + a future expiry date was sent, or when the saved certificate is still valid.
+     * The errors go on the fields "certificateFile" / "certificateExpiry" (both forms have them).
+     *
+     * @return true when a new file was sent (save it with saveNewCertificate after all checks pass)
+     */
+    private boolean checkCertificate(SellerProfile store, MultipartFile file, LocalDate expiry, BindingResult result) {
+        if (!certificateService.isEmpty(file)) {
+            String fileError = certificateService.validate(file);
+            if (fileError != null) {
+                result.rejectValue("certificateFile", "invalid", fileError);
+            }
+            if (expiry == null) {
+                result.rejectValue("certificateExpiry", "required", "اكتب تاريخ انتهاء الشهادة.");
+            } else if (expiry.isBefore(LocalDate.now())) {
+                result.rejectValue("certificateExpiry", "past", "تاريخ الانتهاء يجب أن يكون في المستقبل.");
+            }
+            return true;
+        }
+        // No new file: the saved certificate must exist, have a date, and not be expired.
+        if (store.getHealthCertificatePath() == null || store.getHealthCertificateExpiry() == null) {
+            result.rejectValue("certificateFile", "required", "الشهادة الصحية إجبارية للمنتج المنزلي. ارفع ملف الشهادة مع تاريخ انتهائها.");
+        } else if (store.getHealthCertificateExpiry().isBefore(LocalDate.now())) {
+            result.rejectValue("certificateFile", "expired", "شهادتك الصحية منتهية. يرجى رفع شهادة جديدة.");
+        }
+        return false;
+    }
+
+    /**
+     * Product form: 1. save the new file, 2. save it on the store, 3. only then delete the old file.
+     *
+     * @return false when the file could not be saved (an error is added to the form)
+     */
+    private boolean saveNewCertificate(User seller, MultipartFile file, LocalDate expiry, BindingResult result) {
+        String newName;
+        try {
+            newName = certificateService.save(file);
+        } catch (IOException e) {
+            result.rejectValue("certificateFile", "save", "تعذّر حفظ الملف. حاول مرة أخرى.");
+            return false;
+        }
+        String oldName;
+        try {
+            oldName = sellerService.replaceCertificate(seller.getId(), newName, expiry);
+        } catch (RuntimeException e) {
+            certificateService.delete(newName); // the database was not saved: don't keep the new file
+            throw e;
+        }
+        certificateService.delete(oldName);
+        return true;
+    }
+
+    /** The saved certificate for the box (store page and product page). Nothing is added when there is none. */
+    private void addCertificateInfo(SellerProfile store, Model model) {
+        String savedName = store.getHealthCertificatePath();
+        if (savedName == null) {
+            return;
+        }
+        String status = certificateService.statusOf(savedName, store.getHealthCertificateExpiry());
+        model.addAttribute("certificateType", certificateService.typeOf(savedName));
+        model.addAttribute("certificateStatus", status);
+        model.addAttribute("savedCertificateExpiry", store.getHealthCertificateExpiry());
+        // Usable = can publish with it: it has a date and is not expired
+        boolean usable = store.getHealthCertificateExpiry() != null && !status.equals(CertificateService.EXPIRED);
+        model.addAttribute("certificateUsable", usable);
+        if (store.getHealthCertificateUploadedAt() != null) {
+            model.addAttribute("certificateUploadedAt", store.getHealthCertificateUploadedAt().toLocalDate());
+        }
     }
 
     /* ======================= Orders ======================= */
@@ -396,22 +490,13 @@ public class SellerController {
             result.rejectValue("offersPickup", "required", "اختر طريقة واحدة على الأقل: التوصيل أو الاستلام.");
         }
 
-        // Health certificate: only for «منتج منزلي». A file sent with «مزارع» is ignored.
-        boolean newCertificate = "HOME_PRODUCER".equals(form.getSellerType())
-                && !certificateService.isEmpty(form.getCertificateFile());
-        if (newCertificate) {
-            String certificateError = certificateService.validate(form.getCertificateFile());
-            if (certificateError != null) {
-                result.rejectValue("certificateFile", "invalid", certificateError);
-            }
-            if (form.getCertificateExpiry() != null && form.getCertificateExpiry().isBefore(LocalDate.now())) {
-                result.rejectValue("certificateExpiry", "past", "تاريخ الانتهاء يجب أن يكون في المستقبل.");
-            }
+        // Health certificate: REQUIRED for «منتج منزلي». A file sent with «مزارع» is ignored.
+        boolean newCertificate = false;
+        if ("HOME_PRODUCER".equals(form.getSellerType())) {
+            newCertificate = checkCertificate(seller.getSellerProfile(), form.getCertificateFile(), form.getCertificateExpiry(), result);
         }
 
         if (result.hasErrors()) {
-            // The browser cannot keep a chosen file after an error, so ask for it again.
-            model.addAttribute("chooseCertificateAgain", newCertificate);
             return showStoreForm(seller, form, model);
         }
 
@@ -454,18 +539,10 @@ public class SellerController {
         model.addAttribute("cities", AddressService.CITIES);
         model.addAttribute("sellerTab", "store");
 
-        // The saved certificate (shown in the box only while «منتج منزلي» is chosen)
-        SellerProfile store = seller.getSellerProfile();
-        String savedName = store.getHealthCertificatePath();
-        if (savedName != null) {
-            model.addAttribute("certificateType", certificateService.typeOf(savedName));
-            model.addAttribute("certificateStatus",
-                    certificateService.statusOf(savedName, store.getHealthCertificateExpiry()));
-            model.addAttribute("certificateExpiry", store.getHealthCertificateExpiry());
-            if (store.getHealthCertificateUploadedAt() != null) {
-                model.addAttribute("certificateUploadedAt", store.getHealthCertificateUploadedAt().toLocalDate());
-            }
-        }
+        // The saved certificate (the box is shown only while «منتج منزلي» is chosen).
+        // The browser cannot keep a chosen file after an error, so ask for it again.
+        model.addAttribute("chooseCertificateAgain", !certificateService.isEmpty(form.getCertificateFile()));
+        addCertificateInfo(seller.getSellerProfile(), model);
         return "seller-store.jsp";
     }
 

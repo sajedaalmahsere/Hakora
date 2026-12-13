@@ -231,6 +231,9 @@
     'نوع الملف غير مدعوم. اختر ملف PDF أو صورة JPG أو PNG أو WEBP.': 'This file type is not supported. Choose a PDF file or a JPG, PNG or WEBP image.',
     'تاريخ الانتهاء يجب أن يكون في المستقبل.': 'The expiry date must be in the future.',
     'تعذّر حفظ الملف. حاول مرة أخرى.': 'The file could not be saved. Please try again.',
+    'اكتب تاريخ انتهاء الشهادة.': 'Enter the certificate’s expiry date.',
+    'الشهادة الصحية إجبارية للمنتج المنزلي. ارفع ملف الشهادة مع تاريخ انتهائها.': 'A health certificate is required for home producers. Upload the certificate file with its expiry date.',
+    'شهادتك الصحية منتهية. يرجى رفع شهادة جديدة.': 'Your health certificate has expired. Please upload a new one.',
 
     /* ---- seller: profile and other flash messages ---- */
     'يظهر اسمك ورقم هاتفك للمشتري مع كل طلب.': 'Your name and phone number are shown to the buyer with every order.',

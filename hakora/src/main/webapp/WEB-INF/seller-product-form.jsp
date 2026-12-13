@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="hk" tagdir="/WEB-INF/tags" %>
 <%--
   Seller – Add / edit a product
     GET  /seller/products/new          -> new (productId is empty)
@@ -26,6 +27,7 @@
 <%@ include file="/WEB-INF/partials/site-head.jsp" %>
   <script src="${ctx}/js/product-image.js" defer></script>
   <script src="${ctx}/js/product-camera.js" defer></script>
+  <script src="${ctx}/js/seller-certificate.js" defer></script>
 </head>
 <body class="min-h-screen bg-hk-page font-sans text-hk-text antialiased">
 <%@ include file="/WEB-INF/partials/site-header.jsp" %>
@@ -176,6 +178,22 @@
           <form:errors path="imageFile" cssClass="text-sm text-hk-danger" />
         </div>
       </section>
+
+      <%-- Health certificate: REQUIRED for home producers to publish or edit products (one per store, see SellerController.checkCertificate).
+           A missing or expired certificate can be uploaded right here; it is saved on the store. --%>
+      <c:if test="${certificateRequired}">
+        <c:set var="certBinding" value="${requestScope['org.springframework.validation.BindingResult.productForm']}" />
+        <section id="certBox" class="mt-7 flex flex-col gap-5 border-t border-hk-divider pt-7 sm:mt-8 sm:pt-8" aria-labelledby="certTitle">
+          <div class="flex flex-col gap-1">
+            <h2 id="certTitle" class="flex flex-wrap items-baseline gap-x-2 text-base font-bold text-hk-ink">
+              <span data-i18n="seller.cert.title">الشهادة الصحية</span>
+              <span class="text-sm font-normal text-hk-danger" data-i18n="seller.cert.required">(إجبارية)</span>
+            </h2>
+            <p class="text-sm leading-relaxed text-hk-muted" data-i18n="seller.cert.productNote">منتجاتك منزلية، لذلك تحتاج شهادة صحية سارية (من وزارة الصحة أو البلدية) لنشر المنتجات أو تعديلها. تظهر للمدير فقط ولا تظهر للمشترين.</p>
+          </div>
+<%@ include file="/WEB-INF/partials/certificate-box.jsp" %>
+        </section>
+      </c:if>
 
       <!-- 4. Publishing -->
       <section class="mt-7 flex flex-col gap-5 border-t border-hk-divider pt-7 sm:mt-8 sm:pt-8" aria-labelledby="groupPublish">

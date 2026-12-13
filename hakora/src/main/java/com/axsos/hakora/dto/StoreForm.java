@@ -31,16 +31,14 @@ public class StoreForm {
 
     private boolean offersPickup;
 
-    // ---- Health certificate (home producers only, optional). Checked in SellerController + CertificateService. ----
+    // ---- Health certificate (REQUIRED for home producers). Checked in SellerController.checkCertificate. ----
 
-    /** The new certificate file, or empty when the seller did not choose one. */
+    /** The new certificate file, or empty when the seller did not choose one (then the saved one is used). */
     private MultipartFile certificateFile;
 
+    /** The expiry date of the NEW file (required with a new file). */
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate certificateExpiry;
-
-    /** true when the seller pressed «إزالة الملف» on the saved certificate. */
-    private boolean removeCertificate;
 
     public StoreForm() {
     }
@@ -71,7 +69,4 @@ public class StoreForm {
 
     public LocalDate getCertificateExpiry() { return certificateExpiry; }
     public void setCertificateExpiry(LocalDate certificateExpiry) { this.certificateExpiry = certificateExpiry; }
-
-    public boolean isRemoveCertificate() { return removeCertificate; }
-    public void setRemoveCertificate(boolean removeCertificate) { this.removeCertificate = removeCertificate; }
 }

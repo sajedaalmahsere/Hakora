@@ -88,6 +88,19 @@ public class ProductForm {
     public boolean isRemoveImage() { return removeImage; }
     public void setRemoveImage(boolean removeImage) { this.removeImage = removeImage; }
 
+    // ---- Health certificate of the store (home producers only): a new file + its expiry date ----
+    // A home producer can't publish or edit products without a valid certificate (SellerController.checkCertificate).
+    private MultipartFile certificateFile;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate certificateExpiry;
+
+    public MultipartFile getCertificateFile() { return certificateFile; }
+    public void setCertificateFile(MultipartFile certificateFile) { this.certificateFile = certificateFile; }
+
+    public LocalDate getCertificateExpiry() { return certificateExpiry; }
+    public void setCertificateExpiry(LocalDate certificateExpiry) { this.certificateExpiry = certificateExpiry; }
+
     public boolean isAvailability() { return availability; }
     public void setAvailability(boolean availability) { this.availability = availability; }
 }
