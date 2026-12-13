@@ -27,32 +27,34 @@ public class NotificationController {
     }
 
     // Get all notifications belonging to the logged-in user.
-    @GetMapping
-    public ResponseEntity<List<NotificationData>> getNotifications(
-            Principal principal) {
 
-        User user = userService.findByEmail(principal.getName());
+@GetMapping
+public ResponseEntity<List<NotificationData>> getNotifications(Principal principal) {
 
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
+    User user = userService.findByEmail(principal.getName());
 
-        List<NotificationData> notifications =
-                notificationRepository
-                        .findByUser_IdOrderByCreatedAtDesc(user.getId())
-                        .stream()
-                        .map(n -> new NotificationData(
-                                n.getId(),
-                                n.getTitle(),
-                                n.getMessage(),
-                                n.getType(),
-                                n.getCreatedAt(),
-                                n.isRead()
-                        ))
-                        .toList();
-
-        return ResponseEntity.ok(notifications);
+    if (user == null) {
+        return ResponseEntity.notFound().build();
     }
+
+    List<NotificationData> notifications =
+            notificationRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
+                    .stream()
+                    .map(n -> new NotificationData(
+                            n.getId(),
+                            n.getTitle(),
+                            n.getMessage(),
+                            n.getType(),
+                            n.getCreatedAt(),
+                            n.isRead(),
+                            n.getOrder() != null ? n.getOrder().getId() : null,
+                            n.getProduct() != null ? n.getProduct().getId() : null
+                    ))
+                    .toList();
+
+    return ResponseEntity.ok(notifications);
+}
+
 
     // Get the unread notification count.
     @GetMapping("/unread-count")
@@ -94,11 +96,13 @@ public class NotificationController {
 
     // A small response object avoids exposing JPA entities directly.
     public record NotificationData(
-            Long id,
-            String title,
-            String message,
-            String type,
-            java.time.LocalDateTime createdAt,
-            boolean read
-    ) {}
+        Long id,
+        String title,
+        String message,
+        String type,
+        java.time.LocalDateTime createdAt,
+        boolean read,
+        Long orderId,
+        Long productId
+){}
 }
