@@ -15,7 +15,7 @@
 
   Cancel: POST /buyer/orders/{id}/cancel, shown only while PENDING, after a confirmation box.
   The server checks the owner and the status again before cancelling.
-  order-live.js redraws [data-live-steps] with the same markup as the <li> below.
+  order-live.js redraws [data-live-steps] with the same markup as tags/order-track.tag.
 --%>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <%-- Header: highlights «مشترياتي» for a seller (buyers have no such link, so nothing changes for them) --%>
@@ -63,7 +63,7 @@
       <!-- ===================== «تتبع الطلب»: horizontal track ===================== -->
       <section aria-labelledby="stepsTitle" class="rounded-[22px] bg-hk-soft p-4 sm:p-6">
         <h2 id="stepsTitle" class="mb-5 text-lg font-semibold text-hk-ink" data-i18n="order.track"></h2>
-        <hk:order-track steps="${steps}" variant="buyer" liveId="${order.id}" />
+        <hk:order-track steps="${steps}" liveId="${order.id}" />
 
         <c:if test="${order.cancellableByBuyer}">
           <div class="mt-5 flex flex-col gap-3 border-t border-hk-divider pt-4" data-live-cancel="${order.id}">

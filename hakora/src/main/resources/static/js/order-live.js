@@ -31,8 +31,9 @@
   const CHECK = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
   const CROSS = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-  /** One <li> of the horizontal «تتبع الطلب» track – the same markup and classes as in buyer-order.jsp
-   *  (the labels are fixed texts from OrderStatus.java). The line before a step joins it to the step before. */
+  /** One <li> of the horizontal «تتبع الطلب» track – the same markup and classes as tags/order-track.tag
+   *  (the labels are fixed texts from OrderStatus.java). The line before a step joins it to the step before,
+   *  from circle edge to circle edge; circles are z-10, so a line never paints over a circle. */
   function stepHtml(st, isFirst) {
     let dot;
     let inside;
@@ -41,7 +42,7 @@
       inside = CROSS;
     } else if (st.done) {
       dot = 'bg-hk-green text-white';
-      inside = CHECK + '<span class="sr-only">تمّت:</span>';
+      inside = CHECK + '<span class="sr-only">تمّت</span>';
     } else if (st.current) {
       dot = 'bg-white text-hk-ink ring-4 ring-hk-honey';
       inside = st.number;
@@ -50,12 +51,15 @@
       inside = st.number;
     }
     const text = st.stopped ? 'font-semibold text-hk-danger' : st.current ? 'font-semibold text-hk-ink' : st.done ? 'text-hk-text' : 'text-hk-muted';
-    const line = isFirst ? '' : '<span class="absolute -start-1/2 top-[17px] h-0.5 w-full '
+    const line = isFirst ? '' : '<span class="absolute start-[calc(18px-50%)] top-[17px] z-0 h-0.5 w-[calc(100%-36px)] '
       + (st.done || st.current || st.stopped ? 'bg-hk-green' : 'bg-hk-divider') + '" aria-hidden="true"></span>';
     return '<li class="relative flex min-w-[68px] flex-1 flex-col items-center gap-2 text-center"' + (st.current ? ' aria-current="step"' : '') + '>'
       + line
-      + '<span class="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ' + dot + '">' + inside + '</span>'
-      + '<span class="px-1 text-xs leading-snug sm:text-[13px] ' + text + '">' + st.label + '</span>'
+      + '<span class="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ' + dot + '">' + inside + '</span>'
+      + '<span class="flex flex-col px-1 text-xs leading-snug sm:text-[13px]">'
+      + '<span class="' + text + '">' + st.label + '</span>'
+      + (st.current && !st.stopped ? '<span class="text-[11px] text-hk-muted">الحالة الحالية</span>' : '')
+      + '</span>'
       + '</li>';
   }
 
