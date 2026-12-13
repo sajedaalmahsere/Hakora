@@ -8,6 +8,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.axsos.hakora.dto.AdminAddressRow;
+import com.axsos.hakora.dto.AdminOrderDetail;
+import com.axsos.hakora.dto.AdminOrderItemRow;
 import com.axsos.hakora.dto.AdminOrderRow;
+import com.axsos.hakora.dto.AdminPageInfo;
 import com.axsos.hakora.dto.AdminOverview;
 import com.axsos.hakora.dto.AdminProductRow;
 import com.axsos.hakora.dto.AdminSellerRow;
@@ -27,6 +31,7 @@ import com.axsos.hakora.dto.BarItem;
 import com.axsos.hakora.model.Address;
 import com.axsos.hakora.model.Category;
 import com.axsos.hakora.model.Order;
+import com.axsos.hakora.model.OrderItem;
 import com.axsos.hakora.model.OrderStatus;
 import com.axsos.hakora.model.Product;
 import com.axsos.hakora.model.SellerProfile;
@@ -59,6 +64,7 @@ import com.axsos.hakora.repository.UserRepository;
  * - Archived        = archived == true (expired, but part of an order).
  * - Orders with archived or deleted products still count in every order and sales number.
  * - Last 7 days     = orders grouped by the date of createdAt: today and the 6 days before.
+ * - Lists (/admin/products, /admin/orders) show 20 rows per page.
  * - Every order has the products of ONE seller (checkout makes one order per seller), so
  *   Order.getSeller() is the store that received it.
  */
@@ -77,6 +83,13 @@ public class AdminService {
     private static final Locale ARABIC = Locale.forLanguageTag("ar");
     private static final DateTimeFormatter DATE_AR = DateTimeFormatter.ofPattern("d MMMM yyyy", ARABIC);
     private static final DateTimeFormatter DATE_EN = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
+
+    /** Rows per page on the products and orders lists. */
+    public static final int PAGE_SIZE = 20;
+
+    /** The state choices of /admin/products ("onshow" is the default). */
+    public static final String[] PRODUCT_STATES = { "all", "onshow", "soon", "waiting", "archived" };
 
     private final UserRepository userRepository;
     private final SellerProfileRepository sellerProfileRepository;
@@ -84,17 +97,20 @@ public class AdminService {
     private final OrderRepository orderRepository;
     private final AddressRepository addressRepository;
     private final CategoryRepository categoryRepository;
+    private final OrderService orderService;
 
-    /** Spring gives the service the repositories it reads from (constructor injection). */
+    /** Spring gives the service the repositories it reads from, and OrderService for the order tracker (constructor injection). */
     public AdminService(UserRepository userRepository, SellerProfileRepository sellerProfileRepository,
                         ProductRepository productRepository, OrderRepository orderRepository,
-                        AddressRepository addressRepository, CategoryRepository categoryRepository) {
+                        AddressRepository addressRepository, CategoryRepository categoryRepository,
+                        OrderService orderService) {
         this.userRepository = userRepository;
         this.sellerProfileRepository = sellerProfileRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.addressRepository = addressRepository;
         this.categoryRepository = categoryRepository;
+        this.orderService = orderService;
     }
 
     /* =====================================================================
@@ -497,6 +513,7 @@ public class AdminService {
             row.setProductionDateEn(product.getProductionDate().format(DATE_EN));
         }
         row.setAvailable(isAvailable(product));
+        row.setImageUrl(product.getImageUrl());
         if (product.getSeller() != null) {
             row.setStoreId(product.getSeller().getId());
             row.setStoreName(product.getSeller().getBusinessName());
@@ -958,5 +975,399 @@ public class AdminService {
         all.addAll(waiting);
         all.addAll(archived);
         return all;
+    }
+
+    /* =====================================================================
+       Products list (/admin/products)
+       ===================================================================== */
+
+    /**
+     * True when the product is in this state (the definitions at the top):
+     * "onshow" on show, "soon" ending soon, "waiting" waiting cleanup, "archived" archived, "all" every product.
+     */
+    private boolean inState(Product product, String state) {
+        if ("onshow".equals(state)) {
+            return isOnShow(product);
+        }
+        if ("soon".equals(state)) {
+            return isEndingSoon(product);
+        }
+        if ("waiting".equals(state)) {
+            return isWaiting(product);
+        }
+        if ("archived".equals(state)) {
+            return product.isArchived();
+        }
+        return true;
+    }
+
+    /**
+     * The products that match the search (product or store name), the stock choice ("all" | "available" |
+     * "unavailable"), the category and the store (null = any). The state is NOT checked here.
+     */
+    private List<Product> findProducts(String query, String stock, Long categoryId, Long storeId) {
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        List<Product> result = new ArrayList<>();
+        for (Product product : productRepository.findAll()) {
+            String storeName = null;
+            if (product.getSeller() != null) {
+                storeName = product.getSeller().getBusinessName();
+            }
+            if (!q.isEmpty() && !matches(product.getName(), q) && !matches(storeName, q)) {
+                continue;
+            }
+            if ("available".equals(stock) && !isAvailable(product)) {
+                continue;
+            }
+            if ("unavailable".equals(stock) && isAvailable(product)) {
+                continue;
+            }
+            if (categoryId != null) {
+                if (product.getCategory() == null || !categoryId.equals(product.getCategory().getId())) {
+                    continue;
+                }
+            }
+            if (storeId != null) {
+                if (product.getSeller() == null || !storeId.equals(product.getSeller().getId())) {
+                    continue;
+                }
+            }
+            result.add(product);
+        }
+        return result;
+    }
+
+    /**
+     * How many products are in each state ("all", "onshow", "soon", "waiting", "archived"),
+     * counting only the products that match the other filters. With no filters these are the 4 boxes on top.
+     */
+    public Map<String, Long> countProductStates(String query, String stock, Long categoryId, Long storeId) {
+        Map<String, Long> counts = new HashMap<>();
+        for (String state : PRODUCT_STATES) {
+            counts.put(state, 0L);
+        }
+        for (Product product : findProducts(query, stock, categoryId, storeId)) {
+            for (String state : PRODUCT_STATES) {
+                if (inState(product, state)) {
+                    counts.put(state, counts.get(state) + 1);
+                }
+            }
+        }
+        return counts;
+    }
+
+    /**
+     * The products of the list: all filters, then sorted.
+     * sort: "newest" (highest id first), "ending" (fewest hours left first; products without a lifetime,
+     * expired and archived ones last), "price" (cheapest first) or "store" (store name A–Z).
+     */
+    public List<AdminProductRow> searchProducts(String query, String state, String stock, Long categoryId,
+                                                Long storeId, String sort) {
+        List<Product> found = new ArrayList<>();
+        for (Product product : findProducts(query, stock, categoryId, storeId)) {
+            if (inState(product, state)) {
+                found.add(product);
+            }
+        }
+        found.sort((a, b) -> {
+            int result = 0;
+            if ("ending".equals(sort)) {
+                result = Long.compare(endingKey(a), endingKey(b));
+            } else if ("price".equals(sort)) {
+                result = moneyOrZero(a.getPrice()).compareTo(moneyOrZero(b.getPrice()));
+            } else if ("store".equals(sort)) {
+                result = storeNameOf(a).compareToIgnoreCase(storeNameOf(b));
+            }
+            if (result == 0) {
+                result = Long.compare(b.getId(), a.getId()); // then the newest first
+            }
+            return result;
+        });
+        List<AdminProductRow> rows = new ArrayList<>();
+        for (Product product : found) {
+            rows.add(toProductRow(product));
+        }
+        return rows;
+    }
+
+    /** For «الأقرب للانتهاء»: the hours left of a product on show with a lifetime, otherwise a very big number (last). */
+    private long endingKey(Product product) {
+        if (isOnShow(product) && product.getHoursLeft() != null) {
+            return product.getHoursLeft();
+        }
+        return Long.MAX_VALUE;
+    }
+
+    /** The amount, or 0 when empty. */
+    private BigDecimal moneyOrZero(BigDecimal amount) {
+        if (amount == null) {
+            return BigDecimal.ZERO;
+        }
+        return amount;
+    }
+
+    /** The product's store name, or "" when unknown. */
+    private String storeNameOf(Product product) {
+        if (product.getSeller() == null || product.getSeller().getBusinessName() == null) {
+            return "";
+        }
+        return product.getSeller().getBusinessName();
+    }
+
+    /** All categories (id -> name, A–Z) for the category select. */
+    public Map<Long, String> getCategoryChoices() {
+        Map<Long, String> choices = new LinkedHashMap<>();
+        for (Category category : categoryRepository.findAllByOrderByNameAsc()) {
+            choices.put(category.getId(), category.getName());
+        }
+        return choices;
+    }
+
+    /** All stores (SellerProfile id -> business name, A–Z) for the store select. */
+    public Map<Long, String> getStoreChoices() {
+        List<SellerProfile> stores = new ArrayList<>(sellerProfileRepository.findAll());
+        stores.sort((a, b) -> {
+            String nameA = a.getBusinessName() == null ? "" : a.getBusinessName();
+            String nameB = b.getBusinessName() == null ? "" : b.getBusinessName();
+            return nameA.compareToIgnoreCase(nameB);
+        });
+        Map<Long, String> choices = new LinkedHashMap<>();
+        for (SellerProfile store : stores) {
+            choices.put(store.getId(), store.getBusinessName());
+        }
+        return choices;
+    }
+
+    /* =====================================================================
+       Orders list (/admin/orders)
+       ===================================================================== */
+
+    /**
+     * True when the order was placed in this period. "today" = since 00:00 today,
+     * "7days" = today and the 6 days before, "30days" = today and the 29 days before, "all" = any time.
+     */
+    private boolean inPeriod(Order order, String period) {
+        if ("all".equals(period)) {
+            return true;
+        }
+        if (order.getCreatedAt() == null) {
+            return false;
+        }
+        LocalDate day = order.getCreatedAt().toLocalDate();
+        LocalDate today = LocalDate.now();
+        if ("today".equals(period)) {
+            return day.equals(today);
+        }
+        if ("7days".equals(period)) {
+            return !day.isBefore(today.minusDays(6));
+        }
+        if ("30days".equals(period)) {
+            return !day.isBefore(today.minusDays(29));
+        }
+        return true;
+    }
+
+    /** The text as a number, or null when it isn't one. */
+    private Long toNumber(String text) {
+        try {
+            return Long.valueOf(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * True when the order matches the search (q is already lower case).
+     * "#12" = only order number 12. "12" = order number 12, or a recipient phone that contains 12.
+     * Other text = part of the buyer name, the store name or the recipient phone.
+     */
+    private boolean orderMatches(Order order, String q) {
+        if (q.isEmpty()) {
+            return true;
+        }
+        if (q.startsWith("#")) {
+            Long number = toNumber(q.substring(1).trim());
+            return number != null && number.equals(order.getId());
+        }
+        Long number = toNumber(q);
+        if (number != null && number.equals(order.getId())) {
+            return true;
+        }
+        String buyerName = null;
+        if (order.getCustomer() != null) {
+            buyerName = order.getCustomer().getFullName();
+        }
+        String storeName = null;
+        if (order.getSeller() != null) {
+            storeName = order.getSeller().getBusinessName();
+        }
+        return matches(buyerName, q) || matches(storeName, q) || matches(order.getRecipientPhone(), q);
+    }
+
+    /** The shown orders that match the search, the method ("all" | "DELIVERY" | "PICKUP") and the period. */
+    private List<Order> findOrders(String query, String method, String period) {
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        List<Order> result = new ArrayList<>();
+        for (Order order : loadShownOrders()) {
+            if ("DELIVERY".equals(method) && order.isPickup()) {
+                continue;
+            }
+            if ("PICKUP".equals(method) && !order.isPickup()) {
+                continue;
+            }
+            if (!inPeriod(order, period) || !orderMatches(order, q)) {
+                continue;
+            }
+            result.add(order);
+        }
+        return result;
+    }
+
+    /** How many orders have each of the 6 statuses (+ "all"), counting only the orders that match the other filters. */
+    public Map<String, Long> countOrderStatuses(String query, String method, String period) {
+        Map<String, Long> counts = new HashMap<>();
+        counts.put("all", 0L);
+        for (OrderStatus status : SHOWN_STATUSES) {
+            counts.put(status.name(), 0L);
+        }
+        for (Order order : findOrders(query, method, period)) {
+            counts.put("all", counts.get("all") + 1);
+            counts.put(order.getOrderStatus(), counts.get(order.getOrderStatus()) + 1);
+        }
+        return counts;
+    }
+
+    /** The 4 boxes of the orders page for the chosen search, method and period: orders, active, completed, sales. */
+    public AdminStats orderTotals(String query, String method, String period) {
+        AdminStats stats = new AdminStats();
+        BigDecimal sales = BigDecimal.ZERO;
+        List<Order> orders = findOrders(query, method, period);
+        for (Order order : orders) {
+            if (isActive(order)) {
+                stats.setActiveOrders(stats.getActiveOrders() + 1);
+            }
+            if (isCompleted(order)) {
+                stats.setCompletedOrders(stats.getCompletedOrders() + 1);
+                sales = sales.add(totalOf(order));
+            }
+        }
+        stats.setOrders(orders.size());
+        stats.setSales(sales);
+        return stats;
+    }
+
+    /**
+     * The orders of the list: all filters, then sorted.
+     * status: "all" or one of the 6. sort: "newest" (highest id first), "oldest" or "total" (highest first).
+     */
+    public List<AdminOrderRow> searchOrders(String query, String status, String method, String period, String sort) {
+        List<Order> found = new ArrayList<>();
+        for (Order order : findOrders(query, method, period)) {
+            if ("all".equals(status) || status.equals(order.getOrderStatus())) {
+                found.add(order);
+            }
+        }
+        found.sort((a, b) -> {
+            int result = 0;
+            if ("oldest".equals(sort)) {
+                result = Long.compare(a.getId(), b.getId());
+            } else if ("total".equals(sort)) {
+                result = totalOf(b).compareTo(totalOf(a));
+            }
+            if (result == 0) {
+                result = Long.compare(b.getId(), a.getId()); // newest first
+            }
+            return result;
+        });
+        return toOrderRows(found);
+    }
+
+    /** Only the rows of the page described by info (20 at most). */
+    public <T> List<T> pageOf(List<T> rows, AdminPageInfo info) {
+        List<T> part = new ArrayList<>();
+        for (int i = info.getFrom() - 1; i < info.getTo(); i++) {
+            if (i >= 0) {
+                part.add(rows.get(i));
+            }
+        }
+        return part;
+    }
+
+    /* =====================================================================
+       One order (/admin/orders/{id})
+       ===================================================================== */
+
+    /** One order with its buyer, store, delivery data and lines, or null when it doesn't exist or has an old status. */
+    public AdminOrderDetail getOrderDetail(Long orderId) {
+        Optional<Order> found = orderRepository.findById(orderId);
+        if (!found.isPresent()) {
+            return null;
+        }
+        Order order = found.get();
+        if (!isShown(order)) {
+            return null; // PENDING / ACCEPTED / REJECTED are never shown
+        }
+
+        AdminOrderDetail detail = new AdminOrderDetail();
+        detail.setId(order.getId());
+        detail.setDateAr(order.getCreatedAtText());
+        if (order.getCreatedAt() != null) {
+            detail.setDateEn(order.getCreatedAt().format(DATE_EN));
+            detail.setTime(order.getCreatedAt().format(TIME));
+        } else {
+            detail.setDateEn("");
+            detail.setTime("");
+        }
+        detail.setStatus(order.getOrderStatus());
+        detail.setStatusLabel(order.getStatusLabel());
+        detail.setPickup(order.isPickup());
+        detail.setPayOnPickup(Order.CASH_ON_PICKUP.equals(order.getPaymentMethod()));
+        detail.setTotal(totalOf(order));
+        detail.setSteps(orderService.getTimeline(order)); // the same steps as the seller page; empty when cancelled
+
+        User buyer = order.getCustomer();
+        if (buyer != null) {
+            detail.setBuyerId(buyer.getId());
+            detail.setBuyerName(buyer.getFullName());
+            detail.setBuyerEmail(buyer.getEmail());
+            detail.setBuyerPhone(buyer.getPhone());
+        }
+
+        detail.setRecipientName(order.getRecipientName());
+        detail.setRecipientPhone(order.getRecipientPhone());
+        detail.setDeliveryCity(order.getDeliveryCity());
+        detail.setDeliveryStreet(order.getDeliveryStreet());
+        detail.setDeliveryDetails(order.getDeliveryDetails());
+        detail.setDeliveryInstructions(order.getDeliveryInstructions());
+
+        SellerProfile store = null;
+        for (OrderItem item : order.getOrderItems()) {
+            AdminOrderItemRow line = new AdminOrderItemRow();
+            Product product = item.getProduct();
+            if (product == null) {
+                line.setDeleted(true);
+            } else {
+                line.setName(product.getName());
+                line.setArchived(product.isArchived());
+                if (store == null) {
+                    store = product.getSeller();
+                }
+            }
+            line.setQuantity(item.getQuantity());
+            line.setUnitPrice(item.getUnitPrice());     // saved price, not today's price
+            line.setSubtotal(item.getSubtotal());
+            detail.getItems().add(line);
+        }
+        if (store != null) {
+            detail.setStoreId(store.getId());
+            detail.setStoreName(store.getBusinessName());
+            detail.setStoreCity(store.getCity());
+            detail.setStoreAddress(store.getAddress());
+            if (store.getUser() != null) {
+                detail.setOwnerName(store.getUser().getFullName());
+                detail.setOwnerPhone(store.getUser().getPhone());
+            }
+        }
+        return detail;
     }
 }
