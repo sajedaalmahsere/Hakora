@@ -138,6 +138,8 @@
       'admin.nav.overview': 'نظرة عامة',
       'admin.nav.users': 'المستخدمين',
       'admin.nav.sellers': 'البائعين',
+      'admin.nav.products': 'المنتجات',
+      'admin.nav.orders': 'الطلبات',
       'admin.noBuy': 'حساب المدير لا يمكنه الشراء',
       /* ---- 404 page ---- */
       'notFound.title': 'الصفحة غير موجودة',
@@ -292,6 +294,8 @@
       'admin.nav.overview': 'Overview',
       'admin.nav.users': 'Users',
       'admin.nav.sellers': 'Sellers',
+      'admin.nav.products': 'Products',
+      'admin.nav.orders': 'Orders',
       'admin.noBuy': 'The admin account can’t buy',
       /* ---- 404 page ---- */
       'notFound.title': 'Page not found',

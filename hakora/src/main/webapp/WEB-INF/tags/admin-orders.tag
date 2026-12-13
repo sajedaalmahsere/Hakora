@@ -9,6 +9,7 @@
   caption = a short name for screen readers (the visible title is the card's <h2>).
   Columns: رقم الطلب, المشتري, البائع, التاريخ, الاستلام, الدفع, المجموع, الحالة.
   From md (768px) a real <table> (scrolls sideways if it is too wide); below md one card per order.
+  The order number links to the order page (/admin/orders/{id}).
   Empty list -> «ما في طلبات بعد.»
 --%>
 <%@ attribute name="orders" required="true" type="java.util.List" %>
@@ -40,7 +41,7 @@
         <tbody>
           <c:forEach var="o" items="${orders}">
             <tr class="border-b border-hk-divider last:border-b-0">
-              <td class="${td} font-semibold text-hk-ink" dir="ltr">#${o.id}</td>
+              <td class="${td} font-semibold"><a href="${ctx}/admin/orders/${o.id}" class="text-hk-ink underline-offset-4 hover:text-hk-green hover:underline" dir="ltr">#${o.id}</a></td>
               <td class="${td} max-w-[12rem] truncate">
                 <c:choose>
                   <c:when test="${not empty o.buyerId}"><a href="${ctx}/admin/users/${o.buyerId}" class="font-medium text-hk-ink underline-offset-4 hover:text-hk-green hover:underline" dir="auto"><c:out value="${o.buyerName}" /></a></c:when>
@@ -72,7 +73,7 @@
       <c:forEach var="o" items="${orders}">
         <li class="flex flex-col gap-2 rounded-2xl border border-hk-divider p-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-semibold text-hk-ink" dir="ltr">#${o.id}</span>
+            <a href="${ctx}/admin/orders/${o.id}" class="font-semibold text-hk-ink underline underline-offset-4" dir="ltr">#${o.id}</a>
             <hk:admin-status status="${o.status}" label="${o.statusLabel}" />
           </div>
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
