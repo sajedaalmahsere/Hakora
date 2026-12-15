@@ -11,7 +11,7 @@ licenses still require a credit, and the free exchange rate API (open.er-api.com
 To put them back, restore that part of site-footer.jsp and the credits.* / site.footer.ratesNote keys
 in i18n.js from git history (commit before "remove photo credits and rates note from the footer").
 
-Exception: home-produce.webp (homepage hero, fresh fruit and vegetables) was chosen by the team and is
+Exception: home-produce.jpg (homepage hero, fresh fruit and vegetables) was chosen by the team and is
 NOT from Wikimedia Commons. Source and license: (to fill in).
 
 | File | Used on | Original (Wikimedia Commons) | Author | License |

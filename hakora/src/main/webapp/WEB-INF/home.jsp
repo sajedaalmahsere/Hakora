@@ -77,9 +77,9 @@
            Login/register keep the illustration. --%>
       <figure class="mt-10 w-full max-w-[1040px] lg:mt-14">
         <div class="overflow-hidden rounded-t-[32px] bg-hk-soft">
-          <img src="${ctx}/img/photos/home-produce.webp" alt="" data-i18n-alt="home.hero.alt"
-               width="800" height="450" fetchpriority="high"
-               class="aspect-[4/3] w-full object-cover sm:aspect-[21/8]">
+          <img src="${ctx}/img/photos/home-produce.jpg" alt="" data-i18n-alt="home.hero.alt"
+               width="1935" height="812" fetchpriority="high"
+               class="aspect-[4/3] w-full object-cover sm:aspect-[1935/812]">
         </div>
       </figure>
     </div>
